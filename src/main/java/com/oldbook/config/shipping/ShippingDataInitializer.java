@@ -24,7 +24,8 @@ public class ShippingDataInitializer implements ApplicationRunner {
                 carrier("GHN", "Giao Hàng Nhanh", "25000", 2),
                 carrier("GHTK", "Giao Hàng Tiết Kiệm", "20000", 3),
                 carrier("VTP", "Viettel Post", "22000", 3),
-                carrier("JT", "J&T Express", "18000", 4));
+                carrier("JT", "J&T Express", "18000", 4)
+        );
 
         for (ShippingCarrier carrier : defaults) {
             if (!shippingCarrierRepository.existsByMaCode(carrier.getMaCode())) {
