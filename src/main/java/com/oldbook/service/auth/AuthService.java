@@ -5,16 +5,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.oldbook.constant.auth.TrangThaiTaiKhoan;
-import com.oldbook.constant.auth.VaiTro;
+import com.oldbook.constant.auth.AccountStatus;
+import com.oldbook.constant.auth.Role;
 import com.oldbook.dto.auth.*;
-import com.oldbook.entity.auth.MaXacThuc;
-import com.oldbook.entity.identity.NguoiDung;
-import com.oldbook.entity.identity.TaiKhoan;
+import com.oldbook.entity.auth.VerificationCode;
+import com.oldbook.entity.identity.User;
+import com.oldbook.entity.identity.Account;
 import com.oldbook.exception.common.BusinessException;
-import com.oldbook.repository.auth.MaXacThucRepository;
-import com.oldbook.repository.identity.NguoiDungRepository;
-import com.oldbook.repository.identity.TaiKhoanRepository;
+import com.oldbook.repository.auth.VerificationCodeRepository;
+import com.oldbook.repository.identity.UserRepository;
+import com.oldbook.repository.identity.AccountRepository;
 import com.oldbook.service.auth.EmailService;
 
 import java.util.Date;
@@ -28,15 +28,16 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-    private final NguoiDungRepository nguoiDungRepository;
-    private final TaiKhoanRepository taiKhoanRepository;
+    private final UserRepository userRepository;
+    private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final MaXacThucRepository maXacThucRepository;
+    private final VerificationCodeRepository verificationCodeRepository;
     private static final String LOAI_XAC_THUC_DANG_KY = "DANG_KY";
     private final EmailService emailService;
     private static final String LOAI_XAC_THUC_QUEN_MAT_KHAU = "QUEN_MAT_KHAU";
     private final RevokedTokenService revokedTokenService;
+    private final AccountTokenService accountTokenService;
 
     @Transactional
     public void register(RegisterRequest request) {
@@ -45,13 +46,33 @@ public class AuthService {
         String soDienThoai = normalizePhone(request.getSoDienThoai());
 
         // 1. Kiểm tra email đã tồn tại
-        if (nguoiDungRepository.existsByEmail(email)) {
+        if (userRepository.existsByEmail(email)) {
+            User nguoiDungTonTai = userRepository
+                    .findByEmail(email)
+                    .orElseThrow(() ->
+                            new BusinessException("Không thể tìm thấy người dùng với email này")
+                    );
+
+            Optional<Account> taiKhoanKhachHang =
+                    accountRepository.findByNguoiDung_MaNDAndVaiTro(
+                            nguoiDungTonTai.getMaND(),
+                            Role.KHACH_HANG.name()
+                    );
+
+            if (taiKhoanKhachHang.isPresent()
+                    && AccountStatus.CHO_XAC_THUC.name()
+                    .equals(taiKhoanKhachHang.get().getTrangThai())) {
+                throw new BusinessException(
+                        "Email này đã đăng ký nhưng chưa xác thực. Vui lòng tiếp tục xác thực tài khoản."
+                );
+            }
+
             throw new BusinessException("Email đã được sử dụng");
         }
 
         // 2. Kiểm tra số điện thoại nếu người dùng có nhập
         if (soDienThoai != null
-                && nguoiDungRepository.existsBySoDienThoai(soDienThoai)) {
+                && userRepository.existsBySoDienThoai(soDienThoai)) {
 
             throw new BusinessException(
                     "Số điện thoại đã được sử dụng"
@@ -62,24 +83,24 @@ public class AuthService {
         String matKhauMaHoa =
                 passwordEncoder.encode(request.getMatKhau());
 
-        // 4. Tạo NguoiDung
-        NguoiDung nguoiDung = NguoiDung.builder()
+        // 4. Tạo User
+        User nguoiDung = User.builder()
                 .email(email)
                 .matKhau(matKhauMaHoa)
                 .hoTen(request.getHoTen().trim())
                 .soDienThoai(soDienThoai)
                 .build();
 
-        nguoiDungRepository.save(nguoiDung);
+        userRepository.save(nguoiDung);
 
-        // 5. Tạo TaiKhoan nhưng CHƯA cho hoạt động
-        TaiKhoan taiKhoan = TaiKhoan.builder()
+        // 5. Tạo Account nhưng CHƯA cho hoạt động
+        Account taiKhoan = Account.builder()
                 .nguoiDung(nguoiDung)
-                .vaiTro(VaiTro.KHACH_HANG.name())
-                .trangThai(TrangThaiTaiKhoan.CHO_XAC_THUC.name())
+                .vaiTro(Role.KHACH_HANG.name())
+                .trangThai(AccountStatus.CHO_XAC_THUC.name())
                 .build();
 
-        taiKhoanRepository.save(taiKhoan);
+        accountRepository.save(taiKhoan);
 
         // 6. Tạo OTP 6 chữ số
         String maOtp = String.format(
@@ -92,7 +113,7 @@ public class AuthService {
                 LocalDateTime.now().plusMinutes(5);
 
         // 8. Lưu OTP
-        MaXacThuc maXacThuc = MaXacThuc.builder()
+        VerificationCode maXacThuc = VerificationCode.builder()
                 .nguoiDung(nguoiDung)
                 .maOtp(maOtp)
                 .loaiXacThuc(LOAI_XAC_THUC_DANG_KY)
@@ -100,7 +121,7 @@ public class AuthService {
                 .daSuDung(false)
                 .build();
 
-        maXacThucRepository.save(maXacThuc);
+        verificationCodeRepository.save(maXacThuc);
         emailService.sendRegisterOtpEmail(email, maOtp);
     }
 
@@ -109,11 +130,15 @@ public class AuthService {
 
         String email = normalizeEmail(request.getEmail());
 
-        NguoiDung nguoiDung = nguoiDungRepository
-                .findByEmail(email)
-                .orElseThrow(() ->
-                        new BusinessException("Email không tồn tại")
-                );
+        User nguoiDung =
+                userRepository
+                        .findByEmail(email)
+                        .orElseThrow(() ->
+                                new BusinessException(
+                                        "Email không tồn tại"
+                                )
+                        );
+
 
         if (!request.getMatKhauMoi()
                 .equals(request.getXacNhanMatKhauMoi())) {
@@ -123,14 +148,15 @@ public class AuthService {
             );
         }
 
-        MaXacThuc maXacThuc = maXacThucRepository
-                .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
-                        nguoiDung.getMaND(),
-                        LOAI_XAC_THUC_QUEN_MAT_KHAU
-                )
-                .orElseThrow(() ->
-                        new BusinessException(
-                                "Không tìm thấy mã OTP đặt lại mật khẩu"
+
+        /*
+         * Lấy OTP mới nhất chưa sử dụng.
+         */
+        VerificationCode maXacThuc =
+                verificationCodeRepository
+                        .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
+                                nguoiDung.getMaND(),
+                                LOAI_XAC_THUC_QUEN_MAT_KHAU
                         )
                 );
 
@@ -158,8 +184,29 @@ public class AuthService {
         nguoiDung.setMatKhau(matKhauMoiMaHoa);
         maXacThuc.setDaSuDung(true);
 
-        nguoiDungRepository.save(nguoiDung);
-        maXacThucRepository.save(maXacThuc);
+
+        userRepository.save(
+                nguoiDung
+        );
+
+        verificationCodeRepository.save(
+                maXacThuc
+        );
+
+
+        /*
+         * Vô hiệu tất cả JWT cũ của người dùng.
+         */
+        accountRepository
+                .findByNguoiDung_MaND(
+                        nguoiDung.getMaND()
+                )
+                .forEach(taiKhoan ->
+                        accountTokenService
+                                .invalidateAllTokens(
+                                        taiKhoan.getMaTK()
+                                )
+                );
     }
 
     @Transactional
@@ -167,16 +214,50 @@ public class AuthService {
             ResendForgotPasswordOtpRequest request
     ) {
 
+        String email =
+                normalizeEmail(
+                        request.getEmail()
+                );
+
+        User nguoiDung =
+                userRepository
+                        .findByEmail(email)
+                        .orElseThrow(() ->
+                                new BusinessException(
+                                        "Email không tồn tại"
+                                )
+                        );
+
+
+        sendForgotPasswordOtp(
+                nguoiDung,
+                email
+        );
+    }
+
+    @Transactional
+    public void forgotPassword(ForgotPasswordRequest request) {
+
         String email = normalizeEmail(request.getEmail());
 
-        NguoiDung nguoiDung = nguoiDungRepository
+        User nguoiDung = userRepository
                 .findByEmail(email)
                 .orElseThrow(() ->
                         new BusinessException("Email không tồn tại")
                 );
 
-        Optional<MaXacThuc> otpHienTai =
-                maXacThucRepository
+        sendForgotPasswordOtp(
+                nguoiDung,
+                email
+        );
+    }
+    private void sendForgotPasswordOtp(
+            User nguoiDung,
+            String email
+    ) {
+
+        Optional<VerificationCode> otpHienTai =
+                verificationCodeRepository
                         .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
                                 nguoiDung.getMaND(),
                                 LOAI_XAC_THUC_QUEN_MAT_KHAU
@@ -184,7 +265,11 @@ public class AuthService {
 
         if (otpHienTai.isPresent()) {
 
-            LocalDateTime now = LocalDateTime.now();
+            VerificationCode otp =
+                    otpHienTai.get();
+
+            LocalDateTime now =
+                    LocalDateTime.now();
 
             if (now.isBefore(
                     otpHienTai.get().getThoiGianHetHan()
@@ -194,8 +279,9 @@ public class AuthService {
                 );
             }
 
-            otpHienTai.get().setDaSuDung(true);
-            maXacThucRepository.save(otpHienTai.get());
+            otp.setDaSuDung(true);
+
+            verificationCodeRepository.save(otp);
         }
 
         String maOtpMoi = String.format(
@@ -214,18 +300,18 @@ public class AuthService {
                 .daSuDung(false)
                 .build();
 
-        maXacThucRepository.save(maXacThucMoi);
-
-        emailService.sendForgotPasswordOtpEmail(
-                email,
-                maOtpMoi
-        );
-    }
-
-    @Transactional
-    public void forgotPassword(ForgotPasswordRequest request) {
-
-        String email = normalizeEmail(request.getEmail());
+        VerificationCode maXacThuc =
+                VerificationCode.builder()
+                        .nguoiDung(nguoiDung)
+                        .maOtp(maOtp)
+                        .loaiXacThuc(
+                                LOAI_XAC_THUC_QUEN_MAT_KHAU
+                        )
+                        .thoiGianHetHan(
+                                thoiGianHetHan
+                        )
+                        .daSuDung(false)
+                        .build();
 
         NguoiDung nguoiDung = nguoiDungRepository
                 .findByEmail(email)
@@ -233,9 +319,8 @@ public class AuthService {
                         new BusinessException("Email không tồn tại")
                 );
 
-        String maOtp = String.format(
-                "%06d",
-                ThreadLocalRandom.current().nextInt(1_000_000)
+        verificationCodeRepository.save(
+                maXacThuc
         );
 
         LocalDateTime thoiGianHetHan =
@@ -263,21 +348,21 @@ public class AuthService {
         String email = normalizeEmail(request.getEmail());
 
         // 1. Tìm người dùng
-        NguoiDung nguoiDung = nguoiDungRepository.findByEmail(email)
+        User nguoiDung = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new BusinessException("Email không tồn tại"));
 
         // 2. Tìm tài khoản khách hàng
-        TaiKhoan taiKhoan = taiKhoanRepository
+        Account taiKhoan = accountRepository
                 .findByNguoiDung_MaNDAndVaiTro(
                         nguoiDung.getMaND(),
-                        VaiTro.KHACH_HANG.name()
+                        Role.KHACH_HANG.name()
                 )
                 .orElseThrow(() ->
                         new BusinessException("Không tìm thấy tài khoản khách hàng"));
 
         // 3. Tài khoản đã xác thực rồi thì không được resend
-        if (TrangThaiTaiKhoan.HOAT_DONG.name()
+        if (AccountStatus.HOAT_DONG.name()
                 .equals(taiKhoan.getTrangThai())) {
 
             throw new BusinessException(
@@ -286,7 +371,7 @@ public class AuthService {
         }
 
         // 4. Chỉ tài khoản đang chờ xác thực mới được resend
-        if (!TrangThaiTaiKhoan.CHO_XAC_THUC.name()
+        if (!AccountStatus.CHO_XAC_THUC.name()
                 .equals(taiKhoan.getTrangThai())) {
 
             throw new BusinessException(
@@ -295,8 +380,8 @@ public class AuthService {
         }
 
         // 5. Lấy OTP đăng ký gần nhất chưa sử dụng
-        Optional<MaXacThuc> otpHienTai =
-                maXacThucRepository
+        Optional<VerificationCode> otpHienTai =
+                verificationCodeRepository
                         .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
                                 nguoiDung.getMaND(),
                                 LOAI_XAC_THUC_DANG_KY
@@ -316,7 +401,7 @@ public class AuthService {
 
             // OTP cũ đã hết hạn → đánh dấu đã sử dụng
             otpHienTai.get().setDaSuDung(true);
-            maXacThucRepository.save(otpHienTai.get());
+            verificationCodeRepository.save(otpHienTai.get());
         }
 
         // 7. Sinh OTP mới
@@ -330,7 +415,7 @@ public class AuthService {
                 LocalDateTime.now().plusMinutes(5);
 
         // 9. Lưu OTP mới
-        MaXacThuc maXacThucMoi = MaXacThuc.builder()
+        VerificationCode maXacThucMoi = VerificationCode.builder()
                 .nguoiDung(nguoiDung)
                 .maOtp(maOtpMoi)
                 .loaiXacThuc(LOAI_XAC_THUC_DANG_KY)
@@ -338,7 +423,7 @@ public class AuthService {
                 .daSuDung(false)
                 .build();
 
-        maXacThucRepository.save(maXacThucMoi);
+        verificationCodeRepository.save(maXacThucMoi);
 
         // 10. Gửi OTP mới qua email
         emailService.sendRegisterOtpEmail(
@@ -355,7 +440,7 @@ public class AuthService {
         String email = normalizeEmail(request.getEmail());
 
         // 1. Tìm người dùng
-        NguoiDung nguoiDung = nguoiDungRepository
+        User nguoiDung = userRepository
                 .findByEmail(email)
                 .orElseThrow(() ->
                         new BusinessException(
@@ -364,10 +449,10 @@ public class AuthService {
                 );
 
         // 2. Tìm tài khoản Khách hàng
-        TaiKhoan taiKhoan = taiKhoanRepository
+        Account taiKhoan = accountRepository
                 .findByNguoiDung_MaNDAndVaiTro(
                         nguoiDung.getMaND(),
-                        VaiTro.KHACH_HANG.name()
+                        Role.KHACH_HANG.name()
                 )
                 .orElseThrow(() ->
                         new BusinessException(
@@ -376,7 +461,7 @@ public class AuthService {
                 );
 
         // 3. Kiểm tra trạng thái tài khoản
-        if (TrangThaiTaiKhoan.HOAT_DONG.name()
+        if (AccountStatus.HOAT_DONG.name()
                 .equals(taiKhoan.getTrangThai())) {
 
             throw new BusinessException(
@@ -384,7 +469,7 @@ public class AuthService {
             );
         }
 
-        if (!TrangThaiTaiKhoan.CHO_XAC_THUC.name()
+        if (!AccountStatus.CHO_XAC_THUC.name()
                 .equals(taiKhoan.getTrangThai())) {
 
             throw new BusinessException(
@@ -393,7 +478,7 @@ public class AuthService {
         }
 
         // 4. Lấy OTP mới nhất chưa sử dụng
-        MaXacThuc maXacThuc = maXacThucRepository
+        VerificationCode maXacThuc = verificationCodeRepository
                 .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
                         nguoiDung.getMaND(),
                         LOAI_XAC_THUC_DANG_KY
@@ -424,22 +509,22 @@ public class AuthService {
 
         // 7. Kích hoạt tài khoản
         taiKhoan.setTrangThai(
-                TrangThaiTaiKhoan.HOAT_DONG.name()
+                AccountStatus.HOAT_DONG.name()
         );
 
         // 8. Đánh dấu OTP đã sử dụng
         maXacThuc.setDaSuDung(true);
 
-        taiKhoanRepository.save(taiKhoan);
-        maXacThucRepository.save(maXacThuc);
+        accountRepository.save(taiKhoan);
+        verificationCodeRepository.save(maXacThuc);
     }
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
 
         String email = normalizeEmail(request.getEmail());
 
-        // 1. Tìm NguoiDung theo email
-        NguoiDung nguoiDung = nguoiDungRepository.findByEmail(email)
+        // 1. Tìm User theo email
+        User nguoiDung = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new BusinessException(
                                 "Email hoặc mật khẩu không chính xác"
@@ -459,14 +544,29 @@ public class AuthService {
         }
 
         // 3. Lấy các tài khoản đang hoạt động
-        List<TaiKhoan> taiKhoans =
-                taiKhoanRepository
+        List<Account> taiKhoans =
+                accountRepository
                         .findByNguoiDung_MaNDAndTrangThai(
                                 nguoiDung.getMaND(),
-                                TrangThaiTaiKhoan.HOAT_DONG.name()
+                                AccountStatus.HOAT_DONG.name()
                         );
 
         if (taiKhoans.isEmpty()) {
+            boolean dangChoXacThuc = accountRepository
+                    .findByNguoiDung_MaNDAndVaiTro(
+                            nguoiDung.getMaND(),
+                            Role.KHACH_HANG.name()
+                    )
+                    .map(tk -> AccountStatus.CHO_XAC_THUC.name()
+                            .equals(tk.getTrangThai()))
+                    .orElse(false);
+
+            if (dangChoXacThuc) {
+                throw new BusinessException(
+                        "Tài khoản chưa được xác thực. Vui lòng xác thực email trước khi đăng nhập."
+                );
+            }
+
             throw new BusinessException(
                     "Người dùng không có tài khoản đang hoạt động"
             );
@@ -475,7 +575,7 @@ public class AuthService {
         // 4. Có đúng 1 tài khoản → đăng nhập thẳng
         if (taiKhoans.size() == 1) {
 
-            TaiKhoan taiKhoan = taiKhoans.get(0);
+            Account taiKhoan = taiKhoans.get(0);
 
             String token = jwtService.generateToken(
                     nguoiDung.getMaND(),
@@ -490,7 +590,7 @@ public class AuthService {
                     .token(token)
                     .roleSelectionToken(null)
                     .canChonVaiTro(false)
-                    .taiKhoans(toTaiKhoanResponse(taiKhoans))
+                    .taiKhoans(toAccountResponse(taiKhoans))
                     .build();
         }
 
@@ -507,7 +607,7 @@ public class AuthService {
                 .token(null)
                 .roleSelectionToken(roleSelectionToken)
                 .canChonVaiTro(true)
-                .taiKhoans(toTaiKhoanResponse(taiKhoans))
+                .taiKhoans(toAccountResponse(taiKhoans))
                 .build();
     }
 
@@ -543,7 +643,7 @@ public class AuthService {
     ) {
 
         // 1. Tìm người dùng
-        NguoiDung nguoiDung = nguoiDungRepository.findById(maND)
+        User nguoiDung = userRepository.findById(maND)
                 .orElseThrow(() ->
                         new BusinessException("Người dùng không tồn tại")
                 );
@@ -577,15 +677,15 @@ public class AuthService {
         // 5. Cập nhật mật khẩu
         nguoiDung.setMatKhau(matKhauMoiMaHoa);
 
-        nguoiDungRepository.save(nguoiDung);
+        userRepository.save(nguoiDung);
     }
 
-    private List<LoginResponse.TaiKhoanResponse> toTaiKhoanResponse(
-            List<TaiKhoan> taiKhoans
+    private List<LoginResponse.AccountResponse> toAccountResponse(
+            List<Account> taiKhoans
     ) {
         return taiKhoans.stream()
                 .map(taiKhoan ->
-                        LoginResponse.TaiKhoanResponse.builder()
+                        LoginResponse.AccountResponse.builder()
                                 .maTK(taiKhoan.getMaTK())
                                 .vaiTro(taiKhoan.getVaiTro())
                                 .trangThai(taiKhoan.getTrangThai())
@@ -634,19 +734,19 @@ public class AuthService {
         }
 
         // 3. Lấy maND từ token
-        Integer maND = jwtService.extractMaND(
+        Integer maND = jwtService.extractUserId(
                 roleSelectionToken
         );
 
-        // 4. Tìm TaiKhoan
-        TaiKhoan taiKhoan = taiKhoanRepository.findById(maTK)
+        // 4. Tìm Account
+        Account taiKhoan = accountRepository.findById(maTK)
                 .orElseThrow(() ->
                         new BusinessException(
                                 "Tài khoản không tồn tại"
                         )
                 );
 
-        // 5. Kiểm tra TaiKhoan có thuộc NguoiDung này không
+        // 5. Kiểm tra Account có thuộc User này không
         if (!taiKhoan.getNguoiDung()
                 .getMaND()
                 .equals(maND)) {
@@ -657,7 +757,7 @@ public class AuthService {
         }
 
         // 6. Kiểm tra trạng thái
-        if (!TrangThaiTaiKhoan.HOAT_DONG.name().equals(
+        if (!AccountStatus.HOAT_DONG.name().equals(
                 taiKhoan.getTrangThai()
         )) {
 
@@ -681,7 +781,7 @@ public class AuthService {
                 .roleSelectionToken(null)
                 .canChonVaiTro(false)
                 .taiKhoans(
-                        toTaiKhoanResponse(
+                        toAccountResponse(
                                 List.of(taiKhoan)
                         )
                 )

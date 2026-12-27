@@ -13,7 +13,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
@@ -28,9 +27,50 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/sach/**").permitAll()
+
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+
+                .authorizeHttpRequests(authorize -> authorize
+
+                        // HTML shells load JWT from the browser; their API requests remain protected below.
+                        .requestMatchers(
+                                "/",
+                                "/books/**",
+                                "/orders",
+
+                                // Trang đơn vị vận chuyển: không đăng nhập, ai có link /shipping/{maCode} đều vào được
+                                "/shipping",
+                                "/shipping/**",
+                                // Trang quản lý đối tác: HTML công khai, dữ liệu lấy qua /api/management/** (có phân quyền)
+                                "/management/**",
+                                "/cart",
+                                "/wishlist",
+
+                                "/admin/accounts",
+                                "/store",
+                                "/vendor/books",
+                                "/store-moderation",
+
+                                "/profile",
+                                "/addresses",
+
+                                "/checkout",
+                                "/order-success",
+
+                                "/store/orders",
+
+                                "/login",
+                                "/register",
+                                "/forgot-password",
+                                "/change-password",
+                                "/verify-register",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**"
+                        ).permitAll()
+
                         .requestMatchers(
                                 "/api/auth/register",
                                 "/api/auth/login",
@@ -41,6 +81,33 @@ public class SecurityConfig {
                                 "/api/auth/resend-forgot-password-otp",
                                 "/api/auth/reset-password"
                         ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/books/**"
+                        ).permitAll()
+
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("QUAN_TRI_VIEN")
+
+                        // API đơn vị vận chuyển theo mã: /api/shipping/{maCode}/...
+                        // Không dùng tài khoản; service tự giới hạn dữ liệu theo maCode.
+                        .requestMatchers("/api/shipping/**")
+                        .permitAll()
+
+                        // Quản lý thêm/sửa đối tác vận chuyển
+                        .requestMatchers("/api/management/**")
+                        .hasAnyRole("QUAN_LY", "QUAN_TRI_VIEN")
+
+                        .requestMatchers("/api/store/moderation/**")
+                        .hasAnyRole("QUAN_LY", "QUAN_TRI_VIEN")
+
+                        .requestMatchers("/api/store/**")
+                        .hasRole("CHU_CUA_HANG")
+
+                        .requestMatchers("/api/wishlist", "/api/wishlist/**")
+                        .hasRole("KHACH_HANG")
+
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
