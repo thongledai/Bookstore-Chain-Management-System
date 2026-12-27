@@ -20,6 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -30,23 +31,22 @@ public class SecurityConfig {
 
                 .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
 
                 .authorizeHttpRequests(authorize -> authorize
 
-                        // HTML shells load JWT from the browser; their API requests remain protected
-                        // below.
+                        // HTML shells load JWT from the browser; their API requests remain protected below.
                         .requestMatchers(
                                 "/",
                                 "/books/**",
                                 "/orders",
 
-                                // Trang đơn vị vận chuyển: không đăng nhập, ai có link /shipping/{maCode} đều
-                                // vào được
+                                // Trang đơn vị vận chuyển: không đăng nhập, ai có link /shipping/{maCode} đều vào được
                                 "/shipping",
                                 "/shipping/**",
-                                // Trang quản lý đối tác: HTML công khai, dữ liệu lấy qua /api/management/** (có
-                                // phân quyền)
+                                // Trang quản lý đối tác: HTML công khai, dữ liệu lấy qua /api/management/** (có phân quyền)
                                 "/management/**",
                                 "/cart",
                                 "/wishlist",
@@ -72,8 +72,8 @@ public class SecurityConfig {
                                 "/error",
                                 "/css/**",
                                 "/js/**",
-                                "/images/**")
-                        .permitAll()
+                                "/images/**"
+                        ).permitAll()
 
                         .requestMatchers(
                                 "/api/auth/register",
@@ -83,13 +83,13 @@ public class SecurityConfig {
                                 "/api/auth/resend-register-otp",
                                 "/api/auth/forgot-password",
                                 "/api/auth/resend-forgot-password-otp",
-                                "/api/auth/reset-password")
-                        .permitAll()
+                                "/api/auth/reset-password"
+                        ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/books/**")
-                        .permitAll()
+                                "/api/books/**"
+                        ).permitAll()
 
                         .requestMatchers("/api/admin/**")
                         .hasRole("QUAN_TRI_VIEN")
@@ -112,13 +112,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/wishlist", "/api/wishlist/**")
                         .hasRole("KHACH_HANG")
 
-                        .anyRequest().authenticated())
+                        .anyRequest().authenticated()
+                )
 
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) -> writeError(
-                                response,
-                                HttpServletResponse.SC_UNAUTHORIZED,
-                                "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại."))
+                        .authenticationEntryPoint((request, response, authException) ->
+                                writeError(
+                                        response,
+                                        HttpServletResponse.SC_UNAUTHORIZED,
+                                        "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại."
+                                )
+                        )
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             String message = accessDeniedException.getMessage();
 
@@ -128,7 +132,8 @@ public class SecurityConfig {
                             }
 
                             writeError(response, HttpServletResponse.SC_FORBIDDEN, message);
-                        }))
+                        })
+                )
 
                 .formLogin(form -> form.disable())
 
@@ -136,7 +141,8 @@ public class SecurityConfig {
 
                 .addFilterBefore(
                         jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class);
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
         return http.build();
     }
@@ -150,6 +156,7 @@ public class SecurityConfig {
 
         OBJECT_MAPPER.writeValue(
                 response.getWriter(),
-                ApiResponse.<Void>error(status, message));
+                ApiResponse.<Void>error(status, message)
+        );
     }
 }
