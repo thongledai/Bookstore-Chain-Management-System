@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * API cho đơn vị vận chuyển, không cần đăng nhập. Mỗi hãng có bộ API riêng theo mã: 
- * /api/shipping/GHN/... /api/shipping/JT/...
+ * API cho đơn vị vận chuyển, không cần đăng nhập. Mỗi hãng có bộ API riêng theo mã:
+ *   /api/shipping/GHN/...   /api/shipping/JT/...
  * Thêm hãng mới (qua /api/management/shipping-carriers) là có ngay bộ API này, không phải sửa code.
  */
 @RestController

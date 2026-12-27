@@ -17,20 +17,15 @@ public class ShippingWebController {
 
     private final ShippingCarrierResolver donViResolver;
 
-    /**
-     * Không có mã thì không biết là hãng nào; cũng không liệt kê các hãng để tránh lộ link.
-     */
+    /** Không có mã thì không biết là hãng nào; cũng không liệt kê các hãng để tránh lộ link. */
     @GetMapping("/shipping")
     public String shippingWithoutCode(Model model, HttpServletResponse response) {
         response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-        model.addAttribute("message",
-                "Liên kết thiếu mã đơn vị vận chuyển. Vui lòng dùng đúng link được cấp, ví dụ /shipping/GHN.");
+        model.addAttribute("message", "Liên kết thiếu mã đơn vị vận chuyển. Vui lòng dùng đúng link được cấp, ví dụ /shipping/GHN.");
         return "shipping/not-found";
     }
 
-    /**
-     * Trang của từng hãng: cùng giao diện, dữ liệu lọc theo maCode. Không cần đăng nhập.
-     */
+    /** Trang của từng hãng: cùng giao diện, dữ liệu lọc theo maCode. Không cần đăng nhập. */
     @GetMapping("/shipping/{maCode}")
     public String shippingPage(@PathVariable String maCode, Model model, HttpServletResponse response) {
         Optional<ShippingCarrier> found = donViResolver.find(maCode);
@@ -51,9 +46,7 @@ public class ShippingWebController {
         return "shipping/dashboard";
     }
 
-    /**
-     * Trang quản lý đối tác vận chuyển; quyền được kiểm ở API (/api/management/**) và JS.
-     */
+    /** Trang quản lý đối tác vận chuyển; quyền được kiểm ở API (/api/management/**) và JS. */
     @GetMapping("/management/shipping-carriers")
     public String carrierManagementPage() {
         return "shipping/carriers";

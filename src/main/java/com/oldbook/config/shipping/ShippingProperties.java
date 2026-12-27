@@ -17,10 +17,7 @@ public class ShippingProperties {
 
     private Sync sync = new Sync();
 
-    /**
-     * Khóa là mã đơn vị vận chuyển (ShippingCarrier.maCode), không phân biệt hoa
-     * thường.
-     */
+    /** Khóa là mã đơn vị vận chuyển (ShippingCarrier.maCode), không phân biệt hoa thường. */
     private Map<String, Carrier> carriers = new HashMap<>();
 
     public Carrier carrier(String maCode) {
@@ -40,11 +37,9 @@ public class ShippingProperties {
     public static class Sync {
         /**
          * portal: hãng tự cập nhật trên cổng đối tác /shipping/{maCode}.
-         * simulator: giả lập tự đẩy trạng thái (dev/demo, không dùng cùng cổng đối
-         * tác).
+         * simulator: giả lập tự đẩy trạng thái (dev/demo, không dùng cùng cổng đối tác).
          * rest: gọi API thật theo cấu hình từng đơn vị.
-         * Giá trị thực tế đặt trong application.properties; mặc định ở đây giữ
-         * simulator cho test/cấu hình cũ.
+         * Giá trị thực tế đặt trong application.properties; mặc định ở đây giữ simulator cho test/cấu hình cũ.
          */
         private String provider = "simulator";
         private boolean pollingEnabled = true;
