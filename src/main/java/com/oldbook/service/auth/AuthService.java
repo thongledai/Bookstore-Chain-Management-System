@@ -36,8 +36,6 @@ public class AuthService {
     private static final String LOAI_XAC_THUC_DANG_KY = "DANG_KY";
     private final EmailService emailService;
     private static final String LOAI_XAC_THUC_QUEN_MAT_KHAU = "QUEN_MAT_KHAU";
-    private static final long OTP_RESEND_COOLDOWN_SECONDS = 60;
-
     private final RevokedTokenService revokedTokenService;
     private final AccountTokenService accountTokenService;
 
@@ -128,15 +126,9 @@ public class AuthService {
     }
 
     @Transactional
-    public void resetPassword(
-            ResetPasswordRequest request
-    ) {
+    public void resetPassword(ResetPasswordRequest request) {
 
-        String email =
-                normalizeEmail(
-                        request.getEmail()
-                );
-
+        String email = normalizeEmail(request.getEmail());
 
         User nguoiDung =
                 userRepository
@@ -148,13 +140,8 @@ public class AuthService {
                         );
 
 
-        /*
-         * Kiểm tra xác nhận mật khẩu.
-         */
         if (!request.getMatKhauMoi()
-                .equals(
-                        request.getXacNhanMatKhauMoi()
-                )) {
+                .equals(request.getXacNhanMatKhauMoi())) {
 
             throw new BusinessException(
                     "Xác nhận mật khẩu mới không khớp"
@@ -171,58 +158,30 @@ public class AuthService {
                                 nguoiDung.getMaND(),
                                 LOAI_XAC_THUC_QUEN_MAT_KHAU
                         )
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Không tìm thấy mã OTP đặt lại mật khẩu"
-                                )
-                        );
+                );
 
-
-        /*
-         * Kiểm tra OTP hết hạn.
-         */
         if (LocalDateTime.now()
-                .isAfter(
-                        maXacThuc.getThoiGianHetHan()
-                )) {
+                .isAfter(maXacThuc.getThoiGianHetHan())) {
 
             throw new BusinessException(
                     "Mã OTP đã hết hạn"
             );
         }
 
-
-        /*
-         * Kiểm tra OTP chính xác.
-         */
         if (!maXacThuc.getMaOtp()
-                .equals(
-                        request.getMaOtp()
-                )) {
+                .equals(request.getMaOtp())) {
 
             throw new BusinessException(
                     "Mã OTP không chính xác"
             );
         }
 
-
-        /*
-         * Mã hóa mật khẩu mới bằng BCrypt.
-         */
         String matKhauMoiMaHoa =
                 passwordEncoder.encode(
                         request.getMatKhauMoi()
                 );
 
-
-        nguoiDung.setMatKhau(
-                matKhauMoiMaHoa
-        );
-
-
-        /*
-         * OTP chỉ được dùng một lần.
-         */
+        nguoiDung.setMatKhau(matKhauMoiMaHoa);
         maXacThuc.setDaSuDung(true);
 
 
@@ -312,16 +271,11 @@ public class AuthService {
             LocalDateTime now =
                     LocalDateTime.now();
 
-            if (otp.getNgayTao() != null
-                    && now.isBefore(
-                    otp.getNgayTao()
-                            .plusSeconds(
-                                    OTP_RESEND_COOLDOWN_SECONDS
-                            )
+            if (now.isBefore(
+                    otpHienTai.get().getThoiGianHetHan()
             )) {
-
                 throw new BusinessException(
-                        "Vui lòng chờ 60 giây trước khi gửi lại OTP"
+                        "Mã OTP hiện tại vẫn còn hiệu lực, vui lòng chờ hết hạn"
                 );
             }
 
@@ -330,20 +284,21 @@ public class AuthService {
             verificationCodeRepository.save(otp);
         }
 
-
-        String maOtp =
-                String.format(
-                        "%06d",
-                        ThreadLocalRandom
-                                .current()
-                                .nextInt(1_000_000)
-                );
+        String maOtpMoi = String.format(
+                "%06d",
+                ThreadLocalRandom.current().nextInt(1_000_000)
+        );
 
         LocalDateTime thoiGianHetHan =
-                LocalDateTime
-                        .now()
-                        .plusMinutes(5);
+                LocalDateTime.now().plusMinutes(5);
 
+        MaXacThuc maXacThucMoi = MaXacThuc.builder()
+                .nguoiDung(nguoiDung)
+                .maOtp(maOtpMoi)
+                .loaiXacThuc(LOAI_XAC_THUC_QUEN_MAT_KHAU)
+                .thoiGianHetHan(thoiGianHetHan)
+                .daSuDung(false)
+                .build();
 
         VerificationCode maXacThuc =
                 VerificationCode.builder()
@@ -358,10 +313,28 @@ public class AuthService {
                         .daSuDung(false)
                         .build();
 
+        NguoiDung nguoiDung = nguoiDungRepository
+                .findByEmail(email)
+                .orElseThrow(() ->
+                        new BusinessException("Email không tồn tại")
+                );
 
         verificationCodeRepository.save(
                 maXacThuc
         );
+
+        LocalDateTime thoiGianHetHan =
+                LocalDateTime.now().plusMinutes(5);
+
+        MaXacThuc maXacThuc = MaXacThuc.builder()
+                .nguoiDung(nguoiDung)
+                .maOtp(maOtp)
+                .loaiXacThuc(LOAI_XAC_THUC_QUEN_MAT_KHAU)
+                .thoiGianHetHan(thoiGianHetHan)
+                .daSuDung(false)
+                .build();
+
+        maXacThucRepository.save(maXacThuc);
 
         emailService.sendForgotPasswordOtpEmail(
                 email,
@@ -414,24 +387,19 @@ public class AuthService {
                                 LOAI_XAC_THUC_DANG_KY
                         );
 
-        // 6. Cho phép resend sau 60 giây, không cần chờ OTP cũ hết hạn.
+        // 6. Nếu OTP hiện tại vẫn còn hạn thì không cho resend
         if (otpHienTai.isPresent()) {
 
             LocalDateTime now = LocalDateTime.now();
-            LocalDateTime ngayCoTheGuiLai =
-                    otpHienTai.get().getNgayTao().plusSeconds(60);
 
-            if (now.isBefore(ngayCoTheGuiLai)) {
-                long conLai =
-                        java.time.Duration.between(now, ngayCoTheGuiLai)
-                                .getSeconds() + 1;
+            if (now.isBefore(otpHienTai.get().getThoiGianHetHan())) {
 
                 throw new BusinessException(
-                        "Vui lòng chờ " + conLai + " giây trước khi gửi lại OTP"
+                        "Mã OTP hiện tại vẫn còn hiệu lực, vui lòng chờ hết hạn"
                 );
             }
 
-            // OTP cũ không còn được chấp nhận sau khi resend.
+            // OTP cũ đã hết hạn → đánh dấu đã sử dụng
             otpHienTai.get().setDaSuDung(true);
             verificationCodeRepository.save(otpHienTai.get());
         }
