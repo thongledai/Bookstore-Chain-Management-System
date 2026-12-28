@@ -147,7 +147,7 @@
 
     OB.request('GET', buildUrl(p)).then(function (books) {
       hide('catalogLoading');
-      
+
       if (isHome(p)) {
         renderHome(books || []);
       }
