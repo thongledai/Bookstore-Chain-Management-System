@@ -766,7 +766,7 @@
             '</a>';
 
 
-        // Thêm vai trò (tạo thêm một tài khoản cho cùng người dùng)
+        // Change role
 
         actionButtons +=
 
@@ -782,13 +782,24 @@
             ) +
             '" ' +
 
-            'title="Thêm vai trò" ' +
+            (
+                isSelf
+                    ? 'disabled title="Không đổi vai trò tài khoản đang đăng nhập" '
+                    : 'title="Đổi vai trò" '
+            ) +
 
             'class="inline-flex items-center justify-center w-9 h-9 rounded-lg ' +
-            'bg-surface-cream text-primary hover:bg-surface-variant">' +
+
+            (
+                isSelf
+                    ? 'bg-surface-cream text-text-muted opacity-50 cursor-not-allowed'
+                    : 'bg-surface-cream text-primary hover:bg-surface-variant'
+            ) +
+
+            '">' +
 
             '<span class="material-symbols-outlined text-[19px]">' +
-            'person_add' +
+            'manage_accounts' +
             '</span>' +
 
             '</button>';
@@ -1684,31 +1695,8 @@
 
 
     // =========================================================
-    // THÊM VAI TRÒ
-    // Mỗi vai trò là một tài khoản riêng của cùng người dùng: thêm vai trò là tạo thêm một tài khoản,
-    // tài khoản đang có (cùng giỏ hàng, đơn hàng, cửa hàng gắn với nó) được giữ nguyên.
+    // CHANGE ROLE
     // =========================================================
-
-    // Các vai trò người dùng này đã có, tính trên danh sách tài khoản đang tải.
-    // Danh sách có thể đang bị lọc nên chưa chắc đủ; máy chủ vẫn kiểm tra lại khi lưu.
-    function rolesOfUser(
-        maND
-    ) {
-
-        return state.accounts
-            .filter(
-                function (item) {
-                    return Number(item.maND) === Number(maND);
-                }
-            )
-            .map(
-                function (item) {
-                    return item.vaiTro;
-                }
-            );
-
-    }
-
 
     function openChangeRole(
         account
@@ -1726,80 +1714,20 @@
         text(
             'changeRoleAccountInfo',
 
+            'Tài khoản #' +
+            account.maTK +
+            ' · ' +
             (
                 account.hoTen ||
                 'Chưa cập nhật'
-            ) +
-            ' · ' +
-            (
-                account.email ||
-                ('Tài khoản #' + account.maTK)
             )
 
         );
 
 
-        var held =
-            rolesOfUser(
-                account.maND
-            );
-
-        if (held.indexOf(account.vaiTro) === -1) {
-            held.push(account.vaiTro);
-        }
-
-
-        var current =
-            $('changeRoleCurrent');
-
-        current.textContent = '';
-
-        held.forEach(
-            function (role) {
-
-                var chip =
-                    document.createElement('span');
-
-                chip.className =
-                    'rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant';
-
-                chip.textContent =
-                    ROLE_LABELS[role] || role;
-
-                current.appendChild(chip);
-
-            }
-        );
-
-
-        // Chỉ cho chọn những vai trò người dùng chưa có.
-        var select =
-            $('accountNewRole');
-
-        var firstFree = '';
-
-        Array.prototype.forEach.call(
-            select.querySelectorAll('option'),
-            function (option) {
-
-                var taken =
-                    held.indexOf(option.value) !== -1;
-
-                option.disabled = taken;
-                option.hidden = taken;
-
-                if (!taken && !firstFree) {
-                    firstFree = option.value;
-                }
-
-            }
-        );
-
-        select.value = firstFree;
-
-        $('changeRoleField').classList.toggle('hidden', !firstFree);
-        $('changeRoleNone').classList.toggle('hidden', !!firstFree);
-        $('btnSubmitChangeRole').disabled = !firstFree;
+        $('accountNewRole')
+            .value =
+            account.vaiTro;
 
 
         openModal(
@@ -1825,15 +1753,40 @@
         }
 
 
+        var currentUser =
+            Auth.getUser();
+
+
+        if (
+            currentUser &&
+            Number(
+                currentUser.maTK
+            ) === Number(
+                account.maTK
+            )
+        ) {
+
+            showChangeRoleError(
+                'Không thể thay đổi vai trò của tài khoản quản trị đang đăng nhập.'
+            );
+
+            return;
+
+        }
+
+
         var newRole =
             $('accountNewRole')
                 .value;
 
 
-        if (!newRole) {
+        if (
+            newRole ===
+            account.vaiTro
+        ) {
 
             showChangeRoleError(
-                'Hãy chọn vai trò cần thêm.'
+                'Vai trò mới phải khác vai trò hiện tại.'
             );
 
             return;
@@ -1857,7 +1810,7 @@
 
 
         OB.request(
-            'POST',
+            'PUT',
             '/api/admin/accounts/' +
             encodeURIComponent(
                 account.maTK
@@ -1877,9 +1830,7 @@
 
 
                 OB.toast(
-                    'Đã thêm vai trò ' +
-                    (ROLE_LABELS[newRole] || newRole) +
-                    ' cho người dùng.',
+                    'Đã thay đổi vai trò tài khoản.',
                     'success'
                 );
 
@@ -1906,7 +1857,7 @@
 
                 showChangeRoleError(
                     err.message ||
-                    'Không thể thêm vai trò.'
+                    'Không thể thay đổi vai trò.'
                 );
 
             }
@@ -1922,7 +1873,7 @@
 
                 $('btnSubmitChangeRole')
                     .textContent =
-                    'Thêm vai trò';
+                    'Xác nhận thay đổi';
 
             }
         );
