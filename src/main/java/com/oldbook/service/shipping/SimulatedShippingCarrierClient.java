@@ -39,8 +39,7 @@ public class SimulatedShippingCarrierClient implements ShippingCarrierClient {
             case DANG_LAY_HANG -> "picked";
             case DA_LAY_HANG -> "delivering";
             case DANG_GIAO -> "delivered";
-            // Hoàn hàng do hệ thống tự chuyển khi hết lượt; giả lập chỉ cho giao lại.
-            case GIAO_THAT_BAI -> "delivering";
+            case GIAO_THAT_BAI -> "returned";
             default -> null;
         };
 
