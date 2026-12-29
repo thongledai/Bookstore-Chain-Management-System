@@ -48,6 +48,8 @@ public class SecurityConfig {
                                 "/shipping/**",
                                 // Trang quản lý đối tác: HTML công khai, dữ liệu lấy qua /api/management/** (có phân quyền)
                                 "/management/**",
+                                // Trang quét mã và trang hoàn tiền: HTML công khai, dữ liệu lấy qua /api/payment/**
+                                "/payment/**",
                                 "/cart",
                                 "/wishlist",
 
@@ -102,6 +104,13 @@ public class SecurityConfig {
                                 "/api/locations/**"
                         ).permitAll()
 
+                        // Casso gọi vào không kèm JWT; controller tự kiểm chữ ký X-Casso-Signature.
+                        .requestMatchers(HttpMethod.POST, "/api/payment/casso/webhook")
+                        .permitAll()
+
+                        .requestMatchers("/api/payment/**")
+                        .hasRole("KHACH_HANG")
+
                         .requestMatchers("/api/admin/**")
                         .hasRole("QUAN_TRI_VIEN")
 
@@ -131,9 +140,6 @@ public class SecurityConfig {
                         .hasRole("KHACH_HANG")
 
                         .requestMatchers("/api/reviews/**")
-                        .hasRole("KHACH_HANG")
-
-                        .requestMatchers("/api/vouchers/**")
                         .hasRole("KHACH_HANG")
 
                         .anyRequest().authenticated()

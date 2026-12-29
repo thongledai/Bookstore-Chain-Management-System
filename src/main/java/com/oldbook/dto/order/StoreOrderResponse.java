@@ -17,7 +17,6 @@ public class StoreOrderResponse {
     private String tenCuaHang;
     private BigDecimal tienHangCH;
     private BigDecimal phiShipCH;
-    private BigDecimal giamGiaSanPhanBo;
     private BigDecimal tongTienShopOrder;
     private String trangThaiDonHang;
     private String tenTrangThaiDonHang;
