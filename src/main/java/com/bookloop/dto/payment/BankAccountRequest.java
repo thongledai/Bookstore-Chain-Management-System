@@ -4,9 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Tài khoản ngân hàng khách muốn nhận tiền hoàn. */
+/** Khách muốn nhận tiền hoàn vào đâu */
 public record BankAccountRequest(
-        @NotBlank(message = "Vui lòng chọn ngân hàng")
+        @NotBlank(message = "Bạn chưa chọn ngân hàng")
         @Pattern(regexp = "[0-9]{6}", message = "Mã ngân hàng không hợp lệ")
         String maNganHang,
 

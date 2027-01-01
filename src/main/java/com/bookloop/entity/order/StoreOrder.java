@@ -47,7 +47,7 @@ public class StoreOrder {
     )
     private Promotion khuyenMaiShop;
 
-    // Đơn vị vận chuyển do khách chọn riêng cho đơn hàng con này
+    // Hãng khách chọn cho đơn này
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_dvvc", referencedColumnName = "ma_dvvc")
     private ShippingCarrier donViVanChuyen;
@@ -57,6 +57,9 @@ public class StoreOrder {
 
     @Column(name = "giam_gia_san_phan_bo", precision = 15, scale = 2)
     private BigDecimal giamGiaSanPhanBo;
+
+    @Column(name = "giam_ship_phan_bo", precision = 15, scale = 2)
+    private BigDecimal giamShipPhanBo;
 
     @Column(name = "tien_hang_ch", precision = 15, scale = 2)
     private BigDecimal tienHangCH;
@@ -79,7 +82,7 @@ public class StoreOrder {
     @Column(name = "tien_hoan_tra", precision = 15, scale = 2)
     private BigDecimal tienHoanTra;
 
-    // Doanh thu thực nhận của cửa hàng = tiền hàng - giảm giá shop - hoa hồng. Chỉ có khi đã giao thành công.
+    // Tiền cửa hàng nhận = tiền hàng - giảm giá shop - hoa hồng, giao xong mới có
     @Column(name = "doanh_thu_shop", precision = 15, scale = 2)
     private BigDecimal doanhThuShop;
 
@@ -92,11 +95,11 @@ public class StoreOrder {
     @Column(name = "ngay_cap_nhat")
     private LocalDateTime ngayCapNhat;
 
-    // Thời điểm chủ cửa hàng xác nhận đơn
+    // Lúc cửa hàng xác nhận
     @Column(name = "ngay_xac_nhan")
     private LocalDateTime ngayXacNhan;
 
-    // Ghi chú của khách gửi riêng cho cửa hàng này
+    // Khách dặn riêng cửa hàng này
     @Column(name = "ghi_chu", columnDefinition = "TEXT")
     private String ghiChu;
 

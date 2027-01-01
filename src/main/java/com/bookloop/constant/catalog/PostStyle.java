@@ -1,6 +1,6 @@
 package com.bookloop.constant.catalog;
 
-/** Kiểu nội dung của bài đăng; mỗi kiểu chỉ thuộc một loại bài. */
+/** Mỗi kiểu chỉ thuộc video hoặc lật thử */
 public enum PostStyle {
     GIOI_THIEU(PostType.VIDEO),
     QUANG_CAO(PostType.VIDEO),

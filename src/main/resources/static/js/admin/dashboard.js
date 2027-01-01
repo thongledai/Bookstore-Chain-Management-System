@@ -9,8 +9,7 @@
 
     var $ = function (id) { return document.getElementById(id); };
 
-    // Màu xen kẽ sáng/tối để hai phần nằm cạnh nhau trên vòng tròn luôn phân biệt được
-    // (bản cũ dùng hai màu nâu sẫm gần như trùng nhau cho Quản lý và Quản trị viên).
+    // Xen màu sáng tối để hai phần cạnh nhau không bị lẫn
     var ROLE_STYLES = {
         KHACH_HANG: { text: 'text-sand-dune', bg: 'bg-sand-dune' },
         CHU_CUA_HANG: { text: 'text-secondary', bg: 'bg-secondary' },
@@ -20,16 +19,16 @@
     };
     var DEFAULT_ROLE_STYLE = { text: 'text-outline', bg: 'bg-outline' };
 
-    // Vòng tròn bán kính 15.9155 có chu vi đúng bằng 100, nên stroke-dasharray nhận thẳng số phần trăm.
+    // Bán kính 15.9155 thì chu vi đúng 100, khỏi phải đổi phần trăm
     var DONUT_CIRCLE = ' cx="18" cy="18" r="15.9155" fill="none" stroke="currentColor" stroke-width="3.8"';
-    // Khe hở giữa hai phần liền nhau, tính theo phần trăm chu vi (khoảng 2px trên màn hình).
+    // Khe giữa hai phần, khoảng 2px
     var DONUT_GAP = 0.5;
 
     var loading = false;
     var loadedAt = null;
 
-    // Khi một API trả 403, layout thay toàn bộ <main> bằng màn hình từ chối.
-    // Các phản hồi về sau đó không còn chỗ để hiển thị nên phải bỏ qua.
+    // API trả 403 thì layout thay cả trang bằng màn hình từ chối,
+    // kết quả về sau không còn chỗ hiện nên bỏ qua
     function pageGone() {
         return !$('dashRefresh');
     }
@@ -105,7 +104,7 @@
     function setLoading(value) {
         loading = value;
 
-        // Khi bị từ chối quyền, layout đã thay toàn bộ <main> nên nút có thể không còn.
+        // Có thể trang đã bị thay bằng màn hình từ chối
         var button = $('dashRefresh');
         if (!button) {
             return;
@@ -128,7 +127,7 @@
 
     // state: 'loading' | 'empty' | 'error'
     function renderLogsState(state, message) {
-        // Khi bị từ chối quyền, layout đã thay toàn bộ <main> nên khối này có thể không còn.
+        // Có thể trang đã bị thay bằng màn hình từ chối
         var box = $('dashLogs');
         if (!box) {
             return;
@@ -213,7 +212,7 @@
 
                 renderLogsState(
                     'error',
-                    (err && err.message) || 'Vui lòng thử lại sau.'
+                    (err && err.message) || 'Bạn thử lại sau nhé.'
                 );
             })
             .then(function () {
@@ -245,11 +244,11 @@
                     return;
                 }
 
-                // Giữ số liệu và mốc thời gian của lần tải thành công trước: lần lỗi không được trông như vừa làm mới.
+                // Tải lỗi thì giữ số liệu cũ và giờ cũ, đừng để trông như vừa cập nhật
                 if (!loadedAt) {
                     $('dashUpdatedAt').textContent = 'Chưa tải được dữ liệu';
                 }
-                $('dashErrorText').textContent = (err && err.message) || 'Vui lòng thử lại sau.';
+                $('dashErrorText').textContent = (err && err.message) || 'Bạn thử lại sau nhé.';
                 $('dashError').classList.remove('hidden');
             })
             .then(function () {
@@ -265,7 +264,7 @@
         $('dashRefresh').addEventListener('click', loadAll);
         $('dashRetry').addEventListener('click', loadSummary);
 
-        // Nút "Thử lại" của nhật ký được vẽ lại mỗi lần lỗi, nên bắt sự kiện ở khối cha.
+        // Nút "Thử lại" bị vẽ lại mỗi lần lỗi nên bắt sự kiện ở khối ngoài
         $('dashLogs').addEventListener('click', function (event) {
             if (event.target.closest('[data-logs-retry]')) {
                 loadRecentLogs();

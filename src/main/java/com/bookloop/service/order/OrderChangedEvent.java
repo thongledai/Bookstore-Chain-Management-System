@@ -3,13 +3,11 @@ package com.bookloop.service.order;
 import java.util.Set;
 
 /**
- * Phát ra khi một đơn hàng con vừa được tạo hoặc đổi trạng thái (xác nhận, hủy, yêu cầu hủy, vận chuyển...).
- * Kênh đẩy (OrderChangedPusher) nghe sự kiện này sau khi giao dịch commit để các trang theo dõi đơn
- * của khách và chủ cửa hàng tự tải lại danh sách.
+ * Đơn vừa tạo hoặc đổi trạng thái thì phát ra, trang đơn hàng của khách và cửa hàng tự tải lại.
  *
  * @param maDH     mã đơn tổng
- * @param maDHCH   mã đơn hàng con vừa thay đổi
- * @param maTKNhan các tài khoản cần được báo: tài khoản khách mua và tài khoản chủ cửa hàng
+ * @param maDHCH   đơn của cửa hàng vừa đổi
+ * @param maTKNhan báo cho tài khoản nào: khách mua và chủ cửa hàng
  */
 public record OrderChangedEvent(Integer maDH, Integer maDHCH, Set<Integer> maTKNhan) {
 }

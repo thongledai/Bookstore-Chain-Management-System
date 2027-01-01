@@ -1,6 +1,6 @@
 package com.bookloop.constant.catalog;
 
-/** Nhãn độ khó của tựa sách, xếp từ dễ đến khó: thứ tự khai báo được dùng khi chấm điểm. */
+/** Xếp từ dễ đến khó, đừng đổi thứ tự vì lúc chấm điểm có dùng */
 public enum ReadingLevel {
     CO_BAN("Dễ đọc, cho người mới"),
     TRUNG_BINH("Cần quen chủ đề một chút"),

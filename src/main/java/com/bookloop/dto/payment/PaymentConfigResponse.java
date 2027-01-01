@@ -1,6 +1,6 @@
 package com.bookloop.dto.payment;
 
-/** Trang thanh toán dùng để biết có hiện lựa chọn chuyển khoản hay không. */
+/** Để trang thanh toán biết có hiện chuyển khoản không */
 public record PaymentConfigResponse(
         boolean chuyenKhoan,
         int soPhut

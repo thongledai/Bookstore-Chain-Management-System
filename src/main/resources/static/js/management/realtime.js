@@ -1,13 +1,11 @@
 /*
- * Cập nhật màn hình Quản lý theo thời gian thực, dùng lại kênh /ws/notifications của notifications.js.
+ * Để trang Quản lý tự cập nhật, dùng lại kết nối của notifications.js.
  *
- * File này giữ MỘT listener duy nhất trên kênh đẩy rồi tự chia tin cho trang đang mở, vì notifications.js
- * không có hàm gỡ listener: nếu mỗi trang tự đăng ký thì chuyển trang nhiều lần sẽ cộng dồn listener.
+ * Chỉ nghe một chỗ rồi chia tin cho trang đang mở, vì notifications.js không có hàm gỡ,
+ * trang nào cũng tự nghe thì chuyển qua lại vài lần là bị gọi chồng.
  *
- * Trang đăng ký phần mình quan tâm: OB.managerRealtime.on('payouts', tải_lại). Khi chuyển mục (manager:leave)
- * mọi đăng ký bị xóa. Các tin đến trong 1 giây được gom thành một lần gọi cho mỗi phần.
- *
- * Phần (phan): overview, moderation, payouts, refunds, transactions, commissions.
+ * Trang đăng ký bằng OB.managerRealtime.on('payouts', tai_lai), chuyển mục thì tự gỡ. Tin tới dồn dập thì gom 1 giây.
+ * Các phần: overview, moderation, payouts, refunds, transactions, commissions.
  */
 (function () {
   'use strict';
@@ -18,7 +16,7 @@
   var DEBOUNCE_MS = 1000;
   var ALL = ['overview', 'moderation', 'payouts', 'refunds', 'transactions', 'commissions'];
 
-  // loại thông báo (thong_bao.loai) -> các phần cần tải lại
+  // loại thông báo -> phần cần tải lại
   var BY_NOTIFICATION = {
     GIAN_HANG_CHO_DUYET: ['moderation', 'overview'],
     SACH_CHO_DUYET: ['moderation', 'overview'],
@@ -51,7 +49,7 @@
     phans.forEach(run);
   }
 
-  // Huy hiệu ở sidebar: số việc chờ ở Kiểm duyệt và Thanh toán.
+  // Số việc chờ trên sidebar
   function refreshBadges() {
     if (!OB.auth.isLoggedIn()) { return Promise.resolve(); }
     return OB.request('GET', '/api/management/overview/badges').then(function (data) {
@@ -83,11 +81,11 @@
   }
 
   var api = {
-    // Đăng ký tải lại cho một phần. Tự bị xóa khi chuyển mục.
+    // Chuyển mục thì tự gỡ
     on: function (phan, fn) {
       (handlers[phan] = handlers[phan] || []).push(fn);
     },
-    // Nút làm mới trên thanh trên: tải lại mọi phần đang đăng ký.
+    // Nút làm mới: tải lại hết
     refreshAll: function () {
       refreshBadges();
       Object.keys(handlers).forEach(run);

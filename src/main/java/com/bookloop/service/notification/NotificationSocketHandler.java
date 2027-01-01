@@ -13,18 +13,16 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Giữ các kết nối WebSocket đang mở theo mã tài khoản và đẩy tin xuống chúng.
- *
- * Kênh này chỉ đi một chiều từ máy chủ xuống. Trình duyệt chỉ gửi tin giữ kết nối, máy chủ bỏ qua nội dung.
- * Bảng kết nối nằm trong bộ nhớ của tiến trình này, đủ dùng khi ứng dụng chạy một instance.
+ * Giữ các kết nối WebSocket theo tài khoản và đẩy tin xuống.
+ * Chỉ có server gửi, trình duyệt chỉ gửi tin giữ kết nối nên bỏ qua. Lưu trong RAM, chạy một máy thì đủ.
  */
 @Component
 public class NotificationSocketHandler extends TextWebSocketHandler {
 
-    // Tên thuộc tính do bước bắt tay gắn vào phiên sau khi kiểm tra vé.
+    // Lúc bắt tay kiểm vé xong thì gắn vào đây
     public static final String THUOC_TINH_MA_TK = "maTK";
 
-    // Mỗi tab trình duyệt là một kết nối; quá số này thì từ chối để một tài khoản không chiếm hết lượt kết nối.
+    // Mỗi tab là một kết nối, nhiều quá thì chặn bớt
     private static final int TOI_DA_MOI_TAI_KHOAN = 5;
     private static final int THOI_GIAN_GUI_TOI_DA_MS = 5_000;
     private static final int BO_DEM_TOI_DA_BYTES = 64 * 1024;
@@ -49,7 +47,7 @@ public class NotificationSocketHandler extends TextWebSocketHandler {
             return;
         }
 
-        // Nhiều luồng có thể cùng đẩy tin cho một phiên; lớp bọc này xếp hàng các lần gửi.
+        // Nhiều luồng có thể gửi cùng lúc, lớp này xếp hàng giùm
         phien.put(session.getId(),
                 new ConcurrentWebSocketSessionDecorator(session, THOI_GIAN_GUI_TOI_DA_MS, BO_DEM_TOI_DA_BYTES));
     }
@@ -68,7 +66,7 @@ public class NotificationSocketHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
-        // Tin giữ kết nối từ trình duyệt: không cần trả lời.
+        // Tin giữ kết nối, khỏi trả lời
     }
 
     public boolean isConnected(Integer maTK) {
@@ -88,12 +86,11 @@ public class NotificationSocketHandler extends TextWebSocketHandler {
                     session.sendMessage(message);
                 }
             } catch (Exception ex) {
-                // Kết nối hỏng thì bỏ: trình duyệt vẫn thấy thông báo khi tải lại trang.
+                // Kết nối hỏng thì bỏ, tải lại trang là thấy thông báo
                 log.debug("Không đẩy được thông báo cho tài khoản {}: {}", maTK, ex.getMessage());
                 try {
                     session.close(CloseStatus.SERVER_ERROR);
                 } catch (Exception ignored) {
-                    // đã đóng sẵn
                 }
             }
         }

@@ -5,14 +5,11 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Cập nhật trạng thái vận đơn từ cổng đối tác.
- * Số lần giao thất bại do hệ thống tự đếm; tiền COD/hoàn kho do OrderSettlementService tự chốt.
- */
+/** Hãng cập nhật trạng thái. Số lần giao hỏng, tiền COD và hoàn kho thì code tự lo. */
 @Getter
 @Setter
 public class UpdateShipmentRequest {
-    /** Một giá trị của ShipmentStatus, ví dụ DA_LAY_HANG, DANG_GIAO, DA_GIAO, GIAO_THAT_BAI. DA_HOAN_TRA do hệ thống tự chuyển. */
+    /** Ví dụ DA_LAY_HANG, DANG_GIAO, DA_GIAO, GIAO_THAT_BAI. DA_HOAN_TRA không gửi được vì code tự chuyển. */
     @NotBlank
     @Size(max = 50)
     private String trangThai;

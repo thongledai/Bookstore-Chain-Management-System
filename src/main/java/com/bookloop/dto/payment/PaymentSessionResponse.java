@@ -9,13 +9,13 @@ public record PaymentSessionResponse(
         BigDecimal soTien,
         String trangThai,
         LocalDateTime hetHanLuc,
-        // Tính ở máy chủ để trang QR không phụ thuộc đồng hồ của trình duyệt.
+        // Tính ở server vì đồng hồ máy khách có thể sai
         long conLaiGiay,
         String qrUrl,
         String maNganHang,
         String soTaiKhoan,
         String tenTaiKhoan,
-        // Có giá trị khi tiền đã về và đơn hàng đã được tạo.
+        // Tiền về và có đơn rồi mới có giá trị
         Integer maDH,
         boolean hoiVien,
         boolean tuiMu

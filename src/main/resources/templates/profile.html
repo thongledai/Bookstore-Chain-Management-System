@@ -24,21 +24,16 @@
 
 <body data-page-requires-login>
 
-<!-- Header -->
 <th:block th:replace="~{fragments/role-header :: header}"></th:block>
 
 
 <main class="container profile-page">
 
-    <!-- ========================= -->
-    <!-- PROFILE HEADER -->
-    <!-- ========================= -->
 
     <section class="profile-hero mb-4">
 
         <div class="d-flex align-items-center gap-3">
 
-            <!-- Avatar -->
             <div class="profile-avatar-large">
 
                 <img
@@ -58,7 +53,6 @@
             </div>
 
 
-            <!-- Tên + Email -->
             <div>
 
                 <h1
@@ -82,9 +76,6 @@
 
     <div class="row g-4">
 
-        <!-- ========================= -->
-        <!-- THÔNG TIN CÁ NHÂN -->
-        <!-- ========================= -->
 
         <div class="col-lg-8">
 
@@ -108,7 +99,6 @@
 
                 <form id="profileForm" novalidate>
 
-                    <!-- Email -->
                     <div class="mb-3">
 
                         <label
@@ -130,7 +120,6 @@
                     </div>
 
 
-                    <!-- Họ tên -->
                     <div class="mb-3">
 
                         <label
@@ -156,7 +145,6 @@
                     </div>
 
 
-                    <!-- Số điện thoại -->
                     <div class="mb-3">
 
                         <label
@@ -175,7 +163,6 @@
                     </div>
 
 
-                    <!-- Avatar upload -->
                     <div class="mb-3">
 
                         <label
@@ -206,7 +193,6 @@
                     </div>
 
 
-                    <!-- Tiểu sử -->
                     <div class="mb-4">
 
                         <div
@@ -236,7 +222,6 @@
                     </div>
 
 
-                    <!-- Buttons -->
                     <div class="profile-save-actions">
 
                         <button
@@ -269,9 +254,6 @@
         </div>
 
 
-        <!-- ========================= -->
-        <!-- CHỨC NĂNG TÀI KHOẢN -->
-        <!-- ========================= -->
 
         <div class="col-lg-4">
 
@@ -282,7 +264,6 @@
                 </h2>
 
 
-                <!-- Địa chỉ -->
                 <a
                         th:href="@{/addresses}"
                         class="profile-address-link mb-3">
@@ -312,7 +293,6 @@
                 </a>
 
 
-                <!-- Đổi mật khẩu -->
                 <a
                         th:href="@{/change-password}"
                         class="profile-address-link">
@@ -344,7 +324,6 @@
             </section>
 
 
-            <!-- Gợi ý -->
             <section class="panel">
 
                 <h2 class="profile-section-title">
@@ -366,11 +345,9 @@
 </main>
 
 
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
 
-<!-- JS riêng của trang -->
 <script th:src="@{/js/profile.js}"></script>
 
 </body>

@@ -10,7 +10,7 @@
     return;
   }
   if (!window.bootstrap || !window.bootstrap.Modal) {
-    showError(document.getElementById('moderationAccessError'), 'Không tải được giao diện kiểm duyệt. Vui lòng tải lại trang.');
+    showError(document.getElementById('moderationAccessError'), 'Không tải được giao diện kiểm duyệt. Bạn tải lại trang nhé.');
     return;
   }
 
@@ -42,7 +42,7 @@
 
   function handleError(element, error) {
     if (client.auth.handleAuthError(error, user.vaiTro)) { return; }
-    showError(element, error && error.message ? error.message : 'Không tải được dữ liệu. Vui lòng thử lại.');
+    showError(element, error && error.message ? error.message : 'Không tải được dữ liệu. Bạn thử lại nhé.');
   }
 
   function value(text) {
@@ -142,7 +142,7 @@
       if (list.filters[key] !== '') { query.set(key, list.filters[key]); }
     });
     return client.request('GET', base + list.path + '?' + query.toString()).then(function (data) {
-      if (!data || !Array.isArray(data.content)) { throw new Error('Dữ liệu danh sách không hợp lệ. Vui lòng thử lại.'); }
+      if (!data || !Array.isArray(data.content)) { throw new Error('Dữ liệu danh sách không hợp lệ. Bạn thử lại nhé.'); }
       list.totalPages = data.totalPages;
       if (list.page > 0 && list.page >= data.totalPages) {
         list.page = Math.max(0, data.totalPages - 1);
@@ -236,7 +236,7 @@
     client.request('GET', base + lists[selection.kind].path + '/' + selection.id).then(function (data) {
       if (version !== detailVersion) { return; }
       if (!data || (selection.kind === 'store' ? data.maCH : data.maSach) !== selection.id) {
-        throw new Error('Dữ liệu chi tiết không hợp lệ. Vui lòng thử lại.');
+        throw new Error('Dữ liệu chi tiết không hợp lệ. Bạn thử lại nhé.');
       }
       current.data = data;
       renderDetail(data, selection.kind);
@@ -264,7 +264,7 @@
     if (actionBusy || detailBusy || !current || !current.data || current.data.trangThaiDuyet !== action.from) { return; }
     var reason = reasonInput.value.trim();
     if (action.needReason && (!reason || reasonInput.value.length > 500)) {
-      reasonInput.setCustomValidity(reason ? 'Lý do tối đa 500 ký tự.' : 'Vui lòng nhập lý do.');
+      reasonInput.setCustomValidity(reason ? 'Lý do tối đa 500 ký tự.' : 'Bạn chưa nhập lý do.');
       reasonInput.reportValidity();
       return;
     }

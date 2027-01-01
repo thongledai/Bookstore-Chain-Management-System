@@ -94,7 +94,7 @@ public class AdminAccountController {
         );
     }
 
-    // Trả về tài khoản mới được tạo cho vai trò vừa thêm, không phải tài khoản {maTK}.
+    // Trả về tài khoản vừa tạo cho vai trò mới, không phải {maTK}
     @PostMapping("/{maTK}/role")
     public ApiResponse<AdminAccountResponse> addRole(
             @PathVariable Integer maTK,

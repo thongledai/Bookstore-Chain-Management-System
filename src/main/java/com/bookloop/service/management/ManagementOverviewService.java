@@ -23,10 +23,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Số liệu màn hình Tổng quan của Quản lý. Chỉ đọc.
- * Hoa hồng tính cùng quy tắc với báo cáo doanh thu của Admin (AdminReportService): đơn DA_GIAO, mốc là ngày giao.
- */
+/** Số liệu trang Tổng quan. Hoa hồng tính giống báo cáo của admin: đơn DA_GIAO, theo ngày giao. */
 @Service
 public class ManagementOverviewService {
 
@@ -113,9 +110,8 @@ public class ManagementOverviewService {
                 now);
     }
 
-    // ---------------------------------------------------------------
 
-    /** 5 việc mới nhất cần Quản lý xử lý, gộp từ các hàng đợi. */
+    /** 5 việc mới nhất đang chờ Quản lý */
     private List<ViecCho> hangDoi() {
         List<ViecCho> viec = new ArrayList<>();
 
@@ -188,7 +184,7 @@ public class ManagementOverviewService {
         return viec.size() > SO_VIEC_TOI_DA ? new ArrayList<>(viec.subList(0, SO_VIEC_TOI_DA)) : viec;
     }
 
-    /** Các hàng đợi còn lại của trang Kiểm duyệt: đổi thông tin cửa hàng, tựa sách đề xuất, khiếu nại trả hàng. */
+    /** Mấy thứ còn lại ở trang Kiểm duyệt: đổi thông tin cửa hàng, tựa đề xuất, khiếu nại */
     private long demKiemDuyetKhac() {
         return dem("select count(y) from StoreChangeRequest y where y.trangThai = :tt", "tt", cho())
                 + dem("select count(t) from BookTitle t where t.trangThaiDuyet = :tt", "tt", cho())

@@ -7,7 +7,7 @@
     <div id="carriersDenied" class="panel text-center py-5 d-none">
         <i class="bi bi-truck fs-1 text-muted" aria-hidden="true"></i>
         <h1 class="h4 mt-3">Bạn không có quyền quản lý đơn vị vận chuyển</h1>
-        <p class="text-muted">Chức năng này dành cho quản lý và quản trị viên.</p>
+        <p class="text-muted">Trang này chỉ dành cho quản lý và quản trị viên.</p>
         <a th:href="@{/books}" class="btn btn-outline-brown">Về trang sách</a>
     </div>
 
@@ -109,15 +109,15 @@
                 <div class="col-sm-4">
                     <label for="carrierCode" class="form-label">Mã đơn vị <span class="text-danger">*</span></label>
                     <input id="carrierCode" class="form-control text-uppercase" maxlength="30" pattern="[A-Za-z0-9_\-]{2,30}" placeholder="VD: NINJAVAN" required>
-                    <div id="carrierCodeHelp" class="form-text">Dùng trong đường link, không đổi được sau khi tạo.</div>
+                    <div id="carrierCodeHelp" class="form-text">Nằm trong đường link, tạo rồi thì không đổi được.</div>
                 </div>
                 <div class="col-sm-8">
                     <label for="carrierName" class="form-label">Tên đơn vị vận chuyển <span class="text-danger">*</span></label>
                     <input id="carrierName" class="form-control" maxlength="255" required>
                 </div>
                 <div class="col-sm-6">
-                    <label for="carrierFee" class="form-label">Phí vận chuyển / đơn (đ) <span class="text-danger">*</span></label>
-                    <input id="carrierFee" type="number" min="0" max="100000000" step="1000" class="form-control" required>
+                    <label for="carrierFee" class="form-label">Phí vận chuyển / đơn <span class="text-danger">*</span></label>
+                    <div class="input-group"><input data-money id="carrierFee" type="number" min="0" max="100000" step="any" class="form-control" required><span class="input-group-text">nghìn đ</span></div>
                 </div>
             </div>
             <h3 class="carrier-form-section">Thông tin liên hệ</h3>
@@ -234,7 +234,7 @@
                 <button type="button" class="btn btn-outline-secondary" data-copy-target="linkPageUrl" title="Sao chép"><i class="bi bi-clipboard me-1" aria-hidden="true"></i>Sao chép</button>
                 <a id="linkPageOpen" class="btn btn-outline-brown" href="#" target="_blank" rel="noopener" title="Mở trang"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
             </div>
-            <label for="linkApiUrl" class="form-label fw-semibold">Địa chỉ API dành cho hệ thống của đối tác</label>
+            <label for="linkApiUrl" class="form-label fw-semibold">Địa chỉ API để phần mềm của đối tác kết nối</label>
             <div class="input-group mb-3">
                 <input id="linkApiUrl" class="form-control carrier-link-input" readonly>
                 <button type="button" class="btn btn-outline-secondary" data-copy-target="linkApiUrl" title="Sao chép"><i class="bi bi-clipboard me-1" aria-hidden="true"></i>Sao chép</button>

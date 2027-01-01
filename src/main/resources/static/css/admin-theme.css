@@ -1,14 +1,14 @@
-/* =========================================================
-   GIAO DIỆN CỦA TRANG QUẢN TRỊ
-   Màu của Tailwind trong admin/fragments/head.html đọc từ biến --ad-* (ba kênh RGB, ví dụ "110 42 30"),
-   nên mỗi theme chỉ cần đổi lại biến. Giao diện Mặc định khai báo trong head.html.
-   Bộ chọn :root[data-theme=...] mạnh hơn :root trong head.html, nên thứ tự nạp file không quan trọng.
-   theme.js đặt data-theme="dark" | "magazine" lên thẻ <html>; lựa chọn dùng chung với trang chính và cổng Quản lý.
-   ========================================================= */
+/*
+ * Giao diện trang quản trị.
+ * Màu lấy từ biến --ad-* (ba số RGB, ví dụ "110 42 30"), theme nào thì đổi biến của theme đó.
+ * Bản Mặc định nằm trong admin/fragments/head.html. theme.js đặt data-theme lên <html>, trang chính và trang Quản lý
+ * dùng chung.
+ */
 
-/* ---------- Mặc định ----------
-   Bản sao của khối :root trong admin/fragments/head.html, để cổng Quản lý (không dùng head của admin)
-   cũng có đủ biến. Đổi màu Mặc định thì sửa cả hai chỗ cho khớp. */
+/*
+ * Mặc định. Chép từ :root trong admin/fragments/head.html vì trang Quản lý không dùng head đó. Đổi màu thì nhớ sửa cả
+ * hai chỗ.
+ */
 :root {
     --ad-nau-nhat: 210 180 140;
     --ad-da-trang: 255 245 238;
@@ -80,7 +80,7 @@
     --ad-on-error-container: 147 0 10;
 }
 
-/* ---------- Tối: nền nâu than (không đen tuyền), chữ kem không trắng tinh để chữ không bị lóa viền ---------- */
+/* Tối: nền nâu than, chữ màu kem cho đỡ chói */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ad-chrome: 23 19 17;
@@ -89,7 +89,7 @@
   --ad-on-chrome: 232 223 216;
   --ad-on-chrome-muted: 184 167 156;
 
-  /* primary vừa là màu chữ tiêu đề vừa là nền nút, nên ở nền tối phải là màu sáng, chữ trên nút màu tối. */
+  /* Màu này vừa làm chữ tiêu đề vừa làm nền nút, nên ở nền tối phải sáng và chữ trên nút phải tối */
   --ad-primary: 222 159 141;
   --ad-on-primary: 42 22 16;
   --ad-primary-container: 169 187 110;
@@ -153,9 +153,10 @@
   --ad-on-error-container: 255 218 214;
 }
 
-/* ---------- Tạp chí: giấy sáng, góc vuông, không bóng ----------
-   Dùng đúng bộ màu theme Tạp chí của trang sàn (style.css): mực nâu sepia cho sidebar, đỏ gạch #782C18 cho nút
-   và tiêu đề, ô liu #4A5835 làm màu phụ. Sidebar ít bão hòa (17%) để không mỏi mắt khi làm lâu. */
+/*
+ * Tạp chí: giấy sáng, góc vuông, không bóng. Lấy màu giống theme Tạp chí bên style.css.
+ * Sidebar để nhạt bớt cho đỡ mỏi mắt.
+ */
 :root[data-theme="magazine"] {
   --ad-radius: 0;
   --ad-radius-lg: 0;

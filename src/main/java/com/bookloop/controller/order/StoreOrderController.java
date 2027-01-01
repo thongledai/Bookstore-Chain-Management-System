@@ -65,7 +65,7 @@ public class StoreOrderController {
         return ApiResponse.success(storeOrderService.rejectCancelRequest(maND, maDHCH, request.lyDo()));
     }
 
-    // ---------------- Trả hàng ----------------
+    // Trả hàng
 
     @PostMapping("/{maDHCH}/return/accept")
     public ApiResponse<SellerOrderResponse> acceptReturn(@PathVariable Integer maDHCH) {

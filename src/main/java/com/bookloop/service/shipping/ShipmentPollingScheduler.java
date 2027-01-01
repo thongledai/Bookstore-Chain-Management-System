@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Đồng bộ định kỳ trạng thái vận đơn. Mặc định bật; tắt bằng {@code shipping.sync.polling-enabled=false}. */
+/** Cứ một lúc lại hỏi trạng thái vận đơn. Muốn tắt thì đặt {@code shipping.sync.polling-enabled=false}. */
 @Slf4j
 @Component
 @RequiredArgsConstructor

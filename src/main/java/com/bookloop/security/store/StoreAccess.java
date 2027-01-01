@@ -11,13 +11,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class StoreAccess {
 
-    public Integer requireOwner() {// yêu cầu là chủ của hàng
+    public Integer requireOwner() {// Phải là chủ cửa hàng
         AuthenticatedUserDetails actor = currentActor();
         requireRole(Role.CHU_CUA_HANG);
         return actor.maND();
     }
 
-    // Dùng cho việc khách hàng tự đăng ký gian hàng.
+    // Dùng khi khách đăng ký mở cửa hàng
     public Integer requireCustomer() {
         AuthenticatedUserDetails actor = currentActor();
         requireRole(Role.KHACH_HANG);
@@ -37,7 +37,7 @@ public class StoreAccess {
                 || !(authentication.getDetails() instanceof AuthenticatedUserDetails actor)
                 || maND <= 0 || actor.maTK() == null || actor.maTK() <= 0
                 || !maND.equals(actor.maND())) {
-            throw new AuthenticationCredentialsNotFoundException("Vui lòng đăng nhập bằng tài khoản hợp lệ");
+            throw new AuthenticationCredentialsNotFoundException("Bạn cần đăng nhập để làm việc này");
         }
         return actor;
     }

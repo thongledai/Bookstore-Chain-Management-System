@@ -191,7 +191,7 @@
     var c = carrier || {};
     $('carrierCode').value = c.maCode || '';
     $('carrierName').value = c.tenDonVi || '';
-    $('carrierFee').value = blank(c.phiVanChuyen) ? '' : c.phiVanChuyen;
+    OB.money.set($('carrierFee'), c.phiVanChuyen);
     $('carrierContact').value = c.nguoiLienHe || '';
     $('carrierPhone').value = c.soDienThoai || '';
     $('carrierEmail').value = c.email || '';
@@ -207,7 +207,7 @@
     fillForm(editing);
     $('carrierCode').required = !editing;
     text('carrierFormTitle', editing ? 'Cập nhật đơn vị ' + editing.maCode : 'Thêm đơn vị vận chuyển');
-    text('carrierCodeHelp', editing ? 'Mã đã gắn với đường link của đối tác nên không thể thay đổi.' : 'Dùng trong đường link, không đổi được sau khi tạo.');
+    text('carrierCodeHelp', editing ? 'Mã đã gắn với đường link của đối tác nên không thể thay đổi.' : 'Nằm trong đường link, tạo rồi thì không đổi được.');
     text('carrierFormSubmit', editing ? 'Lưu thay đổi' : 'Thêm đơn vị');
     syncControls();
     modal('carrierFormModal').show();
@@ -216,7 +216,7 @@
   function formBody() {
     return {
       tenDonVi: trimmed('carrierName'),
-      phiVanChuyen: numberValue('carrierFee'),
+      phiVanChuyen: OB.money.get($('carrierFee')),
       nguoiLienHe: optional('carrierContact'),
       soDienThoai: optional('carrierPhone'),
       email: optional('carrierEmail'),
@@ -256,11 +256,11 @@
   function mailtoHref(carrier, pageUrl, apiUrl) {
     var subject = 'BookLoop - Đường link làm việc cho ' + carrier.tenDonVi;
     var body = 'Xin chào ' + (carrier.nguoiLienHe || carrier.tenDonVi) + ',\n\n' +
-      'BookLoop Marketplace gửi quý đối tác đường link để tiếp nhận và cập nhật trạng thái đơn hàng:\n' +
+      'BookLoop Marketplace gửi bên mình đường link để nhận và cập nhật trạng thái đơn hàng:\n' +
       pageUrl + '\n\n' +
-      'Địa chỉ API dành cho hệ thống của quý đối tác:\n' + apiUrl + '\n\n' +
+      'Địa chỉ API để phần mềm của bên mình kết nối:\n' + apiUrl + '\n\n' +
       'Mã đơn vị: ' + carrier.maCode + '\n' +
-      'Đăng nhập bằng tài khoản đã được cấp. Vui lòng không chia sẻ tài khoản cho bên thứ ba.\n\nTrân trọng,\nBookLoop Marketplace';
+      'Đăng nhập bằng tài khoản đã được cấp. Nhờ bên mình giữ kín tài khoản, đừng đưa cho người ngoài.\n\nTrân trọng,\nBookLoop Marketplace';
     return 'mailto:' + encodeURIComponent(carrier.email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 
@@ -439,7 +439,7 @@
     $('carrierForm').addEventListener('submit', function (event) {
       event.preventDefault();
       var body = formBody();
-      if (!body.tenDonVi) { error('carrierFormError', 'Vui lòng nhập tên đơn vị vận chuyển.'); return; }
+      if (!body.tenDonVi) { error('carrierFormError', 'Bạn chưa nhập tên đơn vị vận chuyển.'); return; }
       if (editing) {
         var code = editing.maCode;
         mutate(this, 'carrierFormError', 'carrierFormModal', function () {
@@ -461,7 +461,7 @@
       var carrier = selectedStatus;
       var pausing = isActive(carrier);
       var reason = trimmed('carrierPauseReason');
-      if (pausing && !reason) { error('carrierStatusError', 'Vui lòng nhập lý do tạm dừng hợp tác.'); return; }
+      if (pausing && !reason) { error('carrierStatusError', 'Bạn chưa nhập lý do tạm dừng hợp tác.'); return; }
       var body = pausing ? { trangThai: PAUSED, lyDo: reason } : { trangThai: ACTIVE };
       mutate(this, 'carrierStatusError', 'carrierStatusModal', function () {
         return OB.request('PATCH', BASE + '/' + encodeURIComponent(carrier.maCode) + '/status', body);
@@ -498,7 +498,7 @@
     show('carriersContent');
     if (!window.bootstrap || !window.bootstrap.Modal) {
       hide('carriersLoading');
-      text('carriersErrorText', 'Không tải được giao diện hộp thoại. Vui lòng tải lại trang.');
+      text('carriersErrorText', 'Không tải được giao diện hộp thoại. Bạn tải lại trang nhé.');
       show('carriersError');
       $('retryCarriers').addEventListener('click', function () { window.location.reload(); });
       return;

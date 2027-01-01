@@ -28,7 +28,7 @@ public class Order {
     @JoinColumn(name = "ma_nd_nguoi_mua", referencedColumnName = "ma_nd", nullable = false)
     private User nguoiMua;
 
-    // Khuyến mãi của sàn áp dụng cho đơn hàng (module payment)
+    // Voucher của sàn
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "ma_km_san",
@@ -38,6 +38,13 @@ public class Order {
 
     @Column(name = "giam_gia_san", precision = 15, scale = 2)
     private BigDecimal giamGiaSan;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ma_km_ship", referencedColumnName = "ma_km")
+    private Promotion khuyenMaiShip;
+
+    @Column(name = "giam_gia_ship", precision = 15, scale = 2)
+    private BigDecimal giamGiaShip;
 
     @Column(name = "tong_tien_hang", precision = 15, scale = 2)
     private BigDecimal tongTienHang;
@@ -61,7 +68,7 @@ public class Order {
     @JoinColumn(name = "ma_dia_chi_giao", referencedColumnName = "ma_dia_chi")
     private Address diaChiGiao;
 
-    // Snapshot thông tin giao hàng
+    // Chép lại địa chỉ lúc đặt, khách sửa sổ địa chỉ cũng không ảnh hưởng đơn cũ
     @Column(name = "ten_nguoi_nhan", length = 255)
     private String tenNguoiNhan;
 

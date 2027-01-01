@@ -5,7 +5,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
-/** Nhật ký các lần cập nhật trạng thái giao hàng nhận từ đơn vị vận chuyển. */
+/** Mỗi lần hãng cập nhật là một dòng */
 @Entity
 @Table(
         name = "lich_su_van_chuyen",
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Builder
 public class ShipmentHistory {
 
-    /** Giá trị của cột nguon: sự kiện do hệ thống tự ghi (ví dụ khi cửa hàng xác nhận đơn). */
+    /** Dòng do code tự ghi, ví dụ lúc cửa hàng xác nhận */
     public static final String SOURCE_SYSTEM = "HE_THONG";
 
     @Id
@@ -33,18 +33,18 @@ public class ShipmentHistory {
     @Column(name = "trang_thai", length = 50, nullable = false)
     private String trangThai;
 
-    // Mã trạng thái gốc do đơn vị vận chuyển trả về (để đối soát)
+    // Mã gốc của hãng, giữ lại để đối chiếu
     @Column(name = "trang_thai_goc", length = 100)
     private String trangThaiGoc;
 
     @Column(name = "ghi_chu", length = 1000)
     private String ghiChu;
 
-    // POLLING (tra cứu API) | DOI_TAC (cổng /shipping/{maCode}) | HE_THONG
+    // POLLING (gọi API) | DOI_TAC (trang /shipping/{maCode}) | HE_THONG
     @Column(name = "nguon", length = 30)
     private String nguon;
 
-    // Thời điểm xảy ra sự kiện theo đơn vị vận chuyển (nếu có), mặc định là lúc nhận
+    // Giờ hãng báo, không có thì lấy giờ nhận
     @Column(name = "thoi_gian")
     private LocalDateTime thoiGian;
 

@@ -31,7 +31,7 @@ public interface AccountRepository extends JpaRepository<Account, Integer> {
 
     List<Account> findAllByDonViVanChuyen_MaDVVCOrderByMaTKAsc(Integer maDVVC);
 
-    /** Mã hãng mà một tài khoản vận chuyển đang hoạt động được phép thao tác. */
+    /** Tài khoản này làm cho hãng nào */
     @Query("""
             select d.maCode from Account t join t.donViVanChuyen d
             where t.maTK = :maTK and t.vaiTro = 'DON_VI_VAN_CHUYEN' and t.trangThai = 'HOAT_DONG'

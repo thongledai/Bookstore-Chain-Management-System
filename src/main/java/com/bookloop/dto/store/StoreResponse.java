@@ -10,9 +10,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Thông tin cửa hàng trả về cho trình duyệt.
- * diaChiCH là địa chỉ đầy đủ đã ghép sẵn để hiển thị;
- * maTinh, maXa, diaChiChiTiet dùng để điền lại form sửa thông tin.
+ * Thông tin cửa hàng. diaChiCH là địa chỉ ghép sẵn để hiện,
+ * còn maTinh, maXa, diaChiChiTiet để điền lại vào form sửa.
  */
 public record StoreResponse(
         Integer maCH,
@@ -32,7 +31,7 @@ public record StoreResponse(
         String soTaiKhoan,
         String tenChuTaiKhoan,
         String lyDoKhoa,
-        // Thay đổi đang chờ duyệt / bị từ chối; chỉ trả cho chủ cửa hàng.
+        // Thay đổi đang chờ duyệt hoặc bị từ chối, chỉ chủ cửa hàng thấy
         StoreChangeResponse thayDoi
 ) {
     public static StoreResponse from(Store store) {
@@ -40,7 +39,7 @@ public record StoreResponse(
         PhuongXa xa = store.getXa();
         String tenTinh = tinh == null ? null : tinh.getTenTinh();
         String tenXa = xa == null ? null : xa.getTenXa();
-        // Ghép địa chỉ an toàn: cửa hàng tạo trước khi có bảng địa giới có thể thiếu tỉnh/xã.
+        // Cửa hàng cũ có thể chưa có tỉnh/xã nên phải kiểm tra null
         String diaChiCH = Stream.of(store.getDiaChiChiTiet(), tenXa, tenTinh)
                 .filter(Objects::nonNull)
                 .filter(part -> !part.isBlank())

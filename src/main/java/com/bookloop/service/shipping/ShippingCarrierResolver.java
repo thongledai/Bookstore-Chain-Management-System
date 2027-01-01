@@ -11,21 +11,17 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/**
- * Xác định đơn vị vận chuyển từ mã (ma_code) nằm trên URL.
- * Mọi API vận chuyển đều đi kèm {maCode} để chỉ thao tác trên đơn của đúng hãng; quyền dùng mã nào
- * do CarrierAccess kiểm theo tài khoản đang đăng nhập.
- */
+/** Từ maCode trên URL ra hãng. Ai được dùng mã nào thì CarrierAccess kiểm. */
 @Component
 @RequiredArgsConstructor
 public class ShippingCarrierResolver {
 
-    /** Chỉ cho phép ký tự an toàn trên URL: chữ, số, gạch ngang, gạch dưới. */
+    /** Chỉ cho chữ, số, gạch ngang, gạch dưới */
     public static final Pattern CODE_PATTERN = Pattern.compile("^[A-Z0-9_-]{2,30}$");
 
     private final ShippingCarrierRepository donViRepository;
 
-    /** Chuẩn hóa mã về dạng IN HOA; trả null nếu sai định dạng. /shipping/ghn và /shipping/GHN là một. */
+    /** Đổi sang viết hoa, sai dạng thì trả null. /shipping/ghn và /shipping/GHN là một. */
     public static String normalize(String maCode) {
         if (maCode == null) {
             return null;
@@ -43,7 +39,7 @@ public class ShippingCarrierResolver {
         return find(maCode).orElseThrow(() -> new BusinessException("Đơn vị vận chuyển không tồn tại"));
     }
 
-    /** Dùng cho các API nghiệp vụ: hãng ngừng hoạt động thì không được tiếp nhận/cập nhật đơn. */
+    /** Hãng đã ngừng thì không nhận hay cập nhật đơn nữa */
     public ShippingCarrier requireActive(String maCode) {
         ShippingCarrier dvvc = require(maCode);
         if (!isActive(dvvc)) {

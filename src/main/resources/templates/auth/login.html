@@ -27,7 +27,7 @@
                     <div class="auth-benefit">
                         <span class="auth-benefit-icon"><i class="bi bi-search"></i></span>
                         <div>
-                            <strong>Khám phá sách</strong>
+                            <strong>Tìm sách</strong>
                             <small>Tìm kiếm theo tên, tác giả và danh mục.</small>
                         </div>
                     </div>
@@ -57,7 +57,7 @@
             </div>
 
             <div id="loginNotice" class="alert alert-info py-2 d-none" role="alert">
-                Vui lòng đăng nhập để tiếp tục.
+                Bạn cần đăng nhập để tiếp tục.
             </div>
 
             <form id="loginForm" novalidate>
@@ -206,7 +206,7 @@
         var matKhau = document.getElementById('loginPassword').value;
 
         if (!email || !matKhau) {
-            showError(errBox, 'Vui lòng nhập email và mật khẩu');
+            showError(errBox, 'Bạn chưa nhập email hoặc mật khẩu');
             return;
         }
 

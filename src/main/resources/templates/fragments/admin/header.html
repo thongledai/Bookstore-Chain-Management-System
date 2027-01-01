@@ -9,10 +9,8 @@
             class="h-16 w-full px-space-lg
                flex items-center justify-between gap-space-md">
 
-        <!-- LEFT -->
         <div class="flex items-center gap-space-md">
 
-            <!-- Breadcrumb -->
             <div
                     class="flex items-center gap-2
                        font-body-sm text-body-sm
@@ -43,7 +41,7 @@
             </div>
 
 
-            <!-- SEARCH: chuyển sang trang Tài khoản & Vai trò, trang đó tự đọc ?tuKhoa= -->
+            <!-- Tìm kiếm: qua trang tài khoản, trang đó đọc ?tuKhoa= -->
             <form
                     th:action="@{/admin/accounts}"
                     method="get"
@@ -84,12 +82,11 @@
         </div>
 
 
-        <!-- RIGHT -->
         <div
                 class="flex items-center
                    gap-space-md shrink-0">
 
-            <!-- Đổi giao diện: theme.js đánh dấu nút đang chọn (aria-checked) và lưu lựa chọn, dùng chung với trang chính -->
+            <!-- Đổi giao diện, theme.js lo -->
             <div role="radiogroup" aria-label="Giao diện"
                  class="hidden sm:flex items-center p-0.5 rounded-lg border border-line-border bg-surface-white">
                 <button type="button" role="radio" data-theme-option="default" title="Giao diện Mặc định" aria-label="Mặc định"
@@ -106,7 +103,7 @@
                 </button>
             </div>
 
-            <!-- Sang trang sàn; từ trang sàn quay lại bằng mục "Về trang quản trị" trong menu tài khoản -->
+            <!-- Sang trang bán sách, muốn về thì bấm "Về trang quản trị" trong menu tài khoản -->
             <a th:href="@{/books}"
                class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg
                   border border-line-border bg-surface-white
@@ -116,7 +113,7 @@
                 Xem sàn
             </a>
 
-            <!-- Trung tâm thông báo: dữ liệu từ /api/notifications, điều khiển bởi js/admin/layout.js -->
+            <!-- Chuông, js/admin/layout.js lo -->
             <div id="adminNotify" class="relative">
 
                 <button
@@ -138,7 +135,7 @@
                         notifications
                     </span>
 
-                    <!-- Số thông báo chưa đọc, chỉ hiện khi lớn hơn 0 -->
+                    <!-- Số chưa đọc, 0 thì ẩn -->
                     <span
                             id="adminNotifyBadge"
                             class="hidden absolute -top-0.5 -right-0.5
@@ -199,7 +196,6 @@
             <div class="h-5 w-[1px] bg-line-border"></div>
 
 
-            <!-- Role -->
             <div
                     class="flex items-center gap-space-sm">
 

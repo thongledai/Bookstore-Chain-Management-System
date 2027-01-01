@@ -42,7 +42,7 @@ public class BookTitleManagementService {
         if (page < 0 || size < 1 || size > 100) {
             throw new BusinessException("Trang phải từ 0 và kích thước trang phải từ 1 đến 100");
         }
-        // Đề xuất chưa duyệt / bị từ chối nằm ở trang Kiểm duyệt, không lẫn vào danh mục chung.
+        // Đề xuất chưa duyệt thì nằm bên trang Kiểm duyệt
         Specification<BookTitle> spec = (root, query, cb) -> cb.or(
                 cb.isNull(root.get("trangThaiDuyet")),
                 cb.equal(root.get("trangThaiDuyet"), ApprovalStatus.DA_DUYET.name()));
@@ -88,7 +88,7 @@ public class BookTitleManagementService {
     @Transactional
     public BookTitleResponse update(Integer maTuaSach, BookTitleRequest request) {
         BookTitle title = find(maTuaSach);
-        // Giá bìa chỉ để tham khảo: đổi giá bìa không làm đổi giá bán của các cửa hàng.
+        // Đổi giá bìa không làm đổi giá bán của cửa hàng nào
         apply(title, request);
         return BookTitleResponse.from(bookTitleRepository.save(title));
     }
@@ -110,7 +110,7 @@ public class BookTitleManagementService {
         return BookTitleResponse.from(saved);
     }
 
-    // ---------------- Tựa sách do người bán đề xuất ----------------
+    // Tựa do người bán đề xuất
 
     @Transactional
     public BookTitleResponse propose(Store cuaHang, BookTitleRequest request) {

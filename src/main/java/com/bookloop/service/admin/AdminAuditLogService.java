@@ -24,11 +24,6 @@ public class AdminAuditLogService {
     private final SystemLogRepository systemLogRepository;
 
 
-    /**
-     * =========================================================
-     * Tìm kiếm nhật ký
-     * =========================================================
-     */
     @Transactional(readOnly = true)
     public PageResponse<AdminAuditLogResponse> search(
             String tuKhoa,
@@ -82,16 +77,7 @@ public class AdminAuditLogService {
                         : tuNgay.atStartOfDay();
 
 
-        /*
-         * denNgay là ngày cuối mà người dùng chọn.
-         *
-         * Ví dụ:
-         * 15/10/2026
-         *
-         * → < 16/10/2026 00:00:00
-         *
-         * nên toàn bộ ngày 15 vẫn được lấy.
-         */
+        /* Chọn đến 15/10 thì lọc < 16/10 00:00, có vậy mới lấy hết ngày 15 */
 
         LocalDateTime to =
                 denNgay == null
@@ -139,11 +125,6 @@ public class AdminAuditLogService {
     }
 
 
-    /**
-     * =========================================================
-     * Xuất toàn bộ log theo bộ lọc
-     * =========================================================
-     */
     @Transactional(readOnly = true)
     public List<AdminAuditLogResponse> export(
             String tuKhoa,
@@ -218,11 +199,6 @@ public class AdminAuditLogService {
     }
 
 
-    /**
-     * =========================================================
-     * KPI
-     * =========================================================
-     */
     @Transactional(readOnly = true)
     public AdminAuditLogSummaryResponse getSummary() {
 
@@ -246,7 +222,7 @@ public class AdminAuditLogService {
                         );
 
 
-        // THAY_DOI_VAI_TRO là hành động cũ (trước khi chuyển sang thêm vai trò), vẫn tính để số liệu cũ không lệch.
+        // THAY_DOI_VAI_TRO là hành động cũ, vẫn đếm để số liệu trước đây không bị lệch
         long roleChangesToday =
                 systemLogRepository
                         .countByHanhDongAndThoiGianGreaterThanEqual(
@@ -285,11 +261,6 @@ public class AdminAuditLogService {
     }
 
 
-    /**
-     * =========================================================
-     * Mapping entity -> response
-     * =========================================================
-     */
     private AdminAuditLogResponse toResponse(
             SystemLog log
     ) {
@@ -436,11 +407,7 @@ public class AdminAuditLogService {
             int size
     ) {
 
-        /*
-         * Giao diện mặc định 20 dòng/trang.
-         *
-         * Giới hạn để tránh request quá lớn.
-         */
+        /* Chặn size lớn quá, giao diện chỉ dùng 20 dòng */
 
         if (size <= 0) {
             return 20;

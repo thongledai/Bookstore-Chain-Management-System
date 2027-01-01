@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/** Sinh mã vận đơn nội bộ cho các đơn vị vận chuyển không tự cấp mã (giả lập, cổng đối tác). */
+/** Tạo mã vận đơn cho hãng không tự cấp mã */
 @Component
 @RequiredArgsConstructor
 public class TrackingCodeGenerator {

@@ -21,7 +21,12 @@
     <h1 class="h3 fw-bold mb-1" th:text="${tenDonVi}">Đơn vị vận chuyển</h1>
   </div>
 
-  <div id="accessAlert" class="alert alert-warning d-none"></div>
+  <div id="accessAlert" class="panel text-center py-5 d-none" role="alert">
+    <p id="accessAlertText" class="mb-3"></p>
+    <button type="button" id="accessAlertLogin" class="btn btn-accent">Đăng nhập tài khoản khác</button>
+  </div>
+
+  <div id="shippingContent">
 
   <div class="row g-3 mb-4">
     <div class="col-md-3"><div class="panel stat-card"><div class="text-muted small">Yêu cầu chờ tiếp nhận</div><div class="display-6 fw-bold" id="statPending">0</div></div></div>
@@ -91,7 +96,7 @@
               <option value="DA_GIAO">Đã giao</option>
               <option value="DA_HOAN_TRA">Đã hoàn trả</option>
             </select>
-            <button class="btn btn-outline-secondary btn-sm" onclick="Shipping.loadShipments()"><i class="bi bi-arrow-clockwise me-1"></i>Làm mới</button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="Shipping.loadAll()"><i class="bi bi-arrow-clockwise me-1"></i>Làm mới</button>
           </div>
         </div>
         <div class="row g-2 mb-3" role="search" aria-label="Tìm vận đơn">
@@ -131,9 +136,10 @@
     </section>
 
   </div>
+  </div>
 </main>
 
-<!-- Accept modal -->
+<!-- Nhận đơn -->
 <div class="modal fade" id="acceptModal" tabindex="-1">
   <div class="modal-dialog"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title">Tiếp nhận yêu cầu vận chuyển</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
@@ -148,7 +154,7 @@
   </div></div>
 </div>
 
-<!-- Update modal -->
+<!-- Cập nhật trạng thái -->
 <div class="modal fade" id="statusModal" tabindex="-1">
   <div class="modal-dialog"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title">Cập nhật vận chuyển</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>

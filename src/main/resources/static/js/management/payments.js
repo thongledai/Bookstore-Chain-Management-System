@@ -1,4 +1,4 @@
-// Trang Thanh toán & Đối soát của Quản lý: chi trả cửa hàng theo đợt, hoàn tiền khách, sổ giao dịch ngân hàng.
+// Trang Thanh toán: chi cho cửa hàng, hoàn tiền khách, sổ ngân hàng
 (function () {
   'use strict';
 
@@ -60,7 +60,7 @@
   function bankLine(bank, number) {
     return number ? esc(Banks.name(bank)) + '<br><span class="small text-muted">' + esc(number) + '</span>' : '';
   }
-  // Có số tài khoản thì hiện tài khoản; chỉ có ảnh QR thì ghi rõ để Quản lý biết phải mở ảnh.
+  // Chỉ có ảnh QR thì ghi rõ để Quản lý biết mà mở ảnh
   function receiver(bank, number, qr) {
     if (number) { return bankLine(bank, number); }
     return qr ? '<span class="pay-status is-ok">Ảnh mã QR đã tải lên</span>' : '';
@@ -74,9 +74,7 @@
     show('paymentsError');
   }
 
-  // ---------------------------------------------------------------
-  // Thẻ con
-  // ---------------------------------------------------------------
+  // Ba tab
 
   function selectTab(next, fromUser) {
     if (TABS.indexOf(next) < 0) { next = 'payouts'; }
@@ -100,7 +98,7 @@
     if (name === 'transactions') { loadTransactions(); }
   }
 
-  // Số đếm trên ba thẻ con, lấy từ API tổng quan.
+  // Số trên ba tab, lấy từ API tổng quan
   function loadCounts() {
     OB.request('GET', '/api/management/overview').then(function (d) {
       if (!d) { return; }
@@ -116,9 +114,7 @@
     node.classList.toggle('d-none', !n);
   }
 
-  // ---------------------------------------------------------------
-  // Chi trả cửa hàng
-  // ---------------------------------------------------------------
+  // Chi cho cửa hàng
 
   function loadPayouts() {
     var id = ++ids.payouts;
@@ -138,7 +134,7 @@
     });
   }
 
-  // Sau mỗi lần tải lại: bỏ tích những khoản vừa được người khác chuyển xong (hoặc cửa hàng không còn trong danh sách).
+  // Tải lại thì bỏ tích những khoản người khác vừa chuyển
   function reconcileSelection() {
     if (selection.maCH === null) { return; }
     var group = groups.find(function (g) { return g.maCH === selection.maCH; });
@@ -231,7 +227,7 @@
     var g = groups.find(function (x) { return String(x.maCH) === String(maCH); });
     if (!g) { return; }
     expanded[g.maCH] = !expanded[g.maCH];
-    // Mở một cửa hàng: tích sẵn các đơn đang chờ chuyển của cửa hàng đó.
+    // Mở cửa hàng nào thì tích sẵn đơn đang chờ của cửa hàng đó
     if (expanded[g.maCH] && g.coTaiKhoan && selection.maCH !== g.maCH) {
       if (selection.maCH !== null) { OB.toast('Mỗi lần chuyển khoản chỉ gồm đơn của một cửa hàng; đã bỏ chọn cửa hàng trước.', 'info'); }
       selection = { maCH: g.maCH, ids: pendingOf(g).map(function (d) { return d.maYeuCau; }) };
@@ -281,9 +277,7 @@
     }, fail).then(function () { busy = false; });
   }
 
-  // ---------------------------------------------------------------
   // Hoàn tiền khách
-  // ---------------------------------------------------------------
 
   function loadRefunds() {
     var id = ++ids.refunds;
@@ -355,9 +349,7 @@
     });
   }
 
-  // ---------------------------------------------------------------
-  // Modal chuyển khoản (dùng chung cho hoàn tiền và đợt chi)
-  // ---------------------------------------------------------------
+  // Hộp thoại chuyển khoản, hoàn tiền và chi gộp đều dùng
 
   function openModal(m) {
     $('transferTitle').textContent = m.title;
@@ -368,7 +360,7 @@
     $('transferAmount').textContent = money(m.amount);
     $('transferCode').textContent = m.code;
     if (m.qr) { $('transferQr').setAttribute('src', m.qr); show('transferQrBox'); } else { hide('transferQrBox'); }
-    // Ảnh QR do người nhận tải lên không mang sẵn số tiền và nội dung: Quản lý tự nhập trong app ngân hàng.
+    // Ảnh QR người ta tự tải lên thì không có sẵn số tiền, Quản lý phải tự nhập
     $('transferUploadedNote').classList.toggle('d-none', !m.uploadedQr);
     if (m.canDone) { hide('transferNoAccount'); show('transferDone'); }
     else {
@@ -400,9 +392,7 @@
     });
   }
 
-  // ---------------------------------------------------------------
   // Giao dịch ngân hàng
-  // ---------------------------------------------------------------
 
   function loadTransactions() {
     var id = ++ids.transactions;
@@ -448,7 +438,6 @@
       + '<td class="small text-muted">' + esc(row.ghiChu) + '</td></tr>';
   }
 
-  // ---------------------------------------------------------------
 
   function copyCode() {
     var text = $('transferCode').textContent;
@@ -465,10 +454,10 @@
   }
 
   function init() {
-    // Chưa đăng nhập: auth.js đang chuyển về trang đăng nhập (body có data-page-requires-login).
+    // Chưa đăng nhập thì auth.js đang chuyển trang rồi
     if (!Auth.isLoggedIn()) { return; }
     var user = Auth.getUser();
-    if (!user || user.vaiTro !== 'QUAN_LY') { show('paymentsDenied'); return; }
+    if (!user || (user.vaiTro !== 'QUAN_LY' && user.vaiTro !== 'QUAN_TRI_VIEN')) { show('paymentsDenied'); return; }
     show('paymentsContent');
 
     document.querySelectorAll('[data-tab]').forEach(function (button) {

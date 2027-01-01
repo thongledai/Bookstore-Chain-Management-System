@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// Dashboard admin chỉ theo dõi hệ thống: người dùng, tài khoản, vai trò. Số liệu doanh thu nằm ở AdminReportService.
+// Ở đây chỉ có người dùng, tài khoản, vai trò. Doanh thu xem AdminReportService.
 @Service
 @RequiredArgsConstructor
 public class AdminDashboardService {
@@ -33,7 +33,7 @@ public class AdminDashboardService {
         Map<String, Long> theoVaiTro =
                 toMap(adminDashboardRepository.countAccountsGroupedByRole());
 
-        // Duyệt theo enum để thứ tự ổn định; vai trò chưa có tài khoản nào thì không hiển thị.
+        // Chạy theo enum để thứ tự không đổi, vai trò chưa có ai thì bỏ qua
         List<PhanBoVaiTro> phanBoVaiTro = Arrays.stream(Role.values())
                 .filter(vaiTro -> theoVaiTro.getOrDefault(vaiTro.name(), 0L) > 0)
                 .map(vaiTro -> new PhanBoVaiTro(

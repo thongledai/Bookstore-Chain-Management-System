@@ -47,7 +47,6 @@ public class AuthService {
         String email = normalizeEmail(request.getEmail());
         String soDienThoai = normalizePhone(request.getSoDienThoai());
 
-        // 1. Kiểm tra email đã tồn tại
         if (userRepository.existsByEmail(email)) {
             User nguoiDungTonTai = userRepository
                     .findByEmail(email)
@@ -65,14 +64,13 @@ public class AuthService {
                     && AccountStatus.CHO_XAC_THUC.name()
                     .equals(taiKhoanKhachHang.get().getTrangThai())) {
                 throw new BusinessException(
-                        "Email này đã đăng ký nhưng chưa xác thực. Vui lòng tiếp tục xác thực tài khoản."
+                        "Email này đã đăng ký nhưng chưa xác thực. Bạn tiếp tục xác thực tài khoản nhé."
                 );
             }
 
             throw new BusinessException("Email đã được sử dụng");
         }
 
-        // 2. Kiểm tra số điện thoại nếu người dùng có nhập
         if (soDienThoai != null
                 && userRepository.existsBySoDienThoai(soDienThoai)) {
 
@@ -81,11 +79,9 @@ public class AuthService {
             );
         }
 
-        // 3. Mã hóa mật khẩu bằng BCrypt
         String matKhauMaHoa =
                 passwordEncoder.encode(request.getMatKhau());
 
-        // 4. Tạo User
         User nguoiDung = User.builder()
                 .email(email)
                 .matKhau(matKhauMaHoa)
@@ -95,7 +91,7 @@ public class AuthService {
 
         userRepository.save(nguoiDung);
 
-        // 5. Tạo Account nhưng CHƯA cho hoạt động
+        // Chưa nhập OTP thì chưa cho hoạt động
         Account taiKhoan = Account.builder()
                 .nguoiDung(nguoiDung)
                 .vaiTro(Role.KHACH_HANG.name())
@@ -104,17 +100,15 @@ public class AuthService {
 
         accountRepository.save(taiKhoan);
 
-        // 6. Tạo OTP 6 chữ số
         String maOtp = String.format(
                 "%06d",
                 ThreadLocalRandom.current().nextInt(1_000_000)
         );
 
-        // 7. Tạo thời gian hết hạn = 5 phút
+        // OTP sống 5 phút
         LocalDateTime thoiGianHetHan =
                 LocalDateTime.now().plusMinutes(5);
 
-        // 8. Lưu OTP
         VerificationCode maXacThuc = VerificationCode.builder()
                 .nguoiDung(nguoiDung)
                 .maOtp(maOtp)
@@ -148,9 +142,6 @@ public class AuthService {
                         );
 
 
-        /*
-         * Kiểm tra xác nhận mật khẩu.
-         */
         if (!request.getMatKhauMoi()
                 .equals(
                         request.getXacNhanMatKhauMoi()
@@ -162,9 +153,6 @@ public class AuthService {
         }
 
 
-        /*
-         * Lấy OTP mới nhất chưa sử dụng.
-         */
         VerificationCode maXacThuc =
                 verificationCodeRepository
                         .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
@@ -178,9 +166,6 @@ public class AuthService {
                         );
 
 
-        /*
-         * Kiểm tra OTP hết hạn.
-         */
         if (LocalDateTime.now()
                 .isAfter(
                         maXacThuc.getThoiGianHetHan()
@@ -192,9 +177,6 @@ public class AuthService {
         }
 
 
-        /*
-         * Kiểm tra OTP chính xác.
-         */
         if (!maXacThuc.getMaOtp()
                 .equals(
                         request.getMaOtp()
@@ -206,9 +188,6 @@ public class AuthService {
         }
 
 
-        /*
-         * Mã hóa mật khẩu mới bằng BCrypt.
-         */
         String matKhauMoiMaHoa =
                 passwordEncoder.encode(
                         request.getMatKhauMoi()
@@ -220,9 +199,6 @@ public class AuthService {
         );
 
 
-        /*
-         * OTP chỉ được dùng một lần.
-         */
         maXacThuc.setDaSuDung(true);
 
 
@@ -235,9 +211,7 @@ public class AuthService {
         );
 
 
-        /*
-         * Vô hiệu tất cả JWT cũ của người dùng.
-         */
+        /* Đổi mật khẩu rồi thì đăng xuất hết chỗ khác */
         accountRepository
                 .findByNguoiDung_MaND(
                         nguoiDung.getMaND()
@@ -321,7 +295,7 @@ public class AuthService {
             )) {
 
                 throw new BusinessException(
-                        "Vui lòng chờ 60 giây trước khi gửi lại OTP"
+                        "Bạn đợi 60 giây rồi hãy gửi lại OTP"
                 );
             }
 
@@ -374,12 +348,10 @@ public class AuthService {
 
         String email = normalizeEmail(request.getEmail());
 
-        // 1. Tìm người dùng
         User nguoiDung = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new BusinessException("Email không tồn tại"));
 
-        // 2. Tìm tài khoản khách hàng
         Account taiKhoan = accountRepository
                 .findByNguoiDung_MaNDAndVaiTro(
                         nguoiDung.getMaND(),
@@ -388,7 +360,7 @@ public class AuthService {
                 .orElseThrow(() ->
                         new BusinessException("Không tìm thấy tài khoản khách hàng"));
 
-        // 3. Tài khoản đã xác thực rồi thì không được resend
+        // Xác thực rồi thì khỏi gửi lại
         if (AccountStatus.HOAT_DONG.name()
                 .equals(taiKhoan.getTrangThai())) {
 
@@ -397,7 +369,6 @@ public class AuthService {
             );
         }
 
-        // 4. Chỉ tài khoản đang chờ xác thực mới được resend
         if (!AccountStatus.CHO_XAC_THUC.name()
                 .equals(taiKhoan.getTrangThai())) {
 
@@ -406,7 +377,6 @@ public class AuthService {
             );
         }
 
-        // 5. Lấy OTP đăng ký gần nhất chưa sử dụng
         Optional<VerificationCode> otpHienTai =
                 verificationCodeRepository
                         .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
@@ -414,7 +384,7 @@ public class AuthService {
                                 LOAI_XAC_THUC_DANG_KY
                         );
 
-        // 6. Cho phép resend sau 60 giây, không cần chờ OTP cũ hết hạn.
+        // Đợi 60 giây là gửi lại được, không cần chờ mã cũ hết hạn
         if (otpHienTai.isPresent()) {
 
             LocalDateTime now = LocalDateTime.now();
@@ -427,26 +397,23 @@ public class AuthService {
                                 .getSeconds() + 1;
 
                 throw new BusinessException(
-                        "Vui lòng chờ " + conLai + " giây trước khi gửi lại OTP"
+                        "Bạn đợi " + conLai + " giây trước khi gửi lại OTP"
                 );
             }
 
-            // OTP cũ không còn được chấp nhận sau khi resend.
+            // Gửi mã mới thì mã cũ bỏ
             otpHienTai.get().setDaSuDung(true);
             verificationCodeRepository.save(otpHienTai.get());
         }
 
-        // 7. Sinh OTP mới
         String maOtpMoi = String.format(
                 "%06d",
                 ThreadLocalRandom.current().nextInt(1_000_000)
         );
 
-        // 8. OTP mới có hiệu lực 5 phút
         LocalDateTime thoiGianHetHan =
                 LocalDateTime.now().plusMinutes(5);
 
-        // 9. Lưu OTP mới
         VerificationCode maXacThucMoi = VerificationCode.builder()
                 .nguoiDung(nguoiDung)
                 .maOtp(maOtpMoi)
@@ -457,7 +424,6 @@ public class AuthService {
 
         verificationCodeRepository.save(maXacThucMoi);
 
-        // 10. Gửi OTP mới qua email
         emailService.sendRegisterOtpEmail(
                 email,
                 maOtpMoi
@@ -471,7 +437,6 @@ public class AuthService {
 
         String email = normalizeEmail(request.getEmail());
 
-        // 1. Tìm người dùng
         User nguoiDung = userRepository
                 .findByEmail(email)
                 .orElseThrow(() ->
@@ -480,7 +445,6 @@ public class AuthService {
                         )
                 );
 
-        // 2. Tìm tài khoản Khách hàng
         Account taiKhoan = accountRepository
                 .findByNguoiDung_MaNDAndVaiTro(
                         nguoiDung.getMaND(),
@@ -492,7 +456,6 @@ public class AuthService {
                         )
                 );
 
-        // 3. Kiểm tra trạng thái tài khoản
         if (AccountStatus.HOAT_DONG.name()
                 .equals(taiKhoan.getTrangThai())) {
 
@@ -509,7 +472,6 @@ public class AuthService {
             );
         }
 
-        // 4. Lấy OTP mới nhất chưa sử dụng
         VerificationCode maXacThuc = verificationCodeRepository
                 .findTopByNguoiDung_MaNDAndLoaiXacThucAndDaSuDungFalseOrderByNgayTaoDesc(
                         nguoiDung.getMaND(),
@@ -521,7 +483,6 @@ public class AuthService {
                         )
                 );
 
-        // 5. Kiểm tra hết hạn
         if (LocalDateTime.now()
                 .isAfter(maXacThuc.getThoiGianHetHan())) {
 
@@ -530,7 +491,6 @@ public class AuthService {
             );
         }
 
-        // 6. Kiểm tra mã OTP
         if (!maXacThuc.getMaOtp()
                 .equals(request.getMaOtp())) {
 
@@ -539,12 +499,10 @@ public class AuthService {
             );
         }
 
-        // 7. Kích hoạt tài khoản
         taiKhoan.setTrangThai(
                 AccountStatus.HOAT_DONG.name()
         );
 
-        // 8. Đánh dấu OTP đã sử dụng
         maXacThuc.setDaSuDung(true);
 
         accountRepository.save(taiKhoan);
@@ -555,7 +513,6 @@ public class AuthService {
 
         String email = normalizeEmail(request.getEmail());
 
-        // 1. Tìm User theo email
         User nguoiDung = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new BusinessException(
@@ -563,7 +520,6 @@ public class AuthService {
                         )
                 );
 
-        // 2. Kiểm tra mật khẩu bằng BCrypt
         boolean matKhauDung = passwordEncoder.matches(
                 request.getMatKhau(),
                 nguoiDung.getMatKhau()
@@ -575,7 +531,6 @@ public class AuthService {
             );
         }
 
-        // 3. Lấy các tài khoản đang hoạt động
         List<Account> taiKhoans =
                 accountRepository
                         .findByNguoiDung_MaNDAndTrangThai(
@@ -595,7 +550,7 @@ public class AuthService {
 
             if (dangChoXacThuc) {
                 throw new BusinessException(
-                        "Tài khoản chưa được xác thực. Vui lòng xác thực email trước khi đăng nhập."
+                        "Tài khoản chưa được xác thực. Bạn xác thực email trước khi đăng nhập nhé."
                 );
             }
 
@@ -604,7 +559,7 @@ public class AuthService {
             );
         }
 
-        // 4. Có đúng 1 tài khoản → đăng nhập thẳng
+        // Chỉ có một vai trò thì vào thẳng
         if (taiKhoans.size() == 1) {
 
             Account taiKhoan = taiKhoans.get(0);
@@ -626,7 +581,7 @@ public class AuthService {
                     .build();
         }
 
-        // 5. Có nhiều tài khoản → cho chọn vai trò
+        // Nhiều vai trò thì cho chọn
         String roleSelectionToken =
                 jwtService.generateRoleSelectionToken(
                         nguoiDung.getMaND()
@@ -674,13 +629,11 @@ public class AuthService {
             ChangePasswordRequest request
     ) {
 
-        // 1. Tìm người dùng
         User nguoiDung = userRepository.findById(maND)
                 .orElseThrow(() ->
                         new BusinessException("Người dùng không tồn tại")
                 );
 
-        // 2. Kiểm tra mật khẩu hiện tại
         boolean matKhauDung = passwordEncoder.matches(
                 request.getMatKhauHienTai(),
                 nguoiDung.getMatKhau()
@@ -692,7 +645,6 @@ public class AuthService {
             );
         }
 
-        // 3. Kiểm tra xác nhận mật khẩu mới
         if (!request.getMatKhauMoi()
                 .equals(request.getXacNhanMatKhauMoi())) {
 
@@ -701,12 +653,10 @@ public class AuthService {
             );
         }
 
-        // 4. Mã hóa mật khẩu mới bằng BCrypt
         String matKhauMoiMaHoa = passwordEncoder.encode(
                 request.getMatKhauMoi()
         );
 
-        // 5. Cập nhật mật khẩu
         nguoiDung.setMatKhau(matKhauMoiMaHoa);
 
         userRepository.save(nguoiDung);
@@ -751,32 +701,29 @@ public class AuthService {
             Integer maTK
     ) {
 
-        // 1. Kiểm tra JWT tạm
         if (!jwtService.isTokenValid(roleSelectionToken)) {
             throw new BusinessException(
                     "Phiên chọn vai trò đã hết hạn"
             );
         }
 
-        // 2. Token phải là token dùng cho chọn vai trò
+        // Phải đúng loại token chọn vai trò
         if (!jwtService.isRoleSelectionToken(roleSelectionToken)) {
             throw new BusinessException(
                     "Token không hợp lệ"
             );
         }
 
-        // 3. Lấy maND từ token
         Integer maND = jwtService.extractUserId(
                 roleSelectionToken
         );
 
-        // 4. Phát JWT chính thức cho tài khoản được chọn
         return loginToAccount(maND, maTK);
     }
 
     /**
-     * Người đang đăng nhập chuyển sang một tài khoản khác của chính mình (ví dụ từ Khách hàng sang Chủ cửa hàng)
-     * mà không phải nhập lại mật khẩu: mật khẩu thuộc về người dùng, không thuộc về từng tài khoản.
+     * Chuyển qua lại giữa các vai trò của mình (ví dụ Khách hàng sang Chủ cửa hàng) mà khỏi nhập lại mật khẩu,
+     * vì mật khẩu là của người, không phải của từng tài khoản.
      */
     @Transactional
     public LoginResponse switchAccount(
@@ -793,7 +740,7 @@ public class AuthService {
 
         LoginResponse response = loginToAccount(maND, maTKDich);
 
-        // Token của tài khoản cũ không còn dùng nữa, thu hồi như khi đăng xuất.
+        // Token cũ thì hủy như lúc đăng xuất
         String jti = jwtService.extractJti(tokenHienTai);
 
         if (jti != null) {
@@ -806,8 +753,8 @@ public class AuthService {
         return response;
     }
 
-    // Dùng chung cho chọn vai trò lúc đăng nhập và chuyển tài khoản:
-    // chỉ phát JWT khi tài khoản thuộc đúng người dùng và đang hoạt động.
+    // Lúc đăng nhập và lúc chuyển vai trò đều qua đây.
+    // Tài khoản phải của đúng người đó và đang hoạt động.
     private LoginResponse loginToAccount(
             Integer maND,
             Integer maTK

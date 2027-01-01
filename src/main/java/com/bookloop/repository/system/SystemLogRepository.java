@@ -22,11 +22,6 @@ public interface SystemLogRepository
     );
 
 
-    /*
-     * =========================================================
-     * Lấy 20 hoạt động gần đây của một người dùng
-     * =========================================================
-     */
     List<SystemLog>
     findTop20ByTaiKhoan_NguoiDung_MaNDOrderByThoiGianDescMaNhatKyDesc(
             Integer maND
@@ -34,23 +29,9 @@ public interface SystemLogRepository
 
 
     /*
-     * =========================================================
-     * Tìm kiếm nhật ký quản trị
-     * =========================================================
-     *
-     * keyword:
-     * - hành động
-     * - loại đối tượng
-     * - mô tả
-     * - IP
-     * - họ tên người thực hiện
-     * - email người thực hiện
-     *
-     * numericKeyword:
-     * - mã nhật ký
-     * - mã đối tượng
-     * - mã tài khoản thực hiện
-     * - mã người dùng thực hiện
+     * Tìm trong nhật ký.
+     * keyword: hành động, đối tượng, mô tả, IP, tên hoặc email người làm.
+     * numericKeyword: mã nhật ký, mã đối tượng, mã tài khoản, mã người dùng.
      */
 
     @Query(
@@ -209,11 +190,6 @@ public interface SystemLogRepository
     );
 
 
-    /*
-     * =========================================================
-     * KPI
-     * =========================================================
-     */
 
     long countByThoiGianGreaterThanEqual(
             LocalDateTime tuNgay
@@ -238,9 +214,7 @@ public interface SystemLogRepository
     );
 
 
-    /*
-     * Khóa + mở khóa trong ngày.
-     */
+    /* Cả khóa lẫn mở khóa trong ngày */
     @Query("""
             SELECT COUNT(n)
             FROM SystemLog n

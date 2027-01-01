@@ -83,8 +83,8 @@ public class OrderService {
 
     @Transactional
     public OrderResponse createOrder(Integer maND, CreateOrderRequest request) {
-        // Đặt hàng trực tiếp chỉ dành cho COD. Chuyển khoản đi qua /api/payment/sessions:
-        // đơn chỉ được tạo (createPaidOrder) sau khi ngân hàng báo đã nhận đủ tiền.
+        // Chỗ này chỉ cho COD. Chuyển khoản thì qua /api/payment/sessions,
+        // tiền về rồi mới gọi createPaidOrder
         if (!PAYMENT_METHOD_COD.equalsIgnoreCase(request.getPhuongThucTT().trim())) {
             throw new BusinessException("Đặt hàng trực tiếp chỉ hỗ trợ COD. Chuyển khoản vui lòng thanh toán qua mã VietQR");
         }
@@ -94,10 +94,7 @@ public class OrderService {
         );
     }
 
-    /**
-     * Kiểm tra và tính tiền y như lúc đặt hàng nhưng không lưu gì.
-     * Dịch vụ thanh toán dùng để biết số tiền và các sách cần giữ trước khi hiện mã QR.
-     */
+    /** Tính tiền y như đặt thật nhưng không lưu, để biết số tiền và sách cần giữ trước khi hiện QR */
     @Transactional
     public OrderPreview previewOrder(Integer maND, CreateOrderRequest request) {
         PreparedOrder prepared = prepareOrder(maND, request);
@@ -113,10 +110,7 @@ public class OrderService {
         return new OrderPreview(prepared.tongThanhToan(), previewLines);
     }
 
-    /**
-     * Tạo đơn đã thanh toán bằng chuyển khoản. Không có API nào gọi thẳng vào đây:
-     * chỉ dịch vụ thanh toán gọi, sau khi ngân hàng báo đã nhận đủ tiền.
-     */
+    /** Tạo đơn đã chuyển khoản xong. Không có API nào gọi thẳng vào, chỉ gọi khi tiền đã về. */
     @Transactional
     public OrderResponse createPaidOrder(Integer maND, CreateOrderRequest request) {
         return buildOrderResponse(
@@ -141,7 +135,7 @@ public class OrderService {
         Cart cart = cartRepository.findByMaND(maND)
                 .orElseThrow(() -> new BusinessException("Giỏ hàng đang trống"));
 
-        // Khóa giỏ hàng để không cho hai request checkout đồng thời dùng cùng một giỏ.
+        // Khóa giỏ, lỡ bấm đặt hai lần cũng không ra hai đơn
         cart = cartRepository.findByIdForUpdate(cart.getMaGioHang())
                 .orElseThrow(() -> new BusinessException("Giỏ hàng không tồn tại"));
 
@@ -152,7 +146,7 @@ public class OrderService {
             throw new BusinessException("Giỏ hàng đang trống");
         }
 
-        // Chỉ đặt các dòng giỏ hàng mà khách đã tích chọn.
+        // Chỉ lấy những dòng khách đã tích
         Set<Integer> selectedIds = new HashSet<>(request.getMaCTGioHangs());
 
         List<CartItem> cartItems = allCartItems.stream()
@@ -161,7 +155,7 @@ public class OrderService {
 
         if (cartItems.isEmpty() || cartItems.size() != selectedIds.size()) {
             throw new BusinessException(
-                    "Sản phẩm được chọn không còn trong giỏ hàng. Vui lòng quay lại giỏ hàng và chọn lại"
+                    "Sản phẩm được chọn không còn trong giỏ hàng. Bạn quay lại giỏ hàng và chọn lại nhé"
             );
         }
 
@@ -185,7 +179,7 @@ public class OrderService {
             lines.add(new CheckoutLine(cartItem, sach, donGia, thanhTien));
         }
 
-        // Gom sách theo cửa hàng: mỗi cửa hàng là một đơn hàng con riêng.
+        // Mỗi cửa hàng tách thành một đơn riêng
         Map<Integer, List<CheckoutLine>> linesByStore = lines.stream()
                 .collect(Collectors.groupingBy(
                         l -> l.sach().getCuaHang().getMaCH(),
@@ -193,7 +187,7 @@ public class OrderService {
                         Collectors.toList()
                 ));
 
-        // Mỗi cửa hàng phải có đúng một lựa chọn (đơn vị vận chuyển + ghi chú riêng).
+        // Mỗi cửa hàng phải chọn đúng một hãng
         Map<Integer, StoreOrderOptionRequest> optionsByStore =
                 indexStoreOptions(request.getStoreOrders(), linesByStore);
 
@@ -252,10 +246,18 @@ public class OrderService {
         BigDecimal giamGiaSan = BigDecimal.ZERO;
         if (request.getCodeVoucherSan() != null && !request.getCodeVoucherSan().isBlank()) {
             voucher = voucherService.capDiscount(
-                    voucherService.lockAndApply(request.getCodeVoucherSan(), maND, tongTienHang, tongPhiShip),
+                    voucherService.lockAndApplyDiscount(request.getCodeVoucherSan(), maND, tongTienHang),
                     tongTienHang.subtract(tongGiamGiaShop)
             );
             giamGiaSan = voucher.giamGia();
+        }
+
+        VoucherService.AppliedVoucher voucherShip = null;
+        BigDecimal giamGiaShip = BigDecimal.ZERO;
+        if (request.getCodeVoucherShip() != null && !request.getCodeVoucherShip().isBlank()) {
+            voucherShip = voucherService.lockAndApplyShipping(
+                    request.getCodeVoucherShip(), maND, tongTienHang, tongPhiShip);
+            giamGiaShip = voucherShip.giamGia();
         }
 
         List<BigDecimal> giamGiaPhanBo = voucherService.allocate(
@@ -266,14 +268,17 @@ public class OrderService {
                         .toList()
         );
 
-        BigDecimal tongGiamGia = giamGiaSan.add(tongGiamGiaShop);
+        List<BigDecimal> phiShips = drafts.stream().map(StoreDraft::phiShip).toList();
+        List<BigDecimal> giamShipPhanBo = voucherService.allocate(giamGiaShip, phiShips, phiShips);
+
+        BigDecimal tongGiamGia = giamGiaSan.add(giamGiaShip).add(tongGiamGiaShop);
         BigDecimal tongThanhToan = tongTienHang
                 .add(tongPhiShip)
                 .subtract(tongGiamGia);
 
         return new PreparedOrder(
-                nguoiMua, diaChi, cartItems, drafts, voucher, shopVouchers, giamGiaPhanBo,
-                tongTienHang, tongPhiShip, giamGiaSan, tongGiamGia, tongThanhToan
+                nguoiMua, diaChi, cartItems, drafts, voucher, voucherShip, shopVouchers, giamGiaPhanBo, giamShipPhanBo,
+                tongTienHang, tongPhiShip, giamGiaSan, giamGiaShip, tongGiamGia, tongThanhToan
         );
     }
 
@@ -281,6 +286,7 @@ public class OrderService {
         Address diaChi = prepared.diaChi();
         User nguoiMua = prepared.nguoiMua();
         VoucherService.AppliedVoucher voucher = prepared.voucher();
+        VoucherService.AppliedVoucher voucherShip = prepared.voucherShip();
         Map<Integer, VoucherService.AppliedVoucher> shopVouchers = prepared.shopVouchers();
         BigDecimal giamGiaSan = prepared.giamGiaSan();
         List<BigDecimal> giamGiaPhanBo = prepared.giamGiaPhanBo();
@@ -295,6 +301,8 @@ public class OrderService {
                 .nguoiMua(nguoiMua)
                 .khuyenMaiSan(voucher == null ? null : voucher.promotion())
                 .giamGiaSan(giamGiaSan)
+                .khuyenMaiShip(voucherShip == null ? null : voucherShip.promotion())
+                .giamGiaShip(prepared.giamGiaShip())
                 .tongTienHang(tongTienHang)
                 .tongPhiShip(tongPhiShip)
                 .tongGiamGia(tongGiamGia)
@@ -315,10 +323,14 @@ public class OrderService {
         if (voucher != null) {
             voucherService.recordUsage(voucher, donHang, null, nguoiMua);
         }
+        if (voucherShip != null) {
+            voucherService.recordUsage(voucherShip, donHang, null, nguoiMua);
+        }
 
         for (int i = 0; i < drafts.size(); i++) {
             StoreDraft draft = drafts.get(i);
             BigDecimal giamGiaSanPhanBo = giamGiaPhanBo.get(i);
+            BigDecimal giamShip = prepared.giamShipPhanBo().get(i);
             VoucherService.AppliedVoucher shopVoucher = shopVouchers.get(draft.cuaHang().getMaCH());
             BigDecimal giamGiaShop = shopDiscountOf(shopVouchers, draft);
 
@@ -329,11 +341,12 @@ public class OrderService {
                     .khuyenMaiShop(shopVoucher == null ? null : shopVoucher.promotion())
                     .giamGiaShop(giamGiaShop)
                     .giamGiaSanPhanBo(giamGiaSanPhanBo)
+                    .giamShipPhanBo(giamShip)
                     .tienHangCH(draft.tienHang())
                     .phiShipCH(draft.phiShip())
                     .commissionTien(BigDecimal.ZERO)
                     .tongTienShopOrder(draft.tienHang().add(draft.phiShip())
-                            .subtract(giamGiaShop).subtract(giamGiaSanPhanBo))
+                            .subtract(giamGiaShop).subtract(giamGiaSanPhanBo).subtract(giamShip))
                     .trangThaiDonHang(NEW_ORDER_STATUS)
                     .trangThaiThanhToanShop(trangThaiThanhToan)
                     .tienHoanTra(BigDecimal.ZERO)
@@ -359,7 +372,7 @@ public class OrderService {
 
                 orderItemRepository.save(chiTiet);
 
-                // Đã khóa bản ghi Book trong transaction nên không xảy ra trừ tồn kiểu lost-update.
+                // Sách đã khóa nên không lo hai người trừ kho đè nhau
                 line.sach().setSoLuongTon(
                         line.sach().getSoLuongTon() - line.cartItem().getSoLuong()
                 );
@@ -367,12 +380,12 @@ public class OrderService {
                 bookHoldService.closeAfterOrder(nguoiMua.getMaND(), line.sach().getMaSach());
             }
 
-            // Cửa hàng đang mở trang đơn sẽ thấy đơn mới ngay khi giao dịch này commit.
+            // Cửa hàng đang mở trang sẽ thấy đơn này ngay
             orderRealtimeService.notifyChanged(dhch);
             businessNotificationService.newOrder(dhch);
         }
 
-        // Chỉ xóa các dòng đã đặt; sản phẩm không được chọn vẫn còn trong giỏ.
+        // Chỉ xóa những dòng đã đặt, còn lại để nguyên trong giỏ
         cartItemRepository.deleteAll(cartItems);
         cartItemRepository.flush();
 
@@ -438,7 +451,7 @@ public class OrderService {
     ) {
         if (options == null || options.isEmpty()) {
             throw new BusinessException(
-                    "Vui lòng chọn đơn vị vận chuyển cho từng cửa hàng"
+                    "Bạn chưa chọn đơn vị vận chuyển cho từng cửa hàng"
             );
         }
 
@@ -460,7 +473,7 @@ public class OrderService {
             if (!byStore.containsKey(entry.getKey())) {
                 Store store = entry.getValue().get(0).sach().getCuaHang();
                 throw new BusinessException(
-                        "Vui lòng chọn đơn vị vận chuyển cho cửa hàng \""
+                        "Bạn chưa chọn đơn vị vận chuyển cho cửa hàng \""
                                 + store.getTenCuaHang() + "\""
                 );
             }
@@ -542,6 +555,9 @@ public class OrderService {
                 .codeVoucherSan(donHang.getKhuyenMaiSan() == null
                         ? null : donHang.getKhuyenMaiSan().getCode())
                 .giamGiaSan(donHang.getGiamGiaSan())
+                .codeVoucherShip(donHang.getKhuyenMaiShip() == null
+                        ? null : donHang.getKhuyenMaiShip().getCode())
+                .giamGiaShip(donHang.getGiamGiaShip())
                 .tongThanhToan(donHang.getTongThanhToan())
                 .phuongThucTT(donHang.getPhuongThucTT())
                 .trangThaiThanhToan(donHang.getTrangThaiThanhToan())
@@ -579,18 +595,21 @@ public class OrderService {
             BigDecimal thanhTien
     ) {}
 
-    /** Yêu cầu đặt hàng đã qua kiểm tra và tính tiền, sẵn sàng để lưu. */
+    /** Đơn đã kiểm tra và tính tiền xong, chỉ còn lưu */
     private record PreparedOrder(
             User nguoiMua,
             Address diaChi,
             List<CartItem> cartItems,
             List<StoreDraft> drafts,
             VoucherService.AppliedVoucher voucher,
+            VoucherService.AppliedVoucher voucherShip,
             Map<Integer, VoucherService.AppliedVoucher> shopVouchers,
             List<BigDecimal> giamGiaPhanBo,
+            List<BigDecimal> giamShipPhanBo,
             BigDecimal tongTienHang,
             BigDecimal tongPhiShip,
             BigDecimal giamGiaSan,
+            BigDecimal giamGiaShip,
             BigDecimal tongGiamGia,
             BigDecimal tongThanhToan
     ) {}

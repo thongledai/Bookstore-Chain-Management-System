@@ -1,5 +1,6 @@
 package com.bookloop.controller.store;
 
+import com.bookloop.constant.catalog.PostType;
 import com.bookloop.dto.catalog.BookPostRequest;
 import com.bookloop.dto.catalog.BookPostResponse;
 import com.bookloop.dto.catalog.PageResponse;
@@ -19,9 +20,10 @@ public class StorePostController {
 
     @GetMapping
     public ApiResponse<PageResponse<BookPostResponse>> list(
+            @RequestParam(required = false) PostType loai,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.success(service.myPosts(page, size));
+        return ApiResponse.success(service.myPosts(loai, page, size));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

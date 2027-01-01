@@ -15,7 +15,7 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-/** Xem bài không cần đăng nhập; thả tim và bình luận cần đăng nhập (vai trò nào cũng được). */
+/** Xem thì không cần đăng nhập, thả tim và bình luận thì cần */
 @RestController
 @RequestMapping("/api/posts")
 @RequiredArgsConstructor
@@ -32,6 +32,14 @@ public class BookPostController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ApiResponse.success(postService.list(loai, maSach, maCH, sort, page, size, nguoiXem()));
+    }
+
+    @GetMapping("/liked")
+    public ApiResponse<PageResponse<BookPostResponse>> liked(
+            @RequestParam PostType loai,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size) {
+        return ApiResponse.success(postService.liked(loai, page, size, nguoiDung()));
     }
 
     @GetMapping("/{maBaiDang}")
@@ -78,7 +86,7 @@ public class BookPostController {
     private static AuthenticatedUserDetails nguoiDung() {
         AuthenticatedUserDetails user = nguoiXem();
         if (user == null) {
-            throw new AuthenticationCredentialsNotFoundException("Vui lòng đăng nhập để tương tác với bài đăng");
+            throw new AuthenticationCredentialsNotFoundException("Đăng nhập để thả tim và bình luận nhé");
         }
         return user;
     }

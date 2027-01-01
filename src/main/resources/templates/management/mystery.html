@@ -6,7 +6,7 @@
 <div id="mysteryAdmin" data-full-reload>
     <div id="myDenied" class="mg-card text-center py-5 d-none">
         <h2>Bạn không có quyền quản lý túi mù</h2>
-        <p class="text-muted mb-0">Chức năng này dành cho Quản lý và Quản trị viên.</p>
+        <p class="text-muted mb-0">Trang này chỉ dành cho Quản lý và Quản trị viên.</p>
     </div>
     <div id="myContent" class="d-none">
         <div id="myError" class="mg-error mb-3 d-none" role="alert">
@@ -25,9 +25,9 @@
             </div>
             <div id="myFormError" class="alert alert-danger d-none" role="alert"></div>
             <div class="row g-3">
-                <div class="col-sm-4"><label for="myPrice" class="form-label">Giá túi (đ)</label><input id="myPrice" type="number" class="form-control" min="1000" step="1000"></div>
-                <div class="col-sm-4"><label for="myMin" class="form-label">Giá trị tối thiểu (đ)</label><input id="myMin" type="number" class="form-control" min="1000" step="1000"></div>
-                <div class="col-sm-4"><label for="myMax" class="form-label">Giá trị tối đa (đ)</label><input id="myMax" type="number" class="form-control" min="1000" step="1000"></div>
+                <div class="col-sm-4"><label for="myPrice" class="form-label">Giá túi</label><div class="input-group"><input data-money id="myPrice" type="number" class="form-control" min="1" step="any"><span class="input-group-text">nghìn đ</span></div></div>
+                <div class="col-sm-4"><label for="myMin" class="form-label">Giá trị tối thiểu</label><div class="input-group"><input data-money id="myMin" type="number" class="form-control" min="1" step="any"><span class="input-group-text">nghìn đ</span></div></div>
+                <div class="col-sm-4"><label for="myMax" class="form-label">Giá trị tối đa</label><div class="input-group"><input data-money id="myMax" type="number" class="form-control" min="1" step="any"><span class="input-group-text">nghìn đ</span></div></div>
             </div>
             <p class="mg-head-note my-3">Đổi giá hoặc khoảng giá trị thì các cửa hàng phải đồng ý lại, sách của họ tạm ngừng vào túi cho tới lúc đó. Đơn đã đặt giữ nguyên.</p>
             <button type="submit" id="mySave" class="btn btn-accent">Lưu thay đổi</button>

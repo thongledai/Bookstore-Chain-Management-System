@@ -15,18 +15,16 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Quyết định sự kiện tài khoản nào thì báo cho Quản trị viên, và ở mức độ nào.
+ * Chuyện gì về tài khoản thì báo cho admin, và báo mức nào.
+ * Chỉ báo khi đụng tới quyền quản trị:
  *
- * Quản trị viên chỉ cần biết những thay đổi chạm tới quyền quản trị:
+ *   Sự kiện       | liên quan admin | liên quan Quản lý | vai trò khác
+ *   tạo tài khoản | QUAN_TRONG      | THONG_TIN         | không báo
+ *   khóa          | NGHIEM_TRONG    | THONG_TIN         | không báo
+ *   mở khóa       | QUAN_TRONG      | THONG_TIN         | không báo
+ *   thêm vai trò  | QUAN_TRONG      | THONG_TIN         | không báo
  *
- *   Sự kiện       | liên quan Quản trị viên | liên quan Quản lý | vai trò khác
- *   tạo tài khoản | QUAN_TRONG              | THONG_TIN         | không báo
- *   khóa          | NGHIEM_TRONG            | THONG_TIN         | không báo
- *   mở khóa       | QUAN_TRONG              | THONG_TIN         | không báo
- *   thêm vai trò  | QUAN_TRONG              | THONG_TIN         | không báo
- *
- * Với thêm vai trò, "liên quan" tính theo vai trò vừa được thêm.
- * Việc khóa hay thêm vai trò khách hàng, chủ cửa hàng là vận hành thường ngày, vẫn xem được trong nhật ký.
+ * Thêm vai trò thì xét theo vai trò vừa thêm. Khách hàng với chủ cửa hàng là việc hằng ngày, cần thì xem nhật ký.
  */
 @Service
 @RequiredArgsConstructor
@@ -78,7 +76,7 @@ public class AdminNotificationService {
                 " đã mở khóa tài khoản #" + taiKhoan.getMaTK() + " của " + ten(taiKhoan.getNguoiDung()) + ".");
     }
 
-    // taiKhoanMoi là tài khoản vừa được tạo cho vai trò mới của một người dùng đã có sẵn.
+    // Tài khoản vừa tạo cho vai trò mới của người đã có sẵn
     @Transactional
     public void roleAdded(Integer maTKThucHien, Account taiKhoanMoi) {
 
@@ -93,7 +91,7 @@ public class AdminNotificationService {
                         + " (tài khoản mới #" + taiKhoanMoi.getMaTK() + ").");
     }
 
-    // null nghĩa là không cần báo.
+    // null là khỏi báo
     private NotificationLevel mucDo(NotificationLevel khiLienQuanQuanTriVien, String... vaiTroLienQuan) {
         boolean coQuanLy = false;
         for (String vaiTro : vaiTroLienQuan) {
@@ -118,7 +116,7 @@ public class AdminNotificationService {
                 .map(thucHien -> ten(thucHien.getNguoiDung()))
                 .orElse("Một quản trị viên");
 
-        // Trang Tài khoản & Vai trò tự lọc theo ?tuKhoa=, mở ra là thấy đúng tài khoản cần xem.
+        // Trang tài khoản tự lọc theo ?tuKhoa= nên mở ra là thấy ngay
         String duongDan = "/admin/accounts?tuKhoa="
                 + URLEncoder.encode(taiKhoan.getNguoiDung().getEmail(), StandardCharsets.UTF_8);
 

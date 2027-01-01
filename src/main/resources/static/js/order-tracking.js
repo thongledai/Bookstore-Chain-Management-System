@@ -1,4 +1,4 @@
-/* Hiển thị trạng thái & lịch sử vận chuyển đơn hàng, dùng chung cho trang khách hàng và trang cửa hàng. */
+/* Trạng thái và lịch sử giao hàng, khách và cửa hàng đều dùng */
 (function () {
   'use strict';
 
@@ -6,7 +6,7 @@
   if (!OB || OB.tracking) { return; }
   var esc = OB.escapeHtml;
 
-  // 7 trạng thái theo thứ tự luồng xử lý. Từ "Đang lấy hàng" trở đi do đơn vị vận chuyển cập nhật.
+  // 7 trạng thái theo thứ tự. Từ "Đang lấy hàng" là do hãng cập nhật.
   var STATUSES = [
     { key: 'CHO_XU_LY', label: 'Chờ xử lý' },
     { key: 'DA_XAC_NHAN', label: 'Đã xác nhận' },
@@ -59,7 +59,7 @@
   }
 
   function bindItemCovers(container) {
-    // Image errors do not bubble; capture them even after the list is re-rendered.
+    // Ảnh lỗi không nổi sự kiện lên trên nên phải bắt ở pha capture
     container.addEventListener('error', function (e) {
       var image = e.target;
       if (image && image.classList && image.classList.contains('order-cover-image')) {
@@ -68,7 +68,7 @@
     }, true);
   }
 
-  /* Thanh tiến trình: 5 bước chung rồi "Đã giao" hoặc "Đã hoàn trả" tùy kết quả. */
+  /* Thanh tiến trình: 5 bước chung rồi Đã giao hoặc Đã hoàn trả */
   function progress(status) {
     if (status === 'DA_HUY') { return ''; }
     var returned = status === 'DA_HOAN_TRA';
@@ -84,7 +84,7 @@
     }).join('') + '</div>';
   }
 
-  /* Dòng thông tin vận chuyển ngắn gọn. */
+  /* Một dòng tóm tắt giao hàng */
   function shipInfo(store, storeView) {
     var parts = [];
     var vc = store.vanChuyen;
@@ -113,7 +113,7 @@
     return html;
   }
 
-  /* Lịch sử vận chuyển: nút bấm, mở hộp thoại liệt kê các mốc do đơn vị vận chuyển báo về (mới nhất ở trên). */
+  /* Nút mở lịch sử giao hàng, mới nhất ở trên */
   var historyRegistry = {};
   var historyModalEl = null;
 
@@ -149,7 +149,7 @@
     events.sort(function (a, b) { return new Date(a.thoiGian) - new Date(b.thoiGian); });
 	var carrierAccepted = false;
 	shipEvents.forEach(function (e) {
-	  // CHO_LAY_HANG chỉ là lúc cửa hàng bàn giao đơn, đơn vị vận chuyển chưa tiếp nhận -> không hiển thị.
+	  // CHO_LAY_HANG là hãng còn chưa nhận nên không hiện
 	  if (e.trangThai === 'CHO_LAY_HANG' || e.trangThai === 'DA_HUY') { return; }
 
 	  if (!carrierAccepted) {
@@ -201,7 +201,7 @@
     window.bootstrap.Modal.getOrCreateInstance(el).show();
   }
 
-  /* Gắn sự kiện bấm nút "Lịch sử vận chuyển" (giữ tên cũ để các trang không phải đổi lời gọi). */
+  /* Giữ tên hàm cũ cho khỏi sửa mấy trang đang gọi */
   function bindTimelineMemory(container) {
     container.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('button[data-history]') : null;
@@ -216,9 +216,10 @@
     }).join('');
   }
 
-  /* Làm mới ngay khi máy chủ báo đơn thay đổi qua WebSocket (cùng kênh với chuông thông báo).
-     Các tin dồn dập được gom thành một lần tải; tab đang ẩn thì để dành, quay lại tab mới tải.
-     canRefresh (tùy chọn): trả false khi trang đang xử lý thao tác dở, sẽ thử lại sau ít lâu. */
+  /*
+   * Đơn đổi thì tự làm mới. Tin dồn dập thì gom lại, tab đang ẩn thì để lúc quay lại mới tải.
+   * canRefresh trả false là trang đang bận, lát nữa thử lại.
+   */
   function liveRefresh(refresh, canRefresh) {
     var notifications = OB.notifications;
     if (!notifications || !notifications.onOrderChange) { return; }

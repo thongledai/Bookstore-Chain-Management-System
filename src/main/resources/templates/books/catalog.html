@@ -98,7 +98,7 @@
         </section>
 
         <div id="homeExplore">
-        <!-- Banner: một khối bo góc nằm trong khung trang -->
+        <!-- Banner -->
         <div id="heroCarousel" class="carousel slide home-hero" data-bs-ride="carousel">
             <div class="carousel-inner">
                 <div class="carousel-item active hero-slide hero-1">
@@ -137,7 +137,7 @@
                 </div>
             </div>
 
-            <!-- Số liệu thật tính từ danh sách sách đang bán; catalog.js điền và chỉ hiện ở trang chủ -->
+            <!-- catalog.js đếm từ sách đang bán, chỉ hiện ở trang chủ -->
             <aside class="home-hero-stats d-none" id="homeStats" aria-label="Số liệu sàn">
                 <div><strong id="homeStatBooks">0</strong><span>đầu sách đang bán</span></div>
                 <div><strong id="homeStatShops">0</strong><span>cửa hàng</span></div>
@@ -164,19 +164,37 @@
         </div>
 
         <div id="catalogHomeIntro" class="d-none">
-            <!-- Sách giá tốt: cả khối ẩn khi không có sách nào -->
+            <!-- Sách giá tốt -->
             <section id="cheapBooksSection">
                 <div class="section-title">
                     <div class="section-head">
                         <span class="section-icon"><i class="bi bi-tag" aria-hidden="true"></i></span>
                         <div>
                             <h2>Sách giá tốt</h2>
-                            <p class="section-sub">Những cuốn còn hàng có giá bán thấp nhất.</p>
+                            <p class="section-sub">Mấy cuốn rẻ nhất còn hàng.</p>
                         </div>
                     </div>
                     <a class="section-link" th:href="@{/books/search(sort='gia-tang')}">Xem tất cả<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
                 </div>
                 <div class="row g-3" id="cheapBookGrid"></div>
+            </section>
+
+            <section id="memberAd" class="member-ad d-none" aria-labelledby="memberAdTitle">
+                <div class="member-ad-text">
+                    <h2 id="memberAdTitle">Mua sách đều tay thì nên làm hội viên</h2>
+                    <ul>
+                        <li><i class="bi bi-truck" aria-hidden="true"></i>3 lượt miễn phí vận chuyển mỗi tháng</li>
+                        <li><i class="bi bi-ticket-perforated" aria-hidden="true"></i>2 voucher 10.000 đ mỗi tháng</li>
+                        <li><i class="bi bi-bookmark-heart" aria-hidden="true"></i>Sách hết hàng về lại thì được giữ riêng 24 giờ</li>
+                        <li><i class="bi bi-gift" aria-hidden="true"></i>Quà sinh nhật và hộp quà bí mật</li>
+                    </ul>
+                    <a class="btn btn-accent btn-lg" th:href="@{/hoi-vien}">Xem gói hội viên</a>
+                </div>
+                <div class="member-ad-card" aria-hidden="true">
+                    <span><i class="bi bi-gem"></i>Hội viên</span>
+                    <strong id="memberAdPrice"></strong>
+                    <small>BookLoop</small>
+                </div>
             </section>
 
             <section id="videoSection" class="d-none">
@@ -193,7 +211,7 @@
                 <div class="video-row" id="videoRow" tabindex="0" role="group" aria-label="Các video sách, cuộn ngang để xem thêm"></div>
             </section>
 
-            <!-- Lật thử sách: bài viết ngắn của cửa hàng; cả khối ẩn khi chưa có bài -->
+            <!-- Lật thử -->
             <section id="peekSection" class="d-none">
                 <div class="section-title">
                     <div class="section-head">
@@ -220,7 +238,7 @@
             </div>
         </div>
 
-        <!-- Sách mới / Danh sách sách -->
+        <!-- Sách mới, hoặc danh sách tìm được -->
         <div class="section-title flex-wrap gap-2">
             <div class="section-head">
                 <span class="section-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
@@ -234,7 +252,7 @@
             </div>
         </div>
 
-        <!-- Lọc nhanh "Sách mới" theo danh mục; catalog.js dựng các chip và chỉ hiện ở trang chủ -->
+        <!-- Nút lọc nhanh, catalog.js vẽ -->
         <div class="filter-chips d-none" id="newBooksFilter" role="group" aria-label="Lọc sách mới theo danh mục"></div>
 
         <nav aria-label="Lọc sách theo đánh giá" class="filter-chips">
@@ -257,7 +275,7 @@
                 <a th:href="@{/books}" class="btn btn-outline-brown px-4">Xem thêm sách</a>
             </div>
 
-            <!-- Bộ sách: cả khối ẩn khi không có bộ nào -->
+            <!-- Bộ sách -->
             <section id="bookSetsSection">
                 <div class="section-title">
                     <div class="section-head">
@@ -272,7 +290,7 @@
                 <div class="row g-3" id="bookSetGrid"></div>
             </section>
 
-            <!-- Cửa hàng trên BookLoop: danh sách rút từ chính dữ liệu sách đang bán -->
+            <!-- Cửa hàng trên sàn, lấy từ sách đang bán -->
             <section class="shop-network">
                 <div class="shop-network-about">
                     <span class="eyebrow">Về BookLoop Marketplace</span>
@@ -302,12 +320,12 @@
                 </div>
             </section>
 
-            <!-- Mời tạo tài khoản: chỉ hiện cho khách chưa đăng nhập -->
+            <!-- Mời đăng ký, đăng nhập rồi thì ẩn -->
             <div class="promo promo-news mt-5" data-auth="guest">
                 <div class="row align-items-center g-3">
                     <div class="col-md-6">
                         <h3 class="mb-1">Tạo tài khoản BookLoop</h3>
-                        <p class="text-muted mb-0">Lưu sách yêu thích, theo dõi đơn hàng và nhận thông báo khi đơn đổi trạng thái.</p>
+                        <p class="text-muted mb-0">Có tài khoản thì lưu được sách thích, xem đơn tới đâu và được báo khi đơn có gì mới.</p>
                     </div>
                     <div class="col-md-6">
                         <form class="d-flex gap-2" th:action="@{/register}" method="get">

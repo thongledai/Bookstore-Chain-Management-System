@@ -25,18 +25,18 @@ public class StoreOrderResponse {
     private String tenTrangThaiDonHang;
     private String trangThaiThanhToanShop;
 
-    // Ghi chú riêng của khách cho cửa hàng này
+    // Khách dặn riêng cửa hàng này
     private String ghiChu;
 
-    // Đơn vị vận chuyển khách đã chọn cho đơn hàng con này
+    // Hãng khách đã chọn
     private Integer maDVVC;
     private String tenDonViVanChuyen;
 
-    // Thời điểm khách đặt đơn (dùng cho dòng "Chờ xử lý")
+    // Lúc khách đặt, hiện ở dòng "Chờ xử lý"
     private LocalDateTime ngayTao;
     private LocalDateTime ngayXacNhan;
 
-    // Chỉ có khi đã giao thành công / đã hoàn trả
+    // Giao xong hoặc hoàn trả rồi mới có
     private LocalDateTime ngayGiao;
     private LocalDateTime ngayHoanTra;
 
@@ -46,16 +46,16 @@ public class StoreOrderResponse {
 
     private CancelRequestResponse yeuCauHuy;
 
-    // Trả hàng: hạn cuối khách được gửi yêu cầu, và yêu cầu đã gửi (nếu có)
+    // Hạn cuối để trả hàng và yêu cầu đã gửi (nếu có)
     private LocalDateTime hanTraHang;
     private boolean coTheTraHang;
     private ReturnRequestDto.TomTat yeuCauTra;
 
-    // Chỉ có khi đã giao thành công
+    // Giao xong mới có
     private BigDecimal commissionTien;
     private BigDecimal doanhThuShop;
 
-    // null cho tới khi cửa hàng xác nhận đơn
+    // null khi cửa hàng chưa xác nhận
     private ShipmentResponse vanChuyen;
 
     private List<OrderItemResponse> items;

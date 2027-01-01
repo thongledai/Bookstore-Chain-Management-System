@@ -38,18 +38,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Các khoản tiền sàn phải chuyển đi cho đơn đã thanh toán trước: hoàn cho khách và chi cho cửa hàng.
+ * Tiền sàn phải chuyển đi: hoàn cho khách và chi cho cửa hàng.
  *
- *   Sự kiện                                  | Khoản lập ra                         | Trạng thái đầu
- *   đơn con bị hủy hoặc bị hoàn hàng         | hoàn cho khách, bằng tổng đơn con    | CHO_THONG_TIN
- *   tiền về nhưng không tạo được đơn         | hoàn cho khách, bằng số đã nhận      | CHO_THONG_TIN
- *   đơn con giao thành công                  | chi cho cửa hàng, bằng doanh thu shop | TAM_GIU
- *   khách nhận rồi trả hàng                  | hoàn cho khách, trừ phí vận chuyển    | CHO_THONG_TIN
+ *   Chuyện gì                        | Khoản tiền                    | Bắt đầu ở
+ *   đơn bị hủy hoặc hoàn hàng        | hoàn khách, cả đơn            | CHO_THONG_TIN
+ *   tiền về mà không tạo được đơn    | hoàn khách, đúng số đã nhận   | CHO_THONG_TIN
+ *   giao thành công                  | chi cửa hàng, phần doanh thu  | TAM_GIU
+ *   khách nhận rồi trả hàng          | hoàn khách, trừ phí ship      | CHO_THONG_TIN
  *
- * Khoản chi ở TAM_GIU tới hết hạn trả hàng, rồi PayoutReleaseService chuyển sang CHO_XU_LY.
- *
- * Khoản hoàn chờ khách xác nhận tài khoản nhận rồi mới sang CHO_XU_LY. Hệ thống không tự chuyển tiền:
- * Quản lý chuyển khoản bằng tài khoản của sàn rồi đánh dấu DA_CHUYEN.
+ * TAM_GIU hết hạn trả hàng thì PayoutReleaseService chuyển sang CHO_XU_LY. Tiền hoàn thì chờ khách xác nhận tài khoản.
+ * Code không tự chuyển tiền, Quản lý chuyển xong rồi đánh dấu DA_CHUYEN.
  */
 @Service
 @RequiredArgsConstructor
@@ -73,9 +71,7 @@ public class TransferService {
     private final ApplicationEventPublisher eventPublisher;
     private final ReturnPolicy returnPolicy;
 
-    // ---------------------------------------------------------------
-    // Lập khoản (gọi từ quyết toán và từ bước xác nhận tiền về)
-    // ---------------------------------------------------------------
+    // Tạo khoản tiền (gọi lúc chốt đơn và lúc tiền về)
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void createRefundForOrder(StoreOrder order, String lyDo) {
@@ -101,10 +97,10 @@ public class TransferService {
                 .lyDo(cut(lyDo))
                 .build();
 
-        // Điền sẵn tài khoản nhận hoàn theo thứ tự ưu tiên:
-        //   1. tài khoản hoàn khách chọn lúc hủy đơn;
-        //   2. tài khoản người chuyển trong giao dịch ngân hàng (Casso gửi kèm).
-        // Có tài khoản thì khoản hoàn vào thẳng CHO_XU_LY, Quản lý chuyển được ngay.
+        // Điền sẵn tài khoản nhận hoàn:
+        //   1. tài khoản khách chọn lúc hủy
+        //   2. không có thì lấy tài khoản đã chuyển tiền
+        // Có tài khoản là sang CHO_XU_LY luôn, Quản lý chuyển được ngay.
         PaymentSession phien = paymentSessionRepository.findFirstByDonHang_MaDH(order.getDonHang().getMaDH()).orElse(null);
         if (phien != null && coTaiKhoanUuTien(phien)) {
             yeuCau.setMaNganHang(phien.getHoanMaNganHang());
@@ -184,7 +180,7 @@ public class TransferService {
         }
     }
 
-    /** Khách trả hàng: khoản chi chưa chuyển thì hủy. Đã chuyển rồi thì không tự đảo được. */
+    /** Khách trả hàng: chưa chi thì hủy, chi rồi thì chịu */
     @Transactional(propagation = Propagation.MANDATORY)
     public void cancelStorePayout(StoreOrder order) {
         TransferRequest khoanChi = transferRequestRepository
@@ -201,7 +197,7 @@ public class TransferService {
         eventPublisher.publishEvent(new OperationsChangedEvent(OperationsChangedEvent.PAYOUTS));
     }
 
-    /** Hết thời gian giữ và không còn yêu cầu trả hàng: đưa khoản chi vào danh sách chờ Quản lý chuyển khoản. */
+    /** Hết thời gian giữ mà không ai trả hàng thì đưa sang cho Quản lý chi */
     @Transactional(propagation = Propagation.MANDATORY)
     public void releaseStorePayout(StoreOrder order) {
         TransferRequest khoanChi = transferRequestRepository
@@ -216,9 +212,7 @@ public class TransferService {
         eventPublisher.publishEvent(new OperationsChangedEvent(OperationsChangedEvent.PAYOUTS));
     }
 
-    // ---------------------------------------------------------------
     // Khách hàng
-    // ---------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public List<TransferRequestResponse> myRefunds(Integer maND) {
@@ -254,9 +248,7 @@ public class TransferService {
         return toResponse(yeuCau);
     }
 
-    // ---------------------------------------------------------------
     // Quản lý
-    // ---------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public PageResponse<TransferRequestResponse> listTransfers(
@@ -265,7 +257,7 @@ public class TransferService {
         return listTransfers(loai, trangThai, null, page, size);
     }
 
-    /** tuKhoa: mã đơn, tên / SĐT / email người nhận; trống thì không lọc. */
+    /** tuKhoa: mã đơn, tên, SĐT, email. Trống là không lọc. */
     @Transactional(readOnly = true)
     public PageResponse<TransferRequestResponse> listTransfers(
             TransferType loai, TransferStatus trangThai, String tuKhoa, int page, int size
@@ -284,7 +276,7 @@ public class TransferService {
                 .map(BankTransactionResponse::from));
     }
 
-    /** Giao dịch có lọc, kèm tổng số / tổng tiền khớp / tổng tiền lệch của toàn bộ kết quả lọc. */
+    /** Giao dịch đã lọc, kèm tổng số, tổng khớp và tổng lệch của cả kết quả lọc */
     @Transactional(readOnly = true)
     public GiaoDichTrang listTransactions(
             String tuKhoa, ReconciliationResult ketQua, LocalDate tuNgay, LocalDate denNgay, int page, int size
@@ -334,7 +326,7 @@ public class TransferService {
         transferRequestRepository.save(yeuCau);
         eventPublisher.publishEvent(new OperationsChangedEvent(hoanTien ? OperationsChangedEvent.REFUNDS : OperationsChangedEvent.PAYOUTS));
 
-        // Khoản gắn với đơn hàng thì ghi thêm vào sổ thanh_toan, cùng chỗ với các khoản quyết toán khác.
+        // Có đơn thì ghi thêm vào thanh_toan cho đủ sổ
         if (yeuCau.getDonHangCuaHang() != null) {
             StoreOrder order = yeuCau.getDonHangCuaHang();
             paymentRepository.save(Payment.builder()
@@ -358,7 +350,6 @@ public class TransferService {
         return toResponse(yeuCau);
     }
 
-    // ---------------------------------------------------------------
 
     private TransferRequestResponse toResponse(TransferRequest yeuCau) {
         StoreOrder order = yeuCau.getDonHangCuaHang();
@@ -366,7 +357,7 @@ public class TransferService {
         User nguoiNhan = yeuCau.getNguoiNhan();
         boolean chiCuaHang = CHI_CUA_HANG.equals(yeuCau.getLoai());
 
-        // Khoản chi đọc tài khoản hiện tại của cửa hàng, nên cửa hàng khai sau vẫn được dùng ngay.
+        // Đọc tài khoản hiện tại của cửa hàng, họ điền sau cũng dùng được
         String maNganHang = chiCuaHang && cuaHang != null ? cuaHang.getMaNganHang() : yeuCau.getMaNganHang();
         String soTaiKhoan = chiCuaHang && cuaHang != null ? cuaHang.getSoTaiKhoan() : yeuCau.getSoTaiKhoan();
         String tenChuTaiKhoan = chiCuaHang && cuaHang != null

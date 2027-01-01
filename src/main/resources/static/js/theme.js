@@ -1,14 +1,12 @@
 /*
- * Giao diện của trang: Mặc định, Tối, Tạp chí.
- *
- * File này được nạp ở đầu header, trước nội dung trang, để đặt thuộc tính data-theme lên thẻ <html>
- * trước khi trình duyệt vẽ; nhờ vậy trang không nháy màu sáng rồi mới sang tối.
- * Màu và hình khối của từng theme nằm ở cuối css/style.css; ở đây chỉ chọn và nhớ theme.
+ * Đổi giao diện: Mặc định, Tối, Tạp chí.
+ * File này nạp ở đầu trang để đặt data-theme trước khi vẽ, không thì trang chớp sáng rồi mới tối.
+ * Màu của từng theme nằm cuối css/style.css.
  */
 (function () {
   'use strict';
 
-  // Không tạo window.BookLoop ở đây: auth.js coi biến đó là dấu hiệu "đã chạy rồi" và sẽ bỏ qua.
+  // Đừng tạo window.BookLoop ở đây, auth.js thấy có rồi là bỏ qua
   if (window.BookLoopTheme) { return; }
 
   var STORAGE_KEY = 'bookloop_theme';
@@ -37,7 +35,7 @@
     } catch (e) { }
   }
 
-  // Đánh dấu dòng đang chọn trong menu "Đổi giao diện" (có thể có nhiều menu trên một trang).
+  // Đánh dấu cái đang chọn, một trang có thể có nhiều menu
   function markOptions() {
     var options = document.querySelectorAll('[data-theme-option]');
     for (var i = 0; i < options.length; i++) {
@@ -56,7 +54,7 @@
       root.setAttribute('data-theme', current);
     }
 
-    // Bootstrap 5.3 có sẵn chế độ tối cho ô nhập, dropdown, bảng, modal.
+    // Bootstrap có sẵn nền tối cho ô nhập, bảng, modal
     if (current === DARK_THEME) {
       root.setAttribute('data-bs-theme', 'dark');
     } else {
@@ -80,12 +78,12 @@
     set(option.getAttribute('data-theme-option'));
   });
 
-  // Lúc file này chạy thì menu chưa có trong trang; đánh dấu lại khi trang tải xong.
+  // Lúc này menu chưa có, trang tải xong phải đánh dấu lại
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', markOptions);
   }
 
-  // Đổi theme ở một tab thì các tab khác đang mở đổi theo.
+  // Đổi ở tab này thì tab khác đổi theo
   window.addEventListener('storage', function (event) {
     if (event.key === STORAGE_KEY) { apply(read()); }
   });

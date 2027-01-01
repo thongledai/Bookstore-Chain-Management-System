@@ -184,7 +184,7 @@
     $('titleAuthor').value = title && title.tacGia || '';
     $('titlePublisher').value = title && title.nhaXuatBan || '';
     $('titleYear').value = title && title.namXuatBan || '';
-    $('titlePrice').value = title ? title.giaGoc : '';
+    OB.money.set($('titlePrice'), title ? title.giaGoc : '');
     OB.bookLabels.fill($('titleForm').querySelector('[data-book-labels]'), title);
     $('titleImage').value = '';
     setPreview(title && title.hinhAnhUrl || null);
@@ -232,8 +232,8 @@
     $('categoryForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var body = { tenDanhMuc: val('categoryName'), moTa: opt('categoryDesc') };
-      if (!body.moTa) { showError('categoryFormError', 'Vui lòng nhập mô tả.'); return; }
-      if (!body.tenDanhMuc) { showError('categoryFormError', 'Vui lòng nhập tên danh mục.'); return; }
+      if (!body.moTa) { showError('categoryFormError', 'Bạn chưa nhập mô tả.'); return; }
+      if (!body.tenDanhMuc) { showError('categoryFormError', 'Bạn chưa nhập tên danh mục.'); return; }
       var editing = editingCategory;
       submitForm(this, 'categoryFormError', 'categoryModal', function () {
         return editing ? OB.request('PUT', CAT_URL + '/' + editing.maDM, body) : OB.request('POST', CAT_URL, body);
@@ -245,7 +245,7 @@
     $('titleForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var file = $('titleImage').files[0];
-      if (file && !/^image\/(jpeg|png|webp)$/.test(file.type)) { showError('titleFormError', 'Vui lòng chọn ảnh JPG, PNG hoặc WebP.'); return; }
+      if (file && !/^image\/(jpeg|png|webp)$/.test(file.type)) { showError('titleFormError', 'Chỉ nhận ảnh JPG, PNG hoặc WebP.'); return; }
       if (file && file.size > MAX_IMAGE) { showError('titleFormError', 'Ảnh không được vượt quá 10 MB.'); return; }
       var body = {
         maDM: num('titleCategory'),
@@ -253,13 +253,13 @@
         tacGia: opt('titleAuthor'),
         nhaXuatBan: opt('titlePublisher'),
         namXuatBan: num('titleYear'),
-        giaGoc: num('titlePrice'),
+        giaGoc: OB.money.get($('titlePrice')),
         moTaChiTiet: opt('titleDesc'),
         hinhAnhUrl: imageUrl
       };
-      if (!body.tenSach) { showError('titleFormError', 'Vui lòng nhập tên sách.'); return; }
+      if (!body.tenSach) { showError('titleFormError', 'Bạn chưa nhập tên sách.'); return; }
       var labels = OB.bookLabels.read(this.querySelector('[data-book-labels]'));
-      if (!labels) { showError('titleFormError', 'Vui lòng chọn ít nhất một mục đích đọc.'); return; }
+      if (!labels) { showError('titleFormError', 'Bạn chọn ít nhất một mục đích đọc nhé.'); return; }
       Object.assign(body, labels);
       var editing = editingTitle;
       submitForm(this, 'titleFormError', 'titleModal', function () {
@@ -296,7 +296,7 @@
     if (!user || ROLES.indexOf(user.vaiTro) < 0) { hide('catalogContent'); show('catalogDenied'); return; }
     show('catalogContent');
     if (!window.bootstrap || !window.bootstrap.Modal) {
-      showError('catalogError', 'Không tải được giao diện hộp thoại. Vui lòng tải lại trang.');
+      showError('catalogError', 'Không tải được giao diện hộp thoại. Bạn tải lại trang nhé.');
       return;
     }
     bind();

@@ -1,5 +1,5 @@
-// Tài khoản nhận tiền của cửa hàng trên trang /store/books. Tách khỏi store.js vì việc này không qua kiểm duyệt:
-// đổi tài khoản không đưa cửa hàng về trạng thái chờ duyệt.
+// Tài khoản nhận tiền ở trang /store/books. Để riêng khỏi store.js
+// vì đổi cái này không cần duyệt lại.
 (function () {
   'use strict';
 
@@ -73,7 +73,7 @@
   $('editStoreBank').addEventListener('click', open);
   $('storeBankForm').addEventListener('submit', save);
 
-  // Chưa có cửa hàng hoặc không phải chủ cửa hàng thì dòng này cứ ẩn, phần còn lại của trang do store.js lo.
+  // Chưa có cửa hàng thì cứ ẩn, phần còn lại store.js lo
   OB.request('GET', '/api/store/me').then(function (data) {
     store = data;
     render();

@@ -22,8 +22,8 @@ public class UpdatePromotionRequest {
     @Size(max = 255, message = "Tên chương trình tối đa 255 ký tự")
     private String tenKhuyenMai;
 
-    @NotBlank(message = "Vui lòng chọn loại giảm giá")
-    @Pattern(regexp = "^(THEO_PHAN_TRAM|CO_DINH)$", message = "Loại giảm giá không hợp lệ")
+    @NotBlank(message = "Bạn chưa chọn loại giảm giá")
+    @Pattern(regexp = "^(THEO_PHAN_TRAM|CO_DINH|MIEN_PHI_SHIP)$", message = "Loại giảm giá không hợp lệ")
     private String loaiGiamGia;
 
     @NotNull(message = "Giá trị giảm không được để trống")

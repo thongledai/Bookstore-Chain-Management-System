@@ -10,6 +10,7 @@
   var BASE = PAGE.getAttribute('data-api-base') || '/api/management/vouchers';
   var LABEL = PAGE.getAttribute('data-voucher-label') || 'Voucher Sàn';
   var PERCENT = 'THEO_PHAN_TRAM';
+  var SHIPPING = 'MIEN_PHI_SHIP';
   var ACTIVE = 'HOAT_DONG';
   var PAUSED = 'TAM_DUNG';
   var statusLabels = {
@@ -20,7 +21,9 @@
     HET_LUOT: 'Hết lượt'
   };
 
+  var allVouchers = [];
   var vouchers = [];
+  var kind = '';
   var page = 0;
   var loading = false;
   var busy = false;
@@ -37,7 +40,7 @@
   function blank(value) { return value === null || value === undefined || value === ''; }
   function text(id, value) { $(id).textContent = blank(value) ? '—' : String(value); }
   function trimmed(id) { return $(id).value.trim(); }
-  function numberValue(id) { var v = trimmed(id); return v === '' ? null : Number(v); }
+  function numberValue(id) { return OB.money.get($(id)); }
   function modal(id) { return window.bootstrap.Modal.getOrCreateInstance($(id), { backdrop: 'static' }); }
   function closeModal(id) {
     allowModalClose = true;
@@ -75,7 +78,26 @@
       if (voucher.giaTriGiamToiDa) { text += ' (tối đa ' + OB.formatMoney(voucher.giaTriGiamToiDa) + ')'; }
       return text;
     }
+    if (voucher.loaiGiamGia === SHIPPING) {
+      return Number(voucher.giaTriGiam) >= 1000000 ? 'Miễn phí vận chuyển'
+        : 'Giảm phí vận chuyển tối đa ' + OB.formatMoney(voucher.giaTriGiam);
+    }
     return OB.formatMoney(voucher.giaTriGiam);
+  }
+
+  function ofKind(voucher, name) {
+    return !name || (voucher.loaiGiamGia === SHIPPING) === (name === 'ship');
+  }
+
+  function applyKind() {
+    vouchers = allVouchers.filter(function (v) { return ofKind(v, kind); });
+    if (!$('voucherKinds')) { return; }
+    $('voucherKinds').querySelectorAll('[data-kind]').forEach(function (chip) {
+      var name = chip.getAttribute('data-kind');
+      chip.classList.toggle('active', name === kind);
+      chip.setAttribute('aria-pressed', String(name === kind));
+      chip.querySelector('span').textContent = '(' + allVouchers.filter(function (v) { return ofKind(v, name); }).length + ')';
+    });
   }
 
   function statusBadge(voucher) {
@@ -157,7 +179,8 @@
     var query = params.toString();
     return OB.request('GET', BASE + (query ? '?' + query : '')).then(function (data) {
       data = data || {};
-      vouchers = Array.isArray(data.danhSach) ? data.danhSach : [];
+      allVouchers = Array.isArray(data.danhSach) ? data.danhSach : [];
+      applyKind();
       renderStats(data.thongKe);
       render();
     }).catch(function (err) {
@@ -194,11 +217,14 @@
   function applyDiscountType() {
     var percent = $('voucherDiscountType').value === PERCENT;
     var value = $('voucherValue');
-    text('voucherValueLabel', percent ? 'Giá trị giảm (%)' : 'Giá trị giảm (đ)');
-    value.min = percent ? '1' : '1000';
-    value.max = percent ? '100' : '1000000000';
-    value.step = percent ? '1' : '1000';
+    text('voucherValueLabel', 'Giá trị giảm');
+    value.min = '1';
+    value.max = percent ? '100' : '1000000';
+    value.step = percent ? '1' : 'any';
+    OB.money.toggle(value, !percent);
+    text('voucherValueUnit', percent ? '%' : 'nghìn đ');
     $('voucherMaxGroup').classList.toggle('d-none', !percent);
+    if ($('voucherShipHelp')) { $('voucherShipHelp').classList.toggle('d-none', $('voucherDiscountType').value !== SHIPPING); }
   }
 
   function fillForm(voucher) {
@@ -207,9 +233,9 @@
     $('voucherName').value = v.tenKhuyenMai || '';
     $('voucherDiscountType').value = v.loaiGiamGia || PERCENT;
     applyDiscountType();
-    $('voucherValue').value = blank(v.giaTriGiam) ? '' : Number(v.giaTriGiam);
-    $('voucherMax').value = blank(v.giaTriGiamToiDa) ? '' : Number(v.giaTriGiamToiDa);
-    $('voucherMinOrder').value = blank(v.giaTriDonToiThieu) ? '0' : Number(v.giaTriDonToiThieu);
+    OB.money.set($('voucherValue'), blank(v.giaTriGiam) ? '' : Number(v.giaTriGiam));
+    OB.money.set($('voucherMax'), v.giaTriGiamToiDa);
+    OB.money.set($('voucherMinOrder'), blank(v.giaTriDonToiThieu) ? 0 : v.giaTriDonToiThieu);
     $('voucherQuantity').value = blank(v.soLuong) ? '' : v.soLuong;
     $('voucherStart').value = toInputDate(v.ngayBatDau);
     $('voucherEnd').value = toInputDate(v.ngayKetThuc);
@@ -225,7 +251,7 @@
     $('voucherQuantityHelp').classList.toggle('d-none', !used);
     $('voucherQuantityHelp').textContent = used ? 'Đã có ' + used + ' lượt sử dụng, số lượng không được nhỏ hơn mức này.' : '';
     text('voucherFormTitle', editing ? 'Chỉnh sửa voucher ' + editing.code : 'Tạo ' + LABEL + ' mới');
-    text('voucherCodeHelp', editing ? 'Mã code đã được sử dụng nên không thể thay đổi.' : 'Mã duy nhất trên toàn hệ thống, không đổi được sau khi tạo.');
+    text('voucherCodeHelp', editing ? 'Mã code đã được sử dụng nên không thể thay đổi.' : 'Không trùng với mã nào khác, tạo rồi thì không đổi được.');
     text('voucherFormSubmit', editing ? 'Lưu thay đổi' : 'Lưu chương trình');
     syncControls();
     modal('voucherFormModal').show();
@@ -304,6 +330,17 @@
       if (action === 'delete') { showDelete(voucher); }
     });
 
+    if ($('voucherKinds')) {
+      $('voucherKinds').addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-kind]');
+        if (!chip || busy || loading) { return; }
+        kind = chip.getAttribute('data-kind');
+        page = 0;
+        applyKind();
+        render();
+      });
+    }
+
     $('createVoucherButton').addEventListener('click', function () {
       if (busy || loading) { return; }
       openForm(null);
@@ -318,7 +355,7 @@
     $('voucherForm').addEventListener('submit', function (event) {
       event.preventDefault();
       var body = formBody();
-      if (!body.tenKhuyenMai) { error('voucherFormError', 'Vui lòng nhập tên chương trình.'); return; }
+      if (!body.tenKhuyenMai) { error('voucherFormError', 'Bạn chưa nhập tên chương trình.'); return; }
       if (new Date(body.ngayKetThuc) <= new Date(body.ngayBatDau)) {
         error('voucherFormError', 'Thời gian kết thúc phải sau thời gian bắt đầu');
         return;
@@ -363,7 +400,7 @@
     show('vouchersContent');
     if (!window.bootstrap || !window.bootstrap.Modal) {
       hide('vouchersLoading');
-      text('vouchersErrorText', 'Không tải được giao diện hộp thoại. Vui lòng tải lại trang.');
+      text('vouchersErrorText', 'Không tải được giao diện hộp thoại. Bạn tải lại trang nhé.');
       show('vouchersError');
       $('retryVouchers').addEventListener('click', function () { window.location.reload(); });
       return;

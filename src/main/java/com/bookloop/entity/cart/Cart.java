@@ -20,7 +20,6 @@ public class Cart {
     @Column(name = "ma_gio_hang")
     private Integer maGioHang;
 
-    // Quan hệ 1-1 với User
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_nd", referencedColumnName = "ma_nd", unique = true, nullable = false)
     private User nguoiDung;

@@ -23,28 +23,28 @@ public interface ShipmentRepository extends JpaRepository<Shipment, Integer> {
 
 
 
-    // Toàn bộ vận đơn thuộc về MỘT đơn vị vận chuyển (mỗi trang chỉ thấy đơn của mình).
+    // Chỉ đơn của một hãng
     @EntityGraph(attributePaths = {"donHangCuaHang", "donHangCuaHang.donHang", "donViVanChuyen"})
     List<Shipment> findAllByDonViVanChuyen_MaDVVCOrderByMaVanChuyenDesc(Integer maDVVC);
 
     @EntityGraph(attributePaths = {"donHangCuaHang", "donHangCuaHang.donHang", "donViVanChuyen"})
     Optional<Shipment> findByMaVanChuyenAndDonViVanChuyen_MaDVVC(Integer maVanChuyen, Integer maDVVC);
 
-    // Chỉ lấy mã đơn con để khóa đơn trước rồi mới đọc vận đơn.
-    // Có điều kiện theo đơn vị vận chuyển: hãng khác gọi API sẽ coi như vận đơn không tồn tại.
+    // Lấy mã đơn trước để khóa, khóa xong mới đọc vận đơn
+    // Có kèm điều kiện hãng, hãng khác gọi thì coi như không có đơn này
     @Query("select v.donHangCuaHang.maDHCH from Shipment v "
             + "where v.maVanChuyen = :id and v.donViVanChuyen.maDVVC = :maDVVC")
     Optional<Integer> findMaDHCHByIdAndDonVi(@Param("id") Integer id, @Param("maDVVC") Integer maDVVC);
 
-    // ===== Tra cứu theo mã vận đơn / đồng bộ định kỳ =====
+    // Tìm theo mã vận đơn và tự cập nhật
 
     Optional<Shipment> findByMaVanDon(String maVanDon);
 
-    /** Mã đơn hàng con của một mã vận đơn (dùng để khóa đơn trước khi đọc lại vận đơn). */
+    /** Từ mã vận đơn ra mã đơn, để khóa đơn trước */
     @Query("select v.donHangCuaHang.maDHCH from Shipment v where v.maVanDon = :maVanDon")
     Optional<Integer> findMaDHCHByMaVanDon(@Param("maVanDon") String maVanDon);
 
-    /** Các vận đơn chưa kết thúc (phân trang theo khóa) để đồng bộ định kỳ. */
+    /** Các vận đơn chưa xong, lấy từng trang để cập nhật */
     @Query("""
             select v from Shipment v
             join fetch v.donViVanChuyen

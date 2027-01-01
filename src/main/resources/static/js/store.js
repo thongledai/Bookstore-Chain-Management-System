@@ -32,7 +32,7 @@
   var IMAGE_MAX_SIZE = 10 * 1024 * 1024;
   var bookModal;
   var stockModal;
-  // Ô chọn Tỉnh/Thành phố và Phường/Xã của form thông tin cửa hàng (js/location-picker.js).
+  // Ô chọn tỉnh, xã trong form cửa hàng
   var storeLocation = OB.locations.attach(document.getElementById('storeProvinceInput'), document.getElementById('storeWardInput'));
 
   function $(id) { return document.getElementById(id); }
@@ -41,14 +41,14 @@
     $(id).textContent = message || '';
     visible(id === 'booksErrorText' ? 'booksError' : id, !!message);
   }
-  function message(err) { return (err && err.message) || 'Không thực hiện được yêu cầu. Vui lòng thử lại.'; }
+  function message(err) { return (err && err.message) || 'Không thực hiện được yêu cầu. Bạn thử lại nhé.'; }
   function authError(err) { return OB.auth.handleAuthError(err, ROLE); }
   function approved() { return !!store && store.trangThaiDuyet === 'DA_DUYET' && !storeLoading; }
   function locked() { return !!store && store.trangThaiDuyet === 'TAM_KHOA'; }
   function canWrite() { return approved() && !writing; }
   function canRead() { return !!store && !storeLoading && !writing; }
   function nullableText(id) { return $(id).value.trim() || null; }
-  function nullableNumber(id) { return $(id).value === '' ? null : Number($(id).value); }
+  function nullableNumber(id) { return OB.money.get($(id)); }
   function setValue(id, value) { $(id).value = value === null || value === undefined ? '' : value; }
   function closeSavedModal(modal) {
     closingAfterSave = true;
@@ -85,7 +85,7 @@
   function openStoreForm() {
     if (writing || storeLoading) { return; }
     error('storeFormError', '');
-    // Có thay đổi đã gửi (đang chờ hoặc bị từ chối) thì sửa tiếp từ bản đó thay vì nhập lại từ đầu.
+    // Đã gửi thay đổi rồi thì sửa tiếp bản đó, khỏi nhập lại
     var source = (store && store.thayDoi) || store;
     setValue('storeName', source && source.tenCuaHang);
     setValue('storePhoneInput', source && source.soDienThoaiCH);
@@ -154,7 +154,7 @@
     syncControls();
     return OB.request('GET', '/api/store/me').then(function (data) {
       if (sequence !== storeSequence) { return; }
-      if (!data || !data.maCH) { throw new Error('Phản hồi cửa hàng không hợp lệ. Vui lòng tải lại.'); }
+      if (!data || !data.maCH) { throw new Error('Phản hồi cửa hàng không hợp lệ. Bạn tải lại nhé.'); }
       store = data;
       storeLoading = false;
       renderStore();
@@ -210,7 +210,7 @@
     books = [];
     return OB.request('GET', BASE + '?' + params.toString()).then(function (data) {
       if (sequence !== booksSequence || !store) { return; }
-      if (!data || !Array.isArray(data.content)) { throw new Error('Phản hồi danh sách sách không hợp lệ. Vui lòng tải lại.'); }
+      if (!data || !Array.isArray(data.content)) { throw new Error('Phản hồi danh sách sách không hợp lệ. Bạn tải lại nhé.'); }
       var lastPage = Math.max(0, data.totalPages - 1);
       if (data.page > lastPage) {
         page = lastPage;
@@ -239,7 +239,7 @@
   function categories() {
     if (!categoriesPromise) {
       categoriesPromise = OB.request('GET', '/api/books/categories').then(function (data) {
-        if (!Array.isArray(data) || data.length === 0) { throw new Error('Chưa có danh mục sách. Vui lòng thử lại sau khi danh mục được bổ sung.'); }
+        if (!Array.isArray(data) || data.length === 0) { throw new Error('Chưa có danh mục sách. Khi nào có danh mục bạn quay lại nhé.'); }
         return data;
       }).catch(function (err) { categoriesPromise = null; throw err; });
     }
@@ -270,7 +270,7 @@
 
   function imageValidationMessage(file) {
     if (!file || ['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
-      return 'Vui lòng chọn ảnh JPEG, PNG hoặc WebP.';
+      return 'Chỉ nhận ảnh JPEG, PNG hoặc WebP.';
     }
     if (!file.size) { return 'Ảnh không được để trống.'; }
     if (file.size > IMAGE_MAX_SIZE) { return 'Mỗi ảnh không được vượt quá 10 MB.'; }
@@ -310,7 +310,7 @@
         data.append('file', item.file);
         return OB.request('POST', BASE + '/images', data).then(function (result) {
           if (!result || typeof result.hinhAnhUrl !== 'string' || !/^https:\/\//i.test(result.hinhAnhUrl)) {
-            throw new Error('Phản hồi tải ảnh không hợp lệ. Vui lòng thử lại.');
+            throw new Error('Phản hồi tải ảnh không hợp lệ. Bạn thử lại nhé.');
           }
           item.url = result.hinhAnhUrl;
         });
@@ -338,7 +338,7 @@
   function updateSalePrice() {
     var base = selectedTitle ? Number(selectedTitle.giaGoc) : NaN;
     var valid = base >= 1000;
-    // Chỉ gợi ý bằng giá bìa. Người bán tự quyết định giá.
+    // Chỉ gợi ý bằng giá bìa, bán bao nhiêu do người bán
     suggestedPrice = valid ? Math.round(base) : null;
     $('bookUseSuggestedPrice').textContent = valid ? 'Dùng giá bìa ' + OB.formatMoney(suggestedPrice) : '';
     visible('bookUseSuggestedPrice', valid && !bookReadOnly);
@@ -404,13 +404,13 @@
         if (sequence !== detailSequence) { return; }
         var items = results[0];
         var book = results[1];
-        if (id !== null && (!book || String(book.maSach) !== String(id))) { throw new Error('Không tải được thông tin sách. Vui lòng thử lại.'); }
+        if (id !== null && (!book || String(book.maSach) !== String(id))) { throw new Error('Không tải được thông tin sách. Bạn thử lại nhé.'); }
         if (book) {
           var labels = (book.nhanMucDich || []).concat(book.nhanTrinhDo || [], book.soTrang ? book.soTrang + ' trang' : []).join(' · ');
           selectedTitle = { giaGoc: book.giaBia };
           showTitleInfo({ tenSach: book.tenSach, tacGia: book.tacGia, nhaXuatBan: book.nhaXuatBan, namXuatBan: book.namXuatBan,
             tenDanhMuc: book.tenDanhMuc, giaGoc: book.giaBia, hinhAnhUrl: book.hinhAnhUrl, nhan: labels });
-          setValue('bookSalePrice', book.giaBan);
+          OB.money.set($('bookSalePrice'), book.giaBan);
           resetBookImages(book.hinhAnhUrls);
           updateSalePrice();
           $('bookModalTitle').textContent = (readOnly ? 'Chi tiết: ' : 'Sửa nội dung: ') + book.tenSach;
@@ -519,12 +519,12 @@
     event.preventDefault();
     if (bookReadOnly || !canWrite() || !bookReady) { return; }
     if (editingBookId === null && !selectedTitle) {
-      error('bookTitleError', 'Vui lòng chọn một tựa sách trong danh sách.');
+      error('bookTitleError', 'Bạn chưa chọn một tựa sách trong danh sách.');
       $('bookTitleSearch').focus();
       return;
     }
     if (!$('sellerBookForm').reportValidity()) { return; }
-    if (!images.length) { error('bookImageError', 'Vui lòng thêm ít nhất 1 ảnh sách.'); return; }
+    if (!images.length) { error('bookImageError', 'Bạn chưa thêm ảnh sách, cần ít nhất 1 ảnh.'); return; }
     var body = { giaBan: nullableNumber('bookSalePrice') };
     if (editingBookId === null) {
       body.maTuaSach = selectedTitle.maTuaSach;
@@ -547,7 +547,7 @@
     if (!canWrite()) { return; }
     stockBookId = book.maSach;
     $('stockBookTitle').textContent = book.tenSach;
-    setValue('stockPrice', book.giaBan);
+    OB.money.set($('stockPrice'), book.giaBan);
     setValue('stockQuantity', Math.max(0, Number(book.soLuongTon) || 0));
     error('stockFormError', '');
     syncControls();
@@ -557,7 +557,7 @@
   function saveStock(event) {
     event.preventDefault();
     if (!canWrite() || stockBookId === null || !$('sellerStockForm').reportValidity()) { return; }
-    write('PATCH', BASE + '/' + encodeURIComponent(stockBookId) + '/stock', { soLuongTon: Number($('stockQuantity').value), giaBan: Number($('stockPrice').value) }, 'stockFormError', function () {
+    write('PATCH', BASE + '/' + encodeURIComponent(stockBookId) + '/stock', { soLuongTon: Number($('stockQuantity').value), giaBan: nullableNumber('stockPrice') }, 'stockFormError', function () {
       closeSavedModal(stockModal);
       OB.toast('Đã cập nhật giá bán và tồn kho.', 'success');
       return loadBooks();
@@ -583,7 +583,7 @@
     }
     if (!window.bootstrap || !window.bootstrap.Modal) {
       visible('storeLoading', false);
-      $('storeLoadErrorText').textContent = 'Không tải được giao diện hộp thoại. Vui lòng tải lại trang.';
+      $('storeLoadErrorText').textContent = 'Không tải được giao diện hộp thoại. Bạn tải lại trang nhé.';
       visible('storeLoadError', true);
       $('retryStore').addEventListener('click', function () { window.location.reload(); });
       return;
@@ -603,7 +603,7 @@
       if (button) { removeBookImage(Number(button.getAttribute('data-image-index'))); }
     });
     $('bookUseSuggestedPrice').addEventListener('click', function () {
-      if (suggestedPrice !== null) { setValue('bookSalePrice', suggestedPrice); }
+      if (suggestedPrice !== null) { OB.money.set($('bookSalePrice'), suggestedPrice); }
     });
     $('bookCategory').addEventListener('change', function () {
       if (selectedTitle && String(selectedTitle.maDM) !== $('bookCategory').value) { clearTitleSelection(); }

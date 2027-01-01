@@ -15,7 +15,7 @@ public class ShippingCarrierService {
 
     private final ShippingCarrierRepository shippingCarrierRepository;
 
-    /** Danh sách đơn vị vận chuyển dùng chung toàn sàn, áp dụng cho mọi cửa hàng. */
+    /** Hãng vận chuyển dùng chung cho cả sàn */
     @Transactional(readOnly = true)
     public List<ShippingCarrierResponse> getActiveCarriers() {
         return shippingCarrierRepository

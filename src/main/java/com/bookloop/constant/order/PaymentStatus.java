@@ -1,11 +1,11 @@
 package com.bookloop.constant.order;
 
-/** Trạng thái thanh toán của đơn tổng và của đơn hàng con (COD: thu tiền khi giao thành công). */
+/** Dùng cho cả đơn tổng lẫn đơn của từng cửa hàng. COD thì giao xong mới tính là đã trả. */
 public enum PaymentStatus {
     CHO_THANH_TOAN,
     DA_THANH_TOAN,
-    /** Đơn tổng có đơn con đã giao (đã thu tiền) và đơn con chưa giao/đã hoàn. */
+    /** Có cửa hàng đã giao và thu tiền, có cửa hàng thì chưa */
     THANH_TOAN_MOT_PHAN,
-    /** Đơn bị hoàn/hủy hoàn toàn nên không thu được tiền. */
+    /** Hủy hoặc hoàn hết nên không thu được đồng nào */
     KHONG_THANH_TOAN
 }

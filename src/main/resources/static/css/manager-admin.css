@@ -1,19 +1,18 @@
-/* =========================================================
-   CỔNG QUẢN LÝ - GIAO DIỆN THEO TRANG QUẢN TRỊ
-   Nạp sau admin-theme.css và manager.css. Gán lại bảng màu --mg-* theo biến --ad-* của admin
-   và vẽ khung (sidebar, thanh trên) giống admin/fragments/sidebar + header.
-   Nội dung các trang (bảng, thẻ, hộp thoại) vẫn là Bootstrap + manager.css, chỉ đổi màu theo biến.
-   ========================================================= */
-/* Màu lấy từ biến --ad-* của css/admin-theme.css (dùng chung với trang Quản trị), nên đổi giao diện
-   Mặc định / Tối / Tạp chí ở admin hay ở đây đều đổi cả hai. Biến --ad-* là ba kênh RGB, dùng qua rgb(var(...)).
-   Bộ chọn ":root body.manager-shell" để thắng các khối [data-theme] body.manager-shell trong manager.css. */
+/*
+ * Trang Quản lý cho giống trang quản trị. Nạp sau admin-theme.css và manager.css.
+ * Đổi --mg-* theo --ad-* và vẽ lại sidebar, thanh trên. Nội dung bên trong vẫn là Bootstrap với manager.css.
+ */
+/*
+ * Màu lấy từ --ad-* trong admin-theme.css nên đổi theme ở đâu cũng ăn cả hai bên. Ba số RGB, dùng qua rgb(var(...)).
+ * Viết ":root body.manager-shell" để thắng mấy khối [data-theme] trong manager.css.
+ */
 :root body.manager-shell {
   --ad-sidebar-w: 16rem;
   --ad-topbar-h: 4rem;
   --mg-icon: rgb(var(--ad-primary-container));
   --mg-warm: rgb(var(--ad-on-tertiary-fixed-variant));
 
-  /* Biến của manager.css: nội dung các trang tự đổi theo */
+  /* Biến của manager.css, đổi ở đây là nội dung trang đổi theo */
   --mg-primary: rgb(var(--ad-primary-container));
   --mg-primary-hover: rgb(var(--ad-primary));
   --mg-primary-text: rgb(var(--ad-on-primary));
@@ -35,7 +34,7 @@
   --mg-sidebar-w: var(--ad-sidebar-w);
   --focus-ring: var(--ad-focus-glow);
 
-  /* Bootstrap trong nội dung trang (bảng, ô nhập, hộp thoại) */
+  /* Bootstrap trong nội dung trang */
   --bs-body-bg: var(--mg-surface);
   --bs-body-color: var(--mg-text);
   --bs-border-color: var(--mg-border);
@@ -60,7 +59,6 @@ body.manager-shell .material-symbols-outlined {
   vertical-align: middle;
 }
 
-/* ---------- Sidebar ---------- */
 .ad-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
@@ -130,6 +128,10 @@ body.manager-shell .material-symbols-outlined {
   background: rgb(var(--ad-chrome)); color: rgb(var(--ad-on-chrome));
   display: inline-flex; align-items: center; justify-content: center;
 }
+a.ad-profile-main, a.ad-avatar { text-decoration: none; }
+a.ad-avatar.is-small { color: rgb(var(--ad-on-primary)) !important; }
+.ad-avatar { overflow: hidden; }
+.ad-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .ad-avatar .material-symbols-outlined { font-size: 18px; }
 .ad-avatar.is-small { width: 2rem; height: 2rem; background: rgb(var(--ad-primary)); color: rgb(var(--ad-on-primary)); }
 .ad-profile-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
@@ -143,7 +145,7 @@ body.manager-shell .material-symbols-outlined {
 }
 .ad-logout:hover { background: rgb(var(--ad-danger-soft)); color: rgb(var(--ad-mahogany-danger)) !important; }
 
-/* ---------- Thanh trên ---------- */
+/* Thanh trên */
 .ad-body { margin-left: var(--ad-sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
 .ad-topbar {
   position: fixed; top: 0; left: var(--ad-sidebar-w); right: 0; height: var(--ad-topbar-h); z-index: 1030;
@@ -179,7 +181,7 @@ body.manager-shell .material-symbols-outlined {
   font-size: 11px; font-weight: 700; letter-spacing: .08em;
 }
 
-/* ---------- Nội dung ---------- */
+/* Nội dung */
 .ad-content {
   flex: 1; width: 100%; max-width: 80rem; margin: 0 auto;
   padding: calc(var(--ad-topbar-h) + 2rem) 1.5rem 2rem;
@@ -318,10 +320,10 @@ body.manager-shell .modal-footer { gap: .5rem; padding: 1rem 1.5rem; border-colo
 body.manager-shell .modal-footer > * { margin: 0; }
 body.manager-shell .modal-title { font-size: 16px !important; font-weight: 600; line-height: 24px; }
 
-/* Thanh tiến trình chuyển mục nằm trên cùng, trên cả thanh trên */
+/* Thanh chạy lúc chuyển mục, nằm trên cùng */
 body.manager-shell .mg-progress { z-index: 1060; }
 
-/* ---------- Màn hình nhỏ: sidebar thành ngăn trượt ---------- */
+/* Màn hình nhỏ thì sidebar trượt ra */
 @media (max-width: 767.98px) {
   .ad-body { margin-left: 0; }
   .ad-topbar { left: 0; padding: 0 1rem; }
@@ -329,11 +331,11 @@ body.manager-shell .mg-progress { z-index: 1060; }
   .ad-content { padding: calc(var(--ad-topbar-h) + 1.25rem) 1rem 1.5rem; }
 }
 @media (min-width: 768px) {
-  /* offcanvas-md: trên màn hình lớn, Bootstrap để sidebar hiện tĩnh; giữ vị trí cố định như admin */
+  /* Màn hình lớn thì Bootstrap để sidebar đứng yên, mình ghim lại một chỗ như bên admin */
   .ad-sidebar.offcanvas-md { visibility: visible; transform: none; }
 }
 
-/* ---------- Nút chọn giao diện (giống header admin) ---------- */
+/* Nút chọn giao diện */
 .ad-theme-group {
   display: inline-flex; align-items: center; padding: 2px; border-radius: var(--ad-radius-lg, .5rem);
   border: 1px solid rgb(var(--ad-line-border)); background: rgb(var(--ad-surface-white));

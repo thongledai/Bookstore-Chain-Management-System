@@ -4,7 +4,7 @@
 
 <header th:fragment="header">
 
-  <!-- Đặt theme lên thẻ <html> trước khi nội dung trang được vẽ -->
+  <!-- Đặt theme trước khi vẽ trang để khỏi chớp -->
   <script th:src="@{/js/theme.js}"></script>
 
   <div class="topbar">
@@ -12,9 +12,6 @@
 
       <div class="user-func d-flex align-items-center ms-auto">
 
-        <!-- ========================= -->
-        <!-- GUEST -->
-        <!-- ========================= -->
         <div data-auth="guest" class="d-flex align-items-center">
 
           <a th:href="@{/login}" class="ms-3">
@@ -30,19 +27,14 @@
         </div>
 
 
-        <!-- ========================= -->
-        <!-- USER -->
-        <!-- ========================= -->
         <div class="dropdown d-none" data-auth="user">
 
-          <!-- Nút tài khoản -->
           <button
               class="account-dropdown-btn"
               type="button"
               data-bs-toggle="dropdown"
               aria-expanded="false">
 
-            <!-- Avatar -->
             <span class="header-avatar">
 
               <img
@@ -59,19 +51,16 @@
 
             </span>
 
-            <!-- Tên -->
             <div class="header-account-label d-flex flex-column align-items-start ms-2">
               <span class="header-user-name lh-sm fw-semibold" data-user-name>Tài khoản</span>
               <small class="header-user-role lh-sm text-white-50" data-user-role></small>
             </div>
 
-            <!-- Mũi tên -->
             <i class="bi bi-chevron-down account-arrow"></i>
 
           </button>
 
 
-          <!-- Dropdown menu -->
           <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
 
             <li class="d-none" data-roles="QUAN_TRI_VIEN">
@@ -108,15 +97,13 @@
               </a>
             </li>
 
-            <!-- Hồ sơ -->
             <li>
-              <a class="dropdown-item" th:href="@{/profile}">
+              <a class="dropdown-item" th:href="@{/management/profile}">
                 <i class="bi bi-person-circle me-2"></i>
                 Hồ sơ
               </a>
             </li>
 
-            <!-- Đơn hàng -->
             <li class="d-none" data-role="CHU_CUA_HANG">
               <a class="dropdown-item" th:href="@{/store/orders}">
                 <i class="bi bi-shop me-2"></i>
@@ -144,7 +131,6 @@
               </a>
             </li>
 
-            <!-- Yêu thích -->
             <li class="d-none" data-roles="KHACH_HANG">
               <a class="dropdown-item" th:href="@{/wishlist}">
                 <i class="bi bi-heart me-2"></i>
@@ -152,7 +138,6 @@
               </a>
             </li>
 
-            <!-- Giỏ hàng -->
             <li class="d-none" data-roles="KHACH_HANG">
               <a class="dropdown-item" th:href="@{/cart}">
                 <i class="bi bi-cart3 me-2"></i>
@@ -164,7 +149,6 @@
               <hr class="dropdown-divider">
             </li>
 
-            <!-- Đổi mật khẩu -->
             <li>
               <a class="dropdown-item" th:href="@{/change-password}">
                 <i class="bi bi-key me-2"></i>
@@ -176,8 +160,7 @@
               <hr class="dropdown-divider">
             </li>
 
-            <!-- Đăng xuất -->
-            <!-- Chuyển tài khoản: auth.js chỉ hiện những vai trò người dùng đang có -->
+            <!-- auth.js chỉ hiện những vai trò người này có -->
             <li class="d-none" data-switch-to="KHACH_HANG">
               <a href="#" class="dropdown-item">
                 <i class="bi bi-bag me-2"></i>Chuyển sang Khách hàng
@@ -218,9 +201,6 @@
   </div>
 
 
-  <!-- ========================= -->
-  <!-- MAINBAR -->
-  <!-- ========================= -->
   <div class="mainbar">
     <div class="container mainbar-content d-flex align-items-center gap-3 py-3">
 
@@ -248,10 +228,10 @@
         </button>
       </form>
 
-      <!-- Thông báo: notifications.js điền danh sách và số chưa đọc -->
+      <!-- Chuông, notifications.js lo -->
       <div class="header-actions d-flex align-items-center gap-1 ms-auto">
 
-        <!-- Đổi giao diện: theme.js đánh dấu lựa chọn đang dùng và lưu lựa chọn mới -->
+        <!-- Đổi giao diện, theme.js lo -->
         <div class="dropdown" data-theme-picker>
           <button
               type="button"
@@ -339,9 +319,6 @@
   </div>
 
 
-  <!-- ========================= -->
-  <!-- MENU -->
-  <!-- ========================= -->
   <nav class="menu navbar navbar-expand-lg navbar-dark">
     <div class="container">
 

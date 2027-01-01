@@ -1,5 +1,6 @@
 package com.bookloop.service.management;
 
+import java.util.List;
 import com.bookloop.constant.auth.AccountStatus;
 import com.bookloop.constant.auth.Role;
 import com.bookloop.entity.identity.Account;
@@ -16,8 +17,8 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 /**
- * Đẩy tin VAN_HANH_THAY_DOI qua WebSocket /ws/notifications cho mọi Quản lý đang mở trang, để màn hình của họ tự cập nhật.
- * Tin chỉ đi qua socket, không lưu vào bảng thong_bao. Chỉ chạy sau khi giao dịch đã commit.
+ * Báo VAN_HANH_THAY_DOI qua WebSocket để trang Quản lý tự cập nhật. Chỉ báo chứ không lưu thông báo, và lưu xong dữ
+ * liệu mới báo.
  */
 @Component
 @RequiredArgsConstructor
@@ -35,14 +36,16 @@ public class OperationsPusher {
     public void push(OperationsChangedEvent event) {
         try {
             String tin = objectMapper.writeValueAsString(Map.of("type", LOAI_TIN, "phan", event.phan()));
-            for (Account quanLy : notificationRepository.findAccountsByRoleAndStatus(
-                    Role.QUAN_LY.name(), AccountStatus.HOAT_DONG.name())) {
-                if (socketHandler.isConnected(quanLy.getMaTK())) {
-                    socketHandler.gui(quanLy.getMaTK(), tin);
+            for (Role vaiTro : List.of(Role.QUAN_LY, Role.QUAN_TRI_VIEN)) {
+                for (Account taiKhoan : notificationRepository.findAccountsByRoleAndStatus(
+                        vaiTro.name(), AccountStatus.HOAT_DONG.name())) {
+                    if (socketHandler.isConnected(taiKhoan.getMaTK())) {
+                        socketHandler.gui(taiKhoan.getMaTK(), tin);
+                    }
                 }
             }
         } catch (RuntimeException ex) {
-            // Đẩy tức thì chỉ là tiện ích thêm; lỗi ở đây không được làm hỏng thao tác chính.
+            // Báo không được thì thôi, đừng làm hỏng việc chính
             log.warn("Không đẩy được thay đổi vận hành {}: {}", event.phan(), ex.getMessage());
         }
     }

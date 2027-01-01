@@ -1,7 +1,6 @@
 /*
- * Hành vi dùng chung của layout admin: chặn truy cập, danh tính trên sidebar/header,
- * thông báo (#adminNotification) và hộp thoại (#adminModal).
- * Nạp sau auth.js và trước script riêng của từng trang.
+ * Phần dùng chung của trang admin: chặn người không có quyền, điền tên, thông báo và hộp thoại.
+ * Nạp sau auth.js, trước script của từng trang.
  */
 (function () {
     'use strict';
@@ -16,9 +15,7 @@
 
     var $ = function (id) { return document.getElementById(id); };
 
-    // =========================================================
-    // THÔNG BÁO
-    // =========================================================
+    // Thông báo
 
     var NOTICE_STYLES = {
         info: { icon: 'info', color: 'text-primary' },
@@ -53,9 +50,7 @@
         noticeTimer = window.setTimeout(hideNotice, duration || (type === 'error' ? 7000 : 4000));
     }
 
-    // =========================================================
-    // HỘP THOẠI
-    // =========================================================
+    // Hộp thoại
 
     var BUTTON_STYLES = {
         primary: 'bg-primary text-on-primary hover:bg-primary-container',
@@ -89,10 +84,10 @@
 
     /*
      * options.title   : tiêu đề
-     * options.body    : chuỗi (luôn hiển thị dạng văn bản thuần) hoặc một phần tử DOM
+     * options.body    : chữ thường hoặc một phần tử DOM
      * options.actions : [{ key, label, style: 'primary' | 'danger' | 'neutral' }]
      *
-     * Trả về Promise nhận key của nút được bấm, hoặc null nếu hộp thoại bị đóng.
+     * Trả về Promise có key của nút vừa bấm, đóng hộp thoại thì là null.
      */
     function openModal(options) {
         var modal = $('adminModal');
@@ -130,7 +125,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
 
-        // Nút đầu tiên là nút an toàn (Hủy/Đóng), nên Enter không vô tình xác nhận thao tác nguy hiểm.
+        // Nút đầu tiên luôn là Hủy/Đóng, lỡ bấm Enter cũng không sao
         if (footer.firstChild) {
             footer.firstChild.focus();
         }
@@ -138,7 +133,7 @@
         return new Promise(function (resolve) { modalResolve = resolve; });
     }
 
-    // Trả về Promise<boolean>: true khi người dùng bấm xác nhận.
+    // true khi bấm xác nhận
     function confirm(options) {
         options = options || {};
 
@@ -152,9 +147,7 @@
         }).then(function (key) { return key === 'ok'; });
     }
 
-    // =========================================================
-    // QUYỀN TRUY CẬP
-    // =========================================================
+    // Quyền truy cập
 
     function showDenied() {
         var main = document.querySelector('main');
@@ -173,10 +166,7 @@
             '</div>';
     }
 
-    /*
-     * Chỉ là lớp giao diện: trang HTML admin được phục vụ công khai vì JWT nằm trong localStorage.
-     * Dữ liệu được bảo vệ thật sự ở /api/admin/** (SecurityConfig).
-     */
+    /* Chặn ở đây chỉ là giao diện thôi, dữ liệu thật thì SecurityConfig chặn ở /api/admin/** */
     function guard() {
         if (!Auth.isLoggedIn()) {
             Auth.redirectToLogin();
@@ -189,7 +179,7 @@
         return true;
     }
 
-    // true nếu lỗi đã được xử lý xong: 401 → về trang đăng nhập, 403 → màn hình từ chối.
+    // true là đã xử lý xong lỗi: 401 về trang đăng nhập, 403 hiện màn hình từ chối
     function handleApiError(err) {
         if (Auth.handleAuthError(err, ADMIN_ROLE)) {
             return true;
@@ -201,9 +191,7 @@
         return false;
     }
 
-    // =========================================================
-    // DANH TÍNH ADMIN
-    // =========================================================
+    // Tên admin
 
     function renderIdentity(profile) {
         if (!profile) {
@@ -230,16 +218,14 @@
         }
     }
 
-    // =========================================================
-    // TRUNG TÂM THÔNG BÁO (chuông trên header)
-    // Khác với notify() ở trên: notify() là lời nhắn tạm thời về thao tác vừa làm,
-    // còn đây là các thông báo được lưu trong database, có trạng thái đã đọc.
-    // =========================================================
+    // Chuông thông báo.
+    // notify() ở trên chỉ là lời nhắn hiện lên rồi mất,
+    // còn đây là thông báo lưu trong database
 
     var NOTIFY_API = '/api/notifications';
     var NOTIFY_PAGE_SIZE = 10;
 
-    // Mức độ luôn đi kèm biểu tượng và nhãn chữ, không chỉ phân biệt bằng màu.
+    // Có cả biểu tượng và chữ, đừng chỉ dựa vào màu
     var NOTIFY_LEVELS = {
         NGHIEM_TRONG: { label: 'Nghiêm trọng', icon: 'gpp_maybe', color: 'text-error', badge: 'bg-error-container text-on-error-container' },
         QUAN_TRONG: { label: 'Quan trọng', icon: 'priority_high', color: 'text-tertiary', badge: 'bg-tertiary-fixed text-on-tertiary-fixed' },
@@ -276,7 +262,7 @@
         return note;
     }
 
-    // Tiêu đề và nội dung chứa tên người dùng, lý do khóa...: luôn gán bằng textContent.
+    // Có tên người dùng bên trong nên phải dùng textContent
     function notifyItem(item) {
         var level = NOTIFY_LEVELS[item.mucDo] || NOTIFY_LEVELS.THONG_TIN;
 
@@ -333,7 +319,7 @@
         return button;
     }
 
-    // reset = true: tải lại từ trang đầu (mỗi lần mở chuông); false: nối thêm trang kế tiếp.
+    // reset = true là tải lại từ đầu, false là nối thêm
     function loadNotifications(reset) {
         if (notifyLoading) {
             return;
@@ -385,7 +371,7 @@
         setUnread(notifyUnread - 1);
     }
 
-    // Chỉ nhận đường dẫn trong chính trang web này ("/admin/..."), không nhận địa chỉ ngoài như "//evil.example".
+    // Chỉ nhận link trong trang mình, mấy cái kiểu "//evil.example" thì bỏ
     function internalPath(path) {
         var internal = typeof path === 'string'
             && path.charAt(0) === '/'
@@ -394,7 +380,7 @@
         return internal ? path : '';
     }
 
-    // Bấm vào một thông báo: đánh dấu đã đọc rồi mở trang cần xử lý.
+    // Bấm vào thì đánh dấu đã đọc rồi mở trang
     function openNotifyItem(item, button) {
         var target = internalPath(item.duongDan);
         var go = function () {
@@ -446,7 +432,7 @@
         $('btnNotifyReadAll').addEventListener('click', markAllNotificationsRead);
         $('btnNotifyMore').addEventListener('click', function () { loadNotifications(false); });
 
-        // Bấm ra ngoài hoặc nhấn Esc thì đóng bảng thông báo.
+        // Bấm ra ngoài hoặc Esc thì đóng
         document.addEventListener('click', function (event) {
             if (!event.target.closest || !event.target.closest('#adminNotify')) {
                 setNotifyOpen(false);
@@ -462,8 +448,8 @@
         listenForPushedNotifications();
     }
 
-    // Chuông tự cập nhật khi máy chủ đẩy thông báo mới qua WebSocket.
-    // Kênh đẩy nằm trong /js/notifications.js, dùng chung với header khách hàng; ở đây chỉ nạp nó và nghe.
+    // Có thông báo mới thì chuông tự nhảy
+    // Kết nối nằm trong /js/notifications.js, ở đây chỉ nghe ké
     function listenForPushedNotifications() {
         var subscribe = function () {
             if (!OB.notifications) {
@@ -493,11 +479,9 @@
         parent.appendChild(script);
     }
 
-    // =========================================================
-    // TẢI FILE
-    // =========================================================
+    // Tải file
 
-    // Tải một file văn bản do trình duyệt tự tạo (ví dụ CSV). BOM ở đầu giúp Excel đọc đúng tiếng Việt.
+    // Tải file tạo ngay trên trình duyệt (CSV). Có BOM để Excel không lỗi tiếng Việt.
     function downloadFile(filename, text, mimeType) {
         var blob = new Blob(['﻿' + text], { type: mimeType || 'text/plain;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
@@ -534,7 +518,7 @@
         }
 
         if (Auth.isLoggedIn() && Auth.hasRole(ADMIN_ROLE)) {
-            // auth.js đã tự điền tên vào [data-user-name]; email và ảnh đại diện thì nó không giữ lại.
+            // auth.js chỉ điền tên, email với ảnh thì phải tự lấy
             OB.request('GET', '/api/profile').then(renderIdentity, function () { });
             initNotifications();
         }

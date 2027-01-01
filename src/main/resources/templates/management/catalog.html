@@ -3,12 +3,12 @@
       th:replace="~{fragments/manager/layout :: page('Danh mục &amp; tựa sách', 'catalog', ~{::#pageContent})}">
 <body>
 <section id="pageContent">
-<!-- data-full-reload: trang này tải lại cả trang khi vào/ra (không đi qua shell.js). -->
+<!-- Trang này tải lại cả trang, không qua shell.js -->
 <div id="catalogPage" data-full-reload>
     <div id="catalogDenied" class="panel text-center py-5 d-none">
         <i class="bi bi-journal-bookmark fs-1 text-muted" aria-hidden="true"></i>
         <h1 class="h4 mt-3">Bạn không có quyền quản lý danh mục và tựa sách</h1>
-        <p class="text-muted">Chức năng này dành cho quản lý và quản trị viên.</p>
+        <p class="text-muted">Trang này chỉ dành cho quản lý và quản trị viên.</p>
         <a th:href="@{/books}" class="btn btn-outline-brown">Về trang sách</a>
     </div>
 
@@ -145,8 +145,8 @@
                     <input id="titleYear" required type="number" min="1" max="9999" step="1" class="form-control">
                 </div>
                 <div class="col-sm-6">
-                    <label for="titlePrice" class="form-label">Giá bìa (đ) <span class="text-danger">*</span></label>
-                    <input id="titlePrice" type="number" min="1" step="any" class="form-control" required>
+                    <label for="titlePrice" class="form-label">Giá bìa <span class="text-danger">*</span></label>
+                    <div class="input-group"><input data-money id="titlePrice" type="number" min="1" step="any" class="form-control" required><span class="input-group-text">nghìn đ</span></div>
                 </div>
                 <div class="col-12" data-book-labels></div>
                 <div class="col-12">

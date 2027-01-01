@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * API cho đơn vị vận chuyển. Phải đăng nhập bằng tài khoản DON_VI_VAN_CHUYEN gắn với đúng hãng trên URL. Mỗi hãng có bộ API riêng theo mã:
+ * API cho hãng vận chuyển, phải đăng nhập đúng tài khoản của hãng trên URL:
  *   /api/shipping/GHN/...   /api/shipping/JT/...
- * Thêm hãng mới (qua /api/management/shipping-carriers) là có ngay bộ API này, không phải sửa code.
+ * Thêm hãng mới là có API ngay, khỏi sửa code.
  */
 @RestController
 @RequestMapping("/api/shipping/{maCode}")
@@ -33,7 +33,7 @@ public class ShipmentController {
         return ResponseEntity.ok(ApiResponse.success(shipmentService.getCarrier(maCode)));
     }
 
-    // ===== 1. Tiếp nhận yêu cầu vận chuyển =====
+    // Nhận đơn
 
     @GetMapping("/requests/pending")
     public ResponseEntity<ApiResponse<List<ShipmentRequestResponse>>> getPendingRequests(@PathVariable String maCode) {
@@ -49,7 +49,7 @@ public class ShipmentController {
         return ResponseEntity.ok(ApiResponse.success(shipmentService.acceptShipment(maCode, request)));
     }
 
-    // ===== 2. Cập nhật trạng thái vận chuyển và kết quả giao hàng, hoàn trả =====
+    // Cập nhật trạng thái và kết quả giao
 
     @GetMapping("/requests")
     public ResponseEntity<ApiResponse<List<ShipmentDetailResponse>>> getAll(@PathVariable String maCode) {

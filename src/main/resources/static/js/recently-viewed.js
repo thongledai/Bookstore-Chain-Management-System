@@ -43,7 +43,7 @@
       visible('recentlyViewedEmpty', books.length === 0);
     }, function (err) {
       if (Auth.handleAuthError(err, ROLE)) { return; }
-      $('recentlyViewedError').textContent = err.message || 'Không tải được sách đã xem. Vui lòng thử lại.';
+      $('recentlyViewedError').textContent = err.message || 'Không tải được sách đã xem. Bạn thử lại nhé.';
       visible('recentlyViewedError', true);
       visible('recentlyViewedRetry', true);
     }).then(function () {
@@ -57,17 +57,19 @@
     if (detail) {
       var id = OB.bookCards.bookId(detail.getAttribute('data-viewed-book-id'));
       if (id) {
-        // Viewing a book should stay usable if the background history write fails.
+        // Ghi lịch sử xem bị lỗi cũng kệ, không ảnh hưởng người đọc
         History.record(id).catch(function () {});
       }
     }
   }
 
   function init() {
-    if (!Auth.hasRole(ROLE)) { return; }
+    if (!Auth.hasRole(ROLE)) {
+      visible('shelfTabs', false);
+      return;
+    }
     recordCurrentBook();
     if (grid) {
-      visible('recentlyViewedSection', true);
       $('recentlyViewedRetry').addEventListener('click', load);
       load();
     }

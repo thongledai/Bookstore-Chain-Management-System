@@ -5,7 +5,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Thông tin giao hàng của đơn hàng con. Chỉ có sau khi cửa hàng đã xác nhận đơn. */
+/** Cửa hàng xác nhận đơn rồi mới có phần này */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,6 +19,6 @@ public class ShipmentResponse {
     private String ghiChuGiaoHang;
     private LocalDateTime ngayCapNhat;
 
-    // Lịch sử cập nhật theo thứ tự thời gian tăng dần
+    // Cũ trước, mới sau
     private List<ShipmentEventResponse> lichSu;
 }

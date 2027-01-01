@@ -6,8 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Đơn vị vận chuyển tiếp nhận đơn (POST /api/shipping/{maCode}/requests).
- * Hãng lấy từ {maCode} trên URL; mã vận đơn đã cấp khi cửa hàng xác nhận nên không gửi lại.
+ * Hãng nhận đơn (POST /api/shipping/{maCode}/requests).
+ * Hãng đã có trên URL, mã vận đơn có từ lúc cửa hàng xác nhận nên không cần gửi.
  */
 @Getter
 @Setter

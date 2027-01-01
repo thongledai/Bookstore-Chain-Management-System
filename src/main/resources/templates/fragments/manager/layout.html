@@ -1,16 +1,14 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, active, content)">
 <!--
-  Khung chung của cổng Quản lý. Bố cục và màu sắc theo trang Quản trị (admin/fragments/*):
-  sidebar nâu cố định bên trái, thanh trên nền kem có breadcrumb, khu nội dung nền sáng.
-  Nội dung từng trang vẫn dùng Bootstrap; các id/data-* bên dưới là móc nối của management/shell.js,
-  management/realtime.js và notifications.js, đổi tên thì phải sửa cả JS.
+    Khung trang Quản lý, làm giống trang Quản trị.
+    Mấy id và data-* bên dưới được shell.js, realtime.js, notifications.js dùng, đổi tên thì nhớ sửa JS.
 -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' - Cổng quản lý BookLoop'">Cổng quản lý BookLoop</title>
-    <!-- Đặt theme lên thẻ <html> trước khi trang được vẽ; lựa chọn dùng chung với trang Quản trị và trang chính -->
+    <!-- Đặt theme trước khi vẽ trang để khỏi chớp -->
     <script th:src="@{/js/theme.js}"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -24,7 +22,7 @@
 <body class="manager-shell" data-page-requires-login>
 <div class="mg-progress" id="mgProgress" aria-hidden="true"></div>
 
-<!-- ========== SIDEBAR (giống admin/fragments/sidebar) ========== -->
+<!-- Sidebar -->
 <aside class="ad-sidebar offcanvas-md offcanvas-start" id="mgSidebar" tabindex="-1" aria-label="Menu quản lý">
     <div class="ad-sidebar-top">
         <div class="ad-brand">
@@ -60,7 +58,7 @@
                     <span class="material-symbols-outlined">fact_check</span><span>Kiểm duyệt</span>
                     <span class="mg-badge d-none" data-badge="moderation"></span>
                 </a>
-                <!-- Hai trang của nhóm danh mục / voucher tải lại cả trang (không đi qua shell.js). -->
+                <!-- Hai trang này tải lại cả trang, không qua shell.js -->
                 <a th:href="@{/management/catalog}" data-menu="catalog"
                    th:classappend="${active == 'catalog'} ? 'active'">
                     <span class="material-symbols-outlined">menu_book</span><span>Danh mục &amp; tựa sách</span>
@@ -95,10 +93,17 @@
         <div class="ad-section">
             <span class="ad-section-label">Tài khoản</span>
             <nav class="ad-nav">
+                <a th:href="@{/management/profile}" data-menu="profile"
+                   th:classappend="${active == 'profile'} ? 'active'">
+                    <span class="material-symbols-outlined">badge</span><span>Hồ sơ của tôi</span>
+                </a>
+                <a th:href="@{/admin/dashboard}" class="d-none" data-roles="QUAN_TRI_VIEN">
+                    <span class="material-symbols-outlined">admin_panel_settings</span><span>Về trang quản trị</span>
+                </a>
                 <a th:href="@{/books}">
                     <span class="material-symbols-outlined">storefront</span><span>Xem sàn</span>
                 </a>
-                <!-- Chuyển tài khoản: auth.js chỉ hiện những vai trò người dùng đang có -->
+                <!-- auth.js chỉ hiện những vai trò người này có -->
                 <a href="#" class="d-none" data-switch-to="KHACH_HANG">
                     <span class="material-symbols-outlined">swap_horiz</span><span>Chuyển sang Khách hàng</span>
                 </a>
@@ -112,16 +117,16 @@
         </div>
     </div>
 
-    <!-- Hồ sơ thu gọn, như cuối sidebar admin -->
+    <!-- Tên và ảnh ở cuối sidebar -->
     <div class="ad-profile-wrap">
         <div class="ad-profile">
-            <div class="ad-profile-main">
-                <span class="ad-avatar"><span class="material-symbols-outlined">person</span></span>
+            <a th:href="@{/management/profile}" class="ad-profile-main" title="Hồ sơ của tôi">
+                <span class="ad-avatar"><img data-user-avatar class="d-none" alt=""><span class="material-symbols-outlined" data-user-avatar-placeholder>person</span></span>
                 <span class="ad-profile-text">
                     <strong data-user-name>Quản lý</strong>
                     <small data-user-role></small>
                 </span>
-            </div>
+            </a>
             <a href="#" class="ad-logout" data-action="logout" title="Đăng xuất" aria-label="Đăng xuất">
                 <span class="material-symbols-outlined">logout</span>
             </a>
@@ -130,7 +135,7 @@
 </aside>
 
 <div class="ad-body">
-    <!-- ========== THANH TRÊN (giống admin/fragments/header) ========== -->
+    <!-- Thanh trên -->
     <header class="ad-topbar">
         <div class="ad-topbar-left">
             <button type="button" class="ad-icon-btn d-md-none" data-bs-toggle="offcanvas" data-bs-target="#mgSidebar"
@@ -145,7 +150,7 @@
         </div>
 
         <div class="ad-topbar-right">
-            <!-- Đổi giao diện: giống header admin; theme.js đánh dấu nút đang chọn (aria-checked) và lưu lựa chọn -->
+            <!-- Đổi giao diện, theme.js lo -->
             <div class="ad-theme-group" role="radiogroup" aria-label="Giao diện">
                 <button type="button" role="radio" data-theme-option="default" title="Giao diện Mặc định" aria-label="Mặc định">
                     <span class="material-symbols-outlined">light_mode</span>
@@ -166,7 +171,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">storefront</span>Xem sàn
             </a>
 
-            <!-- Thông báo: notifications.js điền danh sách và số chưa đọc -->
+            <!-- Chuông, notifications.js lo -->
             <div class="dropdown d-none" data-auth="user" data-notify>
                 <button type="button" class="ad-icon-btn position-relative" data-bs-toggle="dropdown" data-bs-auto-close="outside"
                         aria-expanded="false" aria-label="Thông báo" title="Thông báo" data-notify-bell>
@@ -184,19 +189,19 @@
             </div>
 
             <span class="ad-divider" aria-hidden="true"></span>
-            <span class="ad-role-chip">QUẢN LÝ</span>
-            <span class="ad-avatar is-small"><span class="material-symbols-outlined">person</span></span>
+            <span class="ad-role-chip text-uppercase" data-user-role>Quản lý</span>
+            <a th:href="@{/management/profile}" class="ad-avatar is-small" title="Hồ sơ của tôi" aria-label="Hồ sơ của tôi"><img data-user-avatar class="d-none" alt=""><span class="material-symbols-outlined" data-user-avatar-placeholder>person</span></a>
         </div>
     </header>
 
-    <!-- ========== NỘI DUNG ========== -->
+    <!-- Nội dung -->
     <div class="ad-content">
         <div class="ad-page-head">
             <p class="ad-eyebrow"><span>Quản lý vận hành</span><span class="mg-updated" id="mgUpdated" aria-live="polite"></span></p>
             <h1 id="mgTitle" th:text="${title}">Tổng quan</h1>
         </div>
 
-        <!-- Nội dung từng trang. shell.js thay phần này khi chuyển mục, không tải lại cả trang. -->
+        <!-- shell.js thay phần này khi chuyển mục -->
         <main id="managerMain" th:attr="data-title=${title},data-menu=${active}" th:insert="${content}"></main>
     </div>
 

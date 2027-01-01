@@ -12,9 +12,8 @@ import java.util.Optional;
 import static com.bookloop.constant.shipping.ShipmentStatus.*;
 
 /**
- * Chuyển mã trạng thái gốc của đơn vị vận chuyển sang {@link ShipmentStatus}.
- * Bảng mặc định gồm tên trạng thái nội bộ và các mã phổ biến (theo kiểu GHN);
- * từng đơn vị có thể ghi đè bằng {@code shipping.carriers.<MA>.status-map.<ma-goc>=<TRANG_THAI>}.
+ * Đổi trạng thái của hãng sang {@link ShipmentStatus}. Có sẵn mấy mã hay gặp (kiểu GHN),
+ * hãng nào khác thì khai {@code shipping.carriers.<MA>.status-map.<ma-goc>=<TRANG_THAI>}.
  */
 @Component
 @RequiredArgsConstructor

@@ -23,13 +23,13 @@ public class ShipmentDetailResponse {
     private String tenTrangThai;
     private String trangThaiDonHang;
     private Integer soLanGiaoThatBai;
-    /** Số lần giao thất bại tối đa; đạt tới số này thì hệ thống tự hoàn hàng. */
+    /** Giao hỏng đủ số này thì tự hoàn hàng */
     private Integer soLanGiaoToiDa;
     private String ghiChuGiaoHang;
     private LocalDateTime ngayCapNhat;
     private String lyDoHuy;
 
-    /** Các trạng thái được phép chuyển tới (lấy từ ShipmentStatus.canMoveTo); giao diện không tự giữ bảng riêng. */
+    /** Được chuyển sang những trạng thái nào. Server trả về để giao diện khỏi giữ bảng riêng. */
     private List<String> trangThaiTiepTheo;
 
     public static ShipmentDetailResponse from(Shipment e) {

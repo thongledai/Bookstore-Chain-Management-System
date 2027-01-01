@@ -1,7 +1,6 @@
 /*
- * Ngăn giỏ hàng trượt từ bên phải, mở bằng nút giỏ hàng nổi hoặc bất kỳ link "/cart" nào trên trang.
- * Dùng lại OB.cart của cart.js để gọi API, và ghi các dòng đã chọn vào đúng khóa sessionStorage
- * mà trang /cart dùng, nên trang /checkout nhận lựa chọn y như khi đi từ trang /cart.
+ * Giỏ hàng trượt từ bên phải, mở bằng nút nổi hoặc link /cart bất kỳ.
+ * Gọi API qua OB.cart. Lưu dòng đã tích vào cùng chỗ với trang /cart nên sang /checkout vẫn đúng.
  */
 (function () {
   'use strict';
@@ -16,7 +15,7 @@
   var ROLE = OB.ROLE_CUSTOMER;
   var SELECTED_KEY = 'ob_checkout_items';
 
-  // Trên hai trang này người dùng đang xem hoặc đang chốt giỏ hàng: không hiện nút nổi, link /cart đi như thường.
+  // Đang ở giỏ hàng hoặc thanh toán rồi thì khỏi hiện nút nổi
   var path = window.location.pathname;
   var drawerDisabled = path === '/cart' || path === '/checkout';
 
@@ -89,7 +88,7 @@
       '</div>';
   }
 
-  // Gom các dòng theo cửa hàng, giữ thứ tự xuất hiện trong giỏ.
+  // Gom theo cửa hàng, giữ thứ tự trong giỏ
   function listHtml(items) {
     var shops = [];
     var byShop = {};
@@ -108,7 +107,7 @@
     }).join('');
   }
 
-  // Lần đầu: chọn sẵn mọi dòng mua được. Về sau: giữ lựa chọn, bỏ dòng đã xóa hoặc không còn mua được.
+  // Lần đầu tích sẵn hết. Lần sau giữ như cũ, bỏ dòng đã xóa hoặc hết hàng.
   function syncSelection(items) {
     var buyable = {};
     items.forEach(function (item) {
@@ -164,7 +163,7 @@
   function fail(err) {
     if (Auth.handleAuthError(err, ROLE)) { return; }
     drawer.querySelector('[data-cart-error-text]').textContent =
-      (err && err.message) || 'Không kết nối được máy chủ. Vui lòng thử lại.';
+      (err && err.message) || 'Không kết nối được máy chủ. Bạn thử lại nhé.';
     showState('error');
   }
 
@@ -174,7 +173,7 @@
     return Cart.get().then(render, fail);
   }
 
-  // Tăng, giảm, xóa: khóa riêng dòng đang sửa, xong thì vẽ lại theo giỏ máy chủ trả về.
+  // Chỉ khóa dòng đang sửa, xong vẽ lại theo giỏ server trả về
   function change(line, action) {
     if (busy) { return; }
     busy = true;
@@ -220,7 +219,7 @@
     try {
       window.sessionStorage.setItem(SELECTED_KEY, JSON.stringify(ids));
     } catch (err) {
-      showAlert('Trình duyệt không cho lưu lựa chọn. Vui lòng bật lưu trữ phiên (sessionStorage) rồi thử lại.');
+      showAlert('Trình duyệt không cho lưu lựa chọn. Bạn bật lưu trữ phiên (sessionStorage) rồi thử lại nhé.');
       return;
     }
     Auth.navigate('/checkout');
@@ -233,8 +232,8 @@
     window.bootstrap.Offcanvas.getOrCreateInstance(drawer).show();
   }
 
-  // Mọi link tới /cart (nút nổi, toast "Xem giỏ hàng", footer) mở ngăn thay vì chuyển trang.
-  // Riêng link "Xem giỏ hàng đầy đủ" trong ngăn (data-cart-page) vẫn chuyển trang.
+  // Link nào tới /cart cũng mở ngăn này,
+  // trừ "Xem giỏ hàng đầy đủ" (data-cart-page)
   document.addEventListener('click', function (e) {
     var link = e.target.closest ? e.target.closest('a[href="/cart"]') : null;
     if (!link || link.hasAttribute('data-cart-page')) { return; }
@@ -248,7 +247,7 @@
   if (fab) {
     if (drawerDisabled) { fab.classList.add('d-none'); }
 
-    // cart.js cập nhật số trong .cart-count; ở đây chỉ theo dõi để ẩn số 0 và làm nút nảy nhẹ khi số đổi.
+    // cart.js lo con số, ở đây chỉ ẩn số 0 và cho nút nảy nhẹ
     var badge = fab.querySelector('.cart-count');
     var syncBadge = function (bump) {
       var count = parseInt(badge.textContent, 10) || 0;

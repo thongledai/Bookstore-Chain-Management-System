@@ -30,7 +30,7 @@ import java.util.Set;
 public class PromotionManagementService {
 
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
-    private static final String DUPLICATE_CODE_PLATFORM = "Mã Voucher đã tồn tại trên hệ thống. Vui lòng chọn mã khác";
+    private static final String DUPLICATE_CODE_PLATFORM = "Mã này có rồi, bạn đặt mã khác nhé";
     private static final String DUPLICATE_CODE_SHOP = "Mã Voucher đã tồn tại, vui lòng nhập mã code khác";
 
     private final PromotionRepository promotionRepository;
@@ -136,7 +136,7 @@ public class PromotionManagementService {
         if (promotionRepository.existsByCodeIgnoreCase(code)) {
             throw new BusinessException(duplicateMessage);
         }
-        validate(req);
+        validate(req, maCH);
 
         Promotion promotion = Promotion.builder()
                 .cuaHang(maCH == null ? null : storeRepository.getReferenceById(maCH))
@@ -157,7 +157,11 @@ public class PromotionManagementService {
 
     private PromotionResponse updateIn(Integer maCH, Integer maKM, UpdatePromotionRequest req) {
         Promotion promotion = requireForUpdate(maKM, maCH);
-        validate(req);
+        validate(req, maCH);
+        if (VoucherService.isShipping(promotion) != DiscountType.MIEN_PHI_SHIP.name().equals(req.getLoaiGiamGia())
+                && voucherUsageRepository.existsByKhuyenMai_MaKM(maKM)) {
+            throw new BusinessException("Voucher đã có người dùng nên không đổi qua lại giữa giảm giá và vận chuyển được");
+        }
 
         int used = promotion.getDaSuDung() == null ? 0 : promotion.getDaSuDung();
         if (req.getSoLuong() < used) {
@@ -184,7 +188,10 @@ public class PromotionManagementService {
         promotionRepository.delete(promotion);
     }
 
-    private void validate(UpdatePromotionRequest req) {
+    private void validate(UpdatePromotionRequest req, Integer maCH) {
+        if (maCH != null && DiscountType.MIEN_PHI_SHIP.name().equals(req.getLoaiGiamGia())) {
+            throw new BusinessException("Voucher vận chuyển do sàn phát hành, cửa hàng không tạo được");
+        }
         if (!req.getNgayKetThuc().isAfter(req.getNgayBatDau())) {
             throw new BusinessException("Thời gian kết thúc phải sau thời gian bắt đầu");
         }

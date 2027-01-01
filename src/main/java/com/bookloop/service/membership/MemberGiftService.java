@@ -142,7 +142,7 @@ public class MemberGiftService {
         boolean hopLe = (qua.getTrangThai() == GiftStatus.CHO_GUI && moi == GiftStatus.DANG_GUI)
                 || (qua.getTrangThai() == GiftStatus.DANG_GUI && moi == GiftStatus.DA_GIAO);
         if (!hopLe) {
-            throw new BusinessException("Không chuyển được quà sang trạng thái này. Vui lòng tải lại danh sách");
+            throw new BusinessException("Không chuyển được quà sang trạng thái này. Bạn tải lại danh sách nhé");
         }
         if (qua.getTenQua() == null) {
             throw new BusinessException("Mốc này đang hết quà. Chọn quà thay thế và nhập số lượng ở phần mốc quà trước khi gửi");

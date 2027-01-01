@@ -33,7 +33,7 @@ public class Book {
     @JoinColumn(name = "ma_tua_sach", referencedColumnName = "ma_tua_sach", nullable = false)
     private BookTitle tuaSach;
 
-    // Người bán tự đặt. Giá bìa của tựa sách chỉ để tham khảo.
+    // Người bán tự đặt giá, giá bìa chỉ để tham khảo
     @Column(name = "gia_ban", nullable = false, precision = 15, scale = 2)
     private BigDecimal giaBan;
 

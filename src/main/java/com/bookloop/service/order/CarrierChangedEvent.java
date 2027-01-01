@@ -1,10 +1,9 @@
 package com.bookloop.service.order;
 
 /**
- * Phát ra khi cửa hàng xác nhận hoặc hủy một đơn đang giao cho một đơn vị vận chuyển.
- * Kênh đẩy (CarrierChangedPusher) nghe sự kiện này sau khi giao dịch commit để cổng của hãng tự tải lại.
+ * Cửa hàng xác nhận hoặc hủy đơn của hãng nào thì phát ra, trang của hãng đó tự tải lại.
  *
- * @param maCode mã hãng ở dạng chuẩn hóa (IN HOA), cùng dạng với mã trên URL /shipping/{maCode}
+ * @param maCode mã hãng viết hoa, giống trên URL /shipping/{maCode}
  */
 public record CarrierChangedEvent(String maCode) {
 }

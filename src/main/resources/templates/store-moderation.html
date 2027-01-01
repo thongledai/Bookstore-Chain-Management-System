@@ -4,9 +4,9 @@
 <body>
 <section id="pageContent">
 <div class="py-1">
-    <p class="text-muted">Xem thông tin trước khi phê duyệt. Cửa hàng phải được duyệt trước khi duyệt sách của cửa hàng đó.</p>
+    <p class="text-muted">Duyệt cửa hàng trước rồi mới duyệt được sách của cửa hàng đó.</p>
     <div id="moderationAccessError" class="alert alert-danger d-none" role="alert"></div>
-    <noscript><div class="alert alert-warning">Vui lòng bật JavaScript để tải và kiểm duyệt dữ liệu.</div></noscript>
+    <noscript><div class="alert alert-warning">Bạn bật JavaScript để tải và kiểm duyệt dữ liệu.</div></noscript>
 
     <div id="moderationContent" class="d-none">
         <ul class="nav nav-pills mb-3" role="tablist">
@@ -51,7 +51,7 @@
             </form>
             <div id="storeReviewError" class="alert alert-danger d-none" role="alert"></div>
             <div id="storeReviewLoading" class="text-center text-muted py-4 d-none" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải cửa hàng...</div>
-            <p id="storeReviewEmpty" class="text-muted text-center py-4 d-none">Không có cửa hàng phù hợp với bộ lọc.</p>
+            <p id="storeReviewEmpty" class="text-muted text-center py-4 d-none">Không có cửa hàng nào khớp bộ lọc.</p>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <caption class="visually-hidden">Danh sách cửa hàng cần kiểm duyệt</caption>
@@ -98,7 +98,7 @@
             </form>
             <div id="bookReviewError" class="alert alert-danger d-none" role="alert"></div>
             <div id="bookReviewLoading" class="text-center text-muted py-4 d-none" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải sách...</div>
-            <p id="bookReviewEmpty" class="text-muted text-center py-4 d-none">Không có sách phù hợp với bộ lọc.</p>
+            <p id="bookReviewEmpty" class="text-muted text-center py-4 d-none">Không có cuốn nào khớp bộ lọc.</p>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <caption class="visually-hidden">Danh sách sách cần kiểm duyệt</caption>

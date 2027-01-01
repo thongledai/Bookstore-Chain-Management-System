@@ -1,10 +1,9 @@
 package com.bookloop.service.management;
 
 /**
- * Dữ liệu vận hành vừa đổi (khách khai tài khoản nhận hoàn, Quản lý bấm "Đã chuyển", đổi hoa hồng...).
- * OperationsPusher đẩy tin này cho mọi Quản lý đang mở trang sau khi giao dịch commit.
+ * Có gì đó Quản lý cần thấy vừa đổi. OperationsPusher báo cho các Quản lý đang mở trang.
  *
- * @param phan phần màn hình cần tải lại: payouts, refunds, transactions, commissions, moderation
+ * @param phan phần cần tải lại: payouts, refunds, transactions, commissions, moderation
  */
 public record OperationsChangedEvent(String phan) {
 

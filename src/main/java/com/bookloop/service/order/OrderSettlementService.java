@@ -62,14 +62,14 @@ public class OrderSettlementService {
     private final MysteryStockService mysteryStockService;
     private final TransferService transferService;
 
-    /** Tỷ lệ hoa hồng (%) áp dụng khi danh mục chưa có cấu hình chiết khấu đang hiệu lực. */
+    /** Hoa hồng mặc định (%) khi danh mục chưa đặt mức riêng */
     @Value("${marketplace.commission.default-rate:5.00}")
     private BigDecimal defaultCommissionRate;
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void settleDelivered(StoreOrder order, String maVanDon) {
         if (order.getNgayGiao() != null) {
-            return; // đã chốt, tránh ghi nhận doanh thu hai lần
+            return; // Chốt rồi thì thôi, khỏi tính hai lần
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -111,13 +111,13 @@ public class OrderSettlementService {
 
         boolean prepaid = isPrepaid(order);
         if (!prepaid) {
-            // COD: đơn vị vận chuyển thu đủ tiền hàng + phí ship từ khách khi giao thành công.
+            // COD: hãng thu đủ tiền hàng và ship của khách rồi
             recordTransaction(order, TYPE_COD_COLLECTION, order.getTongTienShopOrder(), maVanDon, now);
         }
         recordTransaction(order, TYPE_COMMISSION, commission, maVanDon, now);
         recordTransaction(order, TYPE_SHOP_REVENUE, doanhThu, maVanDon, now);
-        // Chuyển khoản và COD: tiền của đơn đã về sàn, nên sàn phải chi phần doanh thu cho cửa hàng.
-        // Khoản chi được tạm giữ tới hết hạn trả hàng.
+        // COD hay chuyển khoản thì tiền đều nằm ở sàn, nên sàn phải chi lại cho cửa hàng.
+        // Giữ tới hết hạn trả hàng mới chi.
         transferService.createStorePayout(order);
 
         refreshParentPaymentStatus(order.getDonHang().getMaDH());
@@ -126,7 +126,7 @@ public class OrderSettlementService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void settleReturned(StoreOrder order) {
         if (order.getNgayHoanTra() != null) {
-            return; // đã hoàn kho, tránh cộng tồn hai lần
+            return; // Trả kho rồi thì thôi, khỏi cộng hai lần
         }
 
         List<OrderItem> lines = orderItemRepository
@@ -159,8 +159,8 @@ public class OrderSettlementService {
     }
 
     /**
-     * Khách đã nhận hàng rồi trả lại và cửa hàng đã nhận lại sách: đảo toàn bộ quyết toán của đơn.
-     * Hoàn cho khách tiền đã trả trừ phí vận chuyển (chặng giao đã thực hiện), kể cả đơn COD.
+     * Khách nhận rồi trả lại, cửa hàng đã nhận sách: tính ngược lại từ đầu.
+     * Hoàn tiền khách đã trả trừ phí ship, đơn COD cũng vậy.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void settleReturnedByCustomer(StoreOrder order) {
@@ -183,7 +183,7 @@ public class OrderSettlementService {
         }
         orderItemRepository.saveAll(lines);
 
-        // Hoa hồng và doanh thu đã ghi lúc giao không còn hiệu lực; khoản thu hộ COD thì vẫn đúng vì tiền đã thu.
+        // Bỏ hoa hồng và doanh thu đã ghi lúc giao. Khoản thu hộ COD thì giữ vì tiền đã thu thật.
         paymentRepository.findAllByDonHangCuaHang_MaDHCHAndLoaiGiaoDichIn(
                         order.getMaDHCH(), List.of(TYPE_COMMISSION, TYPE_SHOP_REVENUE))
                 .forEach(giaoDich -> {
@@ -193,6 +193,7 @@ public class OrderSettlementService {
 
         BigDecimal giamShip = VoucherService.isShipping(order.getDonHang().getKhuyenMaiSan())
                 ? nz(order.getGiamGiaSanPhanBo()) : BigDecimal.ZERO;
+        giamShip = giamShip.add(nz(order.getGiamShipPhanBo()));
         BigDecimal phiShipDaTra = nz(order.getPhiShipCH()).subtract(giamShip).max(BigDecimal.ZERO);
         BigDecimal tienHoan = nz(order.getTongTienShopOrder()).subtract(phiShipDaTra).max(BigDecimal.ZERO);
         order.setTrangThaiDonHang(OrderStatus.DA_HOAN_TRA.name());
@@ -272,11 +273,11 @@ public class OrderSettlementService {
     }
 
     /**
-     * Tính lại trạng thái thanh toán của đơn tổng từ các đơn con.
-     * Khóa đơn tổng trước để hai đơn con của hai cửa hàng chốt cùng lúc không ghi đè kết quả của nhau.
+     * Tính lại đơn tổng từ các đơn của cửa hàng.
+     * Khóa đơn tổng trước, không thì hai cửa hàng chốt cùng lúc sẽ ghi đè nhau.
      */
     private void refreshParentPaymentStatus(Integer maDH) {
-        // Khóa bằng EntityManager để không phải sửa OrderRepository của module order.
+        // Khóa qua EntityManager cho khỏi sửa OrderRepository
         Order parent = Optional.ofNullable(entityManager.find(Order.class, maDH, LockModeType.PESSIMISTIC_WRITE))
                 .orElseThrow(() -> new BusinessException("Đơn hàng không tồn tại"));
 
@@ -292,7 +293,7 @@ public class OrderSettlementService {
 
         PaymentStatus status;
         if (PaymentMethod.isPrepaid(parent.getPhuongThucTT())) {
-            // Chuyển khoản: khách đã trả đủ từ đầu. Trạng thái chỉ đổi theo phần phải hoàn lại.
+            // Chuyển khoản thì khách trả đủ từ đầu rồi, chỉ còn xem có phải hoàn gì không
             long refunded = children.stream()
                     .filter(c -> OrderStatus.DA_HUY.name().equals(c.getTrangThaiDonHang())
                             || OrderStatus.DA_HOAN_TRA.name().equals(c.getTrangThaiDonHang()))
@@ -320,7 +321,7 @@ public class OrderSettlementService {
         return PaymentMethod.isPrepaid(order.getDonHang().getPhuongThucTT());
     }
 
-    /** COD chưa thu tiền của khách nên không phải hoàn; chuyển khoản thì hoàn cả tiền hàng lẫn phí vận chuyển. */
+    /** COD chưa thu tiền nên không hoàn. Chuyển khoản thì hoàn cả tiền hàng lẫn ship. */
     private static BigDecimal refundAmount(StoreOrder order) {
         return isPrepaid(order) ? nz(order.getTongTienShopOrder()) : BigDecimal.ZERO;
     }

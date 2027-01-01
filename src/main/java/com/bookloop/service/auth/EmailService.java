@@ -145,7 +145,7 @@ public class EmailService {
                 "Xin chào " + hoTen + ",\n\n"
                         + "Tài khoản của bạn đã được Quản trị viên tạo.\n"
                         + "Vai trò: " + vaiTro + "\n\n"
-                        + "Vui lòng đăng nhập để sử dụng hệ thống.";
+                        + "Bạn cần đăng nhập để tiếp tục.";
 
         sendNormalEmail(
                 email,

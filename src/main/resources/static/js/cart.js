@@ -82,7 +82,7 @@
     }
 
     if (!Auth.hasRole(ROLE)) {
-      OB.toast('Chỉ tài khoản khách hàng mới dùng được giỏ hàng. Vui lòng đăng nhập bằng tài khoản khách hàng.', 'warning', { duration: 5000 });
+      OB.toast('Chỉ tài khoản khách hàng mới dùng được giỏ hàng. Bạn đăng nhập bằng tài khoản khách hàng nhé.', 'warning', { duration: 5000 });
       return;
     }
 

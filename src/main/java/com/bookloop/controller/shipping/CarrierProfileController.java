@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Cho trang /shipping biết tài khoản đang đăng nhập thuộc hãng nào. */
+/** Để trang /shipping biết tài khoản này của hãng nào */
 @RestController
 @RequiredArgsConstructor
 public class CarrierProfileController {

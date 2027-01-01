@@ -43,16 +43,14 @@
   --green-pale: var(--lime-100);
   --green-mid: var(--sage-400);
 
-  /* Hai màu mượn từ ảnh mẫu, hiện chỉ dùng cho nút giỏ hàng nổi và ngăn giỏ hàng. */
+  /* Hai màu này chỉ dùng cho giỏ hàng nổi */
   --espresso: #3A2416;
   --oxblood: #8C2A1C;
   --oxblood-dark: #6E2015;
 
   /*
-   * BIẾN THEO VAI TRÒ
-   * CSS viết mới chỉ dùng nhóm biến này, không viết mã màu trực tiếp.
-   * Sau này thêm nền tối hay phong cách khác (cổ điển, tối giản...) thì chỉ cần gán lại
-   * nhóm biến này trong một khối [data-theme="..."] hoặc [data-style="..."].
+   * Viết CSS mới thì dùng mấy biến này, đừng ghi thẳng mã màu. Muốn thêm theme thì gán lại chúng trong
+   * [data-theme="..."].
    */
   --surface-page: var(--bg);
   --surface-card: #FFFFFF;
@@ -78,8 +76,10 @@
   --cta-strong-hover: var(--oxblood-dark);
   --price: var(--deep-mahogany);
 
-  /* Cùng một màu ở theme Mặc định, nhưng là hai vai trò: chữ/viền cảnh báo, và nền tô có chữ sáng bên trên.
-     Theme tối cần hai giá trị khác nhau cho chúng. Tương tự với --cta-strong (nền nút) và --cta-strong-text (chữ). */
+  /*
+   * Theme Mặc định thì hai màu này giống nhau, nhưng theme tối cần khác: một cái làm chữ, một cái làm nền.
+   * --cta-strong và --cta-strong-text cũng vậy.
+   */
   --danger: var(--deep-mahogany);
   --danger-fill: var(--deep-mahogany);
   --cta-strong-text: var(--oxblood);
@@ -93,7 +93,7 @@
   --radius-panel: 14px;
   --radius-pill: 999px;
 
-  /* Hình khối: theme vuông vức chỉ cần đưa nhóm này về 0. */
+  /* Theme góc vuông chỉ cần đưa nhóm này về 0 */
   --radius-tag: 4px;
   --radius-chip: 6px;
   --radius-box: 12px;
@@ -102,13 +102,13 @@
   --radius-round: 50%;
   --radius-fab: 50%;
 
-  /* Đổ bóng đều pha từ một màu; đặt --shadow-color thành transparent là bỏ hết bóng. */
+  /* Bóng đều pha từ --shadow-color, để transparent là hết bóng */
   --shadow-color: var(--pine-bark);
   --shadow-card: 0 6px 18px color-mix(in srgb, var(--shadow-color) 18%, transparent);
   --shadow-pop: 0 12px 30px color-mix(in srgb, var(--shadow-color) 18%, transparent);
   --shadow-text: 0 2px 10px rgba(0, 0, 0, .55);
 
-  /* Mảng nền bổ sung */
+  /* Nền phụ */
   --surface-ink: var(--pine-bark);
   --surface-bar: var(--soft-leather);
   --surface-mark: var(--spring-leaf);
@@ -116,7 +116,7 @@
   --footer-from: var(--olive-grove);
   --footer-to: var(--soft-leather);
 
-  /* Chữ bổ sung */
+  /* Chữ phụ */
   --text-strong: var(--pine-bark);
   --text-accent: var(--olive-grove);
   --text-disabled: #B9AE96;
@@ -129,14 +129,14 @@
   --border-on-inverse: rgba(227, 214, 191, .28);
   --star: #986E00;
 
-  /* Nút: trạng thái hover của nút chính, và nút phụ màu ô-liu ở trang đơn hàng */
+  /* Nút lúc rê chuột, và nút màu ô liu ở trang đơn hàng */
   --cta-hover: var(--soft-leather);
   --cta-hover-text: #FFFFFF;
   --cta-alt: var(--olive-grove);
   --cta-alt-hover: #625E40;
   --cta-alt-active: #514E35;
 
-  /* Nhãn và viên trạng thái */
+  /* Nhãn, viên trạng thái */
   --tag-bg: color-mix(in srgb, var(--spring-leaf) 36%, #FFFFFF);
   --tag-text: var(--soft-leather);
   --status-ok-bg: #DCE6C3;
@@ -146,10 +146,10 @@
   --status-neutral-bg: var(--windy-dunes);
   --status-neutral-text: var(--soft-leather);
 
-  /* Đường kẻ dưới tiêu đề khối */
+  /* Gạch dưới tiêu đề */
   --section-rule: 2px solid var(--brand);
 
-  /* Nền ba slide banner và sáu bìa sách giữ chỗ */
+  /* Nền banner và bìa sách khi chưa có ảnh */
   --hero-1: linear-gradient(105deg, #2E2116, #4B3220);
   --hero-2: linear-gradient(105deg, #2F1811, #532E1F);
   --hero-3: linear-gradient(105deg, #292719, #47432B);
@@ -160,7 +160,7 @@
   --cover-4: linear-gradient(160deg, #6B6B6B, #262626);
   --cover-5: linear-gradient(160deg, #E0E0E0, #8A8A8A);
 
-  /* Ô màu trong menu chọn giao diện. Không theme nào gán lại nhóm này: mỗi ô luôn hiện màu của theme nó đại diện. */
+  /* Mấy ô màu trong menu chọn giao diện. Theme nào cũng giữ nguyên, đừng gán lại. */
   --swatch-default-a: #94A65D;
   --swatch-default-b: #5E3D20;
   --swatch-dark-a: #1E1A14;
@@ -355,9 +355,6 @@ main { min-height: 60vh; }
 .badge-role-quan-ly { background: var(--cta); color: var(--cta-text); }
 .badge-role-don-vi-van-chuyen { background: var(--cta-alt); color: var(--cta-text); }
 .badge-role-quan-tri-vien { background: var(--surface-ink); color: var(--text-on-inverse); }
-/* ===============================
-   Auth / Marketplace UI refresh
-   =============================== */
 
 .auth-page { padding-top: 2.2rem; padding-bottom: 2.2rem; }
 .auth-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(420px, .95fr); gap: 1.5rem; align-items: stretch; max-width: 1080px; margin: 0 auto; }
@@ -411,7 +408,7 @@ main { min-height: 60vh; }
   .otp-input { letter-spacing: .3rem; }
 }
 
-/* Registration resume / OTP page */
+/* Trang nhập OTP */
 .auth-resume-box { padding: .95rem 1rem; border: 1px solid var(--border-soft); border-radius: var(--radius-box); background: var(--surface-soft); }
 .auth-resume-icon { width: 38px; height: 38px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-card); background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--text-heading); }
 .auth-resume-box strong { color: var(--text-heading); font-size: .9rem; }
@@ -423,7 +420,6 @@ main { min-height: 60vh; }
   .auth-resend-row { align-items: flex-start; gap: .75rem; flex-direction: column; }
 }
 
-/* ACCOUNT DROPDOWN */
 .account-dropdown-btn { display: inline-flex; align-items: center; gap: .55rem; padding: .18rem .35rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-heading) !important; font-weight: 600; font-size: .9rem; box-shadow: none !important; }
 .account-dropdown-btn:hover, .account-dropdown-btn:focus, .account-dropdown-btn:active { color: var(--text-heading) !important; background: color-mix(in srgb, var(--brand) 24%, transparent) !important; border: 0 !important; box-shadow: none !important; }
 .account-arrow { font-size: .72rem; transition: transform .15s ease; }
@@ -440,7 +436,6 @@ main { min-height: 60vh; }
 .user-func .account-dropdown-menu .account-logout:hover, .user-func .account-dropdown-menu .account-logout:focus { color: var(--text-on-inverse) !important; background: var(--danger-fill) !important; }
 .user-func .account-dropdown-menu .account-logout:hover i, .user-func .account-dropdown-menu .account-logout:focus i { color: var(--text-on-inverse); }
 
-/* PROFILE / ADDRESS PAGES */
 .profile-page, .address-page { max-width: 1100px; margin: 2.25rem auto; }
 .profile-hero { background: linear-gradient(135deg, var(--surface-ink), var(--surface-inverse)); border-radius: var(--radius-hero); color: var(--text-on-inverse); padding: 1.5rem; }
 .profile-avatar-large { width: 92px; height: 92px; border-radius: var(--radius-round); overflow: hidden; flex-shrink: 0; border: 3px solid color-mix(in srgb, var(--surface-card) 90%, transparent); background: var(--surface-soft); display: flex; align-items: center; justify-content: center; }
@@ -467,7 +462,7 @@ main { min-height: 60vh; }
   .profile-save-actions .btn { width: 100%; }
 }
 
-/* ===== Đơn hàng của tôi ===== */
+/* Đơn hàng của tôi */
 .order-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
 .order-tab { border: 0; background: transparent; color: var(--text-heading); font-weight: 500; font-size: 1.05rem;
   padding: .55rem 1.25rem; border-radius: var(--radius-control); }
@@ -587,10 +582,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
 }
 
 
-/* =========================================================
-   HEADER KHÁCH HÀNG
-   Ba tầng: topbar (lối tắt, tài khoản), mainbar (logo, tìm kiếm, thông báo), thanh danh mục.
-   ========================================================= */
+/* Header của khách: dải trên cùng, hàng logo với ô tìm kiếm, rồi thanh danh mục */
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 32px; }
 .topbar-tagline { font-weight: 500; white-space: nowrap; }
 .topbar-member { margin-left: auto; }
@@ -683,11 +675,11 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
 
 .account-dropdown-menu .account-seller-cta { font-weight: 600 !important; }
 
-/* Trang của khách hàng (đứng sau header .site-header): tiêu đề trang dùng font tiêu đề. */
+/* Trang của khách thì tiêu đề dùng font có chân */
 :where(.site-header ~ main) h1 { font-family: var(--font-display); }
 .site-header ~ main h1.h3, .site-header ~ main h1.h4 { font-size: 2rem; }
 
-/* Bảng thông báo mở từ chuông trên header */
+/* Bảng mở ra khi bấm chuông */
 .notify-panel { width: min(380px, calc(100vw - 2rem)); padding: 0; border: 1px solid var(--border-soft);
   border-radius: var(--radius-box); box-shadow: var(--shadow-pop); overflow: hidden; background: var(--surface-card); }
 .notify-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem 1rem;
@@ -720,10 +712,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   .mainbar-content .search { order: 3; flex-basis: 100%; max-width: none; height: 42px; }
 }
 
-/* =========================================================
-   NÚT GIỎ HÀNG NỔI VÀ NGĂN GIỎ HÀNG
-   Phong cách theo ảnh mẫu: mảng nâu espresso, nền kem, nút chính đỏ gạch.
-   ========================================================= */
+/* Nút giỏ hàng nổi và ngăn giỏ hàng */
 .eyebrow { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-soft); }
 
 .cart-fab { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1030; display: inline-flex; align-items: center;
@@ -817,9 +806,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   .cart-fab, .cart-fab.is-bumped, .cart-skeleton { transition: none; animation: none; }
 }
 
-/* =========================================================
-   TRANG CHỦ
-   ========================================================= */
+/* Trang chủ */
 .home-hero { margin-top: 1.5rem; border-radius: var(--radius-panel); overflow: hidden; }
 .home-hero-body { position: relative; z-index: 1; width: 46%; padding: 0 0 2rem 3.5rem; }
 .home-hero .eyebrow { color: var(--text-on-inverse-accent); }
@@ -893,7 +880,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
 .shop-network-name { min-width: 0; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; overflow-wrap: anywhere; }
 .shop-network-books { font-size: .8rem; color: var(--text-soft); white-space: nowrap; }
 
-/* Thẻ sách: cửa hàng ở đầu, nhãn danh mục trên bìa, giá kèm phần trăm giảm */
+/* Thẻ sách */
 .book-card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .75rem;
   border-bottom: 1px solid var(--border-soft); }
 .book-card-top .shop-line { min-width: 0; margin: 0; font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -915,10 +902,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   .section-title { flex-wrap: wrap; gap: .5rem; }
 }
 
-/* =========================================================
-   TRANG CỬA HÀNG CỦA TÔI: dải ba bước mở gian hàng
-   Bước đang ở suy ra từ phần store.js đang hiện: form (bước 1), lời nhắc chưa duyệt (bước 2), còn lại là đã duyệt (bước 3).
-   ========================================================= */
+/* Trang Cửa hàng của tôi: ba bước mở cửa hàng. Đang ở bước nào thì nhìn phần store.js đang hiện. */
 .store-steps { display: flex; gap: .5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
 .store-step { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; padding: .55rem .75rem;
   border: 1px solid var(--border-soft); border-radius: var(--radius-control); background: var(--surface-soft);
@@ -938,10 +922,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   .store-steps { flex-direction: column; }
 }
 
-/* =========================================================
-   CHỌN GIAO DIỆN (nút bảng màu trên header)
-   js/theme.js đặt data-theme lên thẻ <html> và đánh dấu lựa chọn đang dùng bằng lớp is-current.
-   ========================================================= */
+/* Nút chọn giao diện trên header. theme.js gắn is-current vào cái đang dùng. */
 .theme-menu { min-width: 190px; }
 .theme-option { display: flex; align-items: center; gap: .6rem; }
 .theme-option.is-current { font-weight: 600; }
@@ -952,11 +933,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
 .theme-check { margin-left: auto; visibility: hidden; }
 .theme-option.is-current .theme-check { visibility: visible; }
 
-/* =========================================================
-   THEME TỐI
-   Chỉ gán lại biến theo vai trò; mọi luật ở trên tự đổi theo.
-   theme.js bật kèm data-bs-theme="dark" để ô nhập, dropdown, bảng, modal của Bootstrap cũng sang tối.
-   ========================================================= */
+/* Theme tối. Chỉ đổi biến, CSS ở trên tự theo. theme.js bật kèm data-bs-theme="dark" cho Bootstrap. */
 [data-theme="dark"] {
   --surface-page: #1E1A14;
   --surface-card: #2A241B;
@@ -1019,7 +996,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
 
   --shadow-color: #000000;
 
-  /* Biến của Bootstrap: dùng tông nâu ấm của trang thay cho xám lạnh mặc định của chế độ tối. */
+  /* Bootstrap nền tối màu xám lạnh, đổi sang nâu cho hợp */
   --bs-body-bg: var(--surface-card);
   --bs-body-color: var(--text-main);
   --bs-emphasis-color: var(--text-strong);
@@ -1029,22 +1006,18 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   --bs-border-color: var(--border-soft);
 }
 
-/* Ô nhập lõm xuống so với thẻ chứa nó. */
+/* Ô nhập tối hơn thẻ một chút */
 [data-theme="dark"] .form-control,
 [data-theme="dark"] .form-select { background-color: var(--surface-page); border-color: var(--border-soft); color: var(--text-main); }
 [data-theme="dark"] .form-control::placeholder { color: var(--text-disabled); }
 
-/* Vài lớp màu cố định của Bootstrap không tự đổi theo chế độ tối. */
+/* Mấy màu Bootstrap không tự đổi khi sang tối */
 [data-theme="dark"] .text-dark { color: var(--text-main) !important; }
 [data-theme="dark"] .bg-white,
 [data-theme="dark"] .bg-light { background-color: var(--surface-soft) !important; }
 [data-theme="dark"] .table-light { --bs-table-bg: var(--surface-soft); --bs-table-color: var(--text-main); --bs-table-border-color: var(--border-soft); }
 
-/* =========================================================
-   THEME TẠP CHÍ
-   Giấy và mực: nền giấy kem, mực nâu đỏ, góc vuông, không đổ bóng, chỉ kẻ mảnh.
-   Bố cục giữ nguyên như hai theme kia; chỉ đổi chất liệu.
-   ========================================================= */
+/* Theme tạp chí: giấy kem, chữ nâu, góc vuông, không bóng. Bố cục giữ nguyên. */
 [data-theme="magazine"] {
   --surface-page: #FDF9F1;
   --surface-card: #F7F3EB;
@@ -1105,10 +1078,10 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   --status-neutral-bg: #EFE9DC;
   --status-neutral-text: #3A322D;
 
-  /* Không đổ bóng: mọi bóng đều pha từ biến này. */
+  /* Bỏ bóng */
   --shadow-color: transparent;
 
-  /* Vuông vức: ảnh đại diện (--radius-round) vẫn tròn. */
+  /* Góc vuông hết, trừ ảnh đại diện */
   --radius-tag: 0;
   --radius-chip: 0;
   --radius-control: 0;
@@ -1120,13 +1093,13 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   --radius-pill: 0;
   --radius-fab: 0;
 
-  /* Chỉ đôi dưới tiêu đề khối; banner nền mực phẳng. */
+  /* Gạch đôi dưới tiêu đề */
   --section-rule: 3px double var(--text-heading);
   --hero-1: #2C2623;
   --hero-2: #782C18;
   --hero-3: #3A322D;
 
-  /* Bootstrap: nút, ô nhập, dropdown, modal của mọi trang vuông theo; ô nhập màu giấy thay cho trắng tinh. */
+  /* Nút, ô nhập, modal của Bootstrap cũng vuông theo */
   --bs-border-radius: 0;
   --bs-border-radius-sm: 0;
   --bs-border-radius-lg: 0;
@@ -1141,30 +1114,30 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
 
 [data-theme="magazine"] .home-hero-img { filter: sepia(.35) saturate(.7); }
 
-/* Chữ trên nút viết hoa, giãn chữ. */
+/* Chữ trên nút viết hoa */
 [data-theme="magazine"] .btn { font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; }
 [data-theme="magazine"] .btn-lg { font-size: .88rem; }
 [data-theme="magazine"] .btn-sm { font-size: .74rem; }
 
-/* Thanh danh mục nền giấy, kẻ trên dưới. */
+/* Thanh danh mục nền giấy, kẻ trên dưới */
 [data-theme="magazine"] .menu { border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
 [data-theme="magazine"] .site-header .main-nav-link, [data-theme="magazine"] .site-header .main-nav-cats, [data-theme="magazine"] .role-header .main-nav-link { font-size: .78rem; letter-spacing: .03em; text-transform: uppercase; }
 
-/* Thẻ và khối tách nền bằng viền mảnh thay cho bóng. */
+/* Không có bóng nên dùng viền mảnh */
 [data-theme="magazine"] .book-card,
 [data-theme="magazine"] .panel,
 [data-theme="magazine"] .dropdown-menu { border-color: var(--border-strong); }
 
-/* Bìa sách nằm trong khung có lề, như ảnh dán vào trang. */
+/* Bìa sách có lề như ảnh dán */
 [data-theme="magazine"] .book-cover-wrap { padding: .75rem .75rem 0; }
 [data-theme="magazine"] .book-cover-wrap .cover { border: 1px solid var(--border-strong); }
 [data-theme="magazine"] .book-category-tag { top: 1.25rem; left: 1.25rem; background: var(--cta-alt); }
 [data-theme="magazine"] .wishlist-mini { top: 1.25rem; right: 1.25rem; }
 
-/* Nhãn nhỏ trên thẻ trắng của trang đăng nhập: màu nhấn sáng không đọc được trên nền giấy. */
+/* Nhãn nhỏ ở trang đăng nhập, để màu nhấn thì khó đọc */
 [data-theme="magazine"] .auth-step-label { color: var(--text-soft); }
 
-/* ===== Bố cục trang đơn hàng: tab trạng thái dạng cột dọc bên trái ===== */
+/* Trang đơn hàng: tab trạng thái xếp dọc bên trái */
 .order-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .order-sidebar { position: sticky; top: 1rem; background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: var(--radius-panel); padding: .6rem; }
 .order-content { min-width: 0; }
@@ -1184,22 +1157,22 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
   .order-history-list li { grid-template-columns: 1fr; }
 }
 
-/* Các dòng tiền trong đơn hàng cửa hàng: nhãn bên trái, số tiền bên phải */
+/* Các dòng tiền: chữ bên trái, số bên phải */
 .order-money-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .2rem 0; }
 .order-money-row > span:last-child { white-space: nowrap; text-align: right; }
 
-/* Thanh lọc đơn hàng của cửa hàng */
+/* Thanh lọc đơn của cửa hàng */
 .order-filter { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: .75rem; align-items: end; margin-bottom: 1rem; padding: 1rem; }
 .order-filter .btn-order-cancel { min-height: 38px; white-space: nowrap; }
 @media (max-width: 991px) { .order-filter { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 575px) { .order-filter { grid-template-columns: 1fr; } }
 
-/* Danh sách thả xuống (select) theo màu giao diện thay cho màu xanh dương mặc định của trình duyệt */
+/* Danh sách xổ xuống theo màu trang, khỏi bị màu xanh của trình duyệt */
 .form-select option { color: var(--text-main); background: var(--surface-card); }
 .form-select option:hover, .form-select option:focus { background: var(--surface-soft); color: var(--text-strong); }
 .form-select option:checked { background: var(--brand); color: var(--cta-hover-text); font-weight: 600; }
 
-/* Ô chọn danh mục, tựa sách trong form sách của cửa hàng theo màu chủ đề. */
+/* Ô chọn danh mục, tựa sách trong form đăng sách */
 #sellerBookModal .list-group-item-action:hover:not(.active) { background: var(--surface-soft); }
 #sellerBookModal .list-group-item-action.active { background: var(--surface-brand); border-color: var(--surface-brand); color: var(--text-on-brand); }
 @supports (appearance: base-select) {
@@ -1237,7 +1210,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 }
 .pagination .page-link { font-weight: 600; }
 .pagination .page-item.disabled span.page-link { color: var(--text-main); background: var(--surface-card); }
-/* ===== Thanh toán chuyển khoản: trang quét mã, hoàn tiền, quản lý thanh toán ===== */
+/* Trang quét mã, hoàn tiền, quản lý thanh toán */
 .pay-qr img { max-width: 100%; height: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-box); }
 .pay-countdown { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; padding-bottom: .75rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-soft); }
 .pay-countdown-label { color: var(--text-soft); }
@@ -1260,3 +1233,24 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 [aria-expanded="true"] > .voucher-chevron {
   transform: rotate(180deg);
 }
+
+.member-ad { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2.5rem; align-items: center; margin: 2.5rem 0 1rem; padding: 2rem 2.5rem; border-radius: var(--radius-panel); background: var(--hero-1); color: #fff; }
+.member-ad h2 { margin: 0 0 1rem; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1.2; }
+.member-ad ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; line-height: 1.5; }
+.member-ad li { display: flex; gap: .6rem; }
+.member-ad li i { color: #B9CB82; }
+.member-ad-card { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.6; padding: 1.25rem; border-radius: var(--radius-card); background: linear-gradient(135deg, #A9BB72, #94A65D 55%, #7D8E49); color: #1d1a0c; box-shadow: 0 14px 30px rgba(0, 0, 0, .3); transform: rotate(4deg); }
+.member-ad-card span { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.member-ad-card strong { font-size: 1.7rem; line-height: 1.2; white-space: nowrap; }
+.member-ad-card small { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
+@media (max-width: 991.98px) { .member-ad { grid-template-columns: minmax(0, 1fr) 230px; gap: 1.75rem; padding: 1.75rem; } .member-ad ul { grid-template-columns: minmax(0, 1fr); } .member-ad-card strong { font-size: 1.35rem; } }
+@media (max-width: 575.98px) { .member-ad { grid-template-columns: minmax(0, 1fr); padding: 1.35rem; } .member-ad-card { order: -1; width: 210px; margin: .4rem auto 0; } .member-ad .btn { width: 100%; } }
+.member-ad::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(46, 33, 22, .95) 25%, rgba(46, 33, 22, .8) 60%, rgba(46, 33, 22, .45)), url("../images/hero-books2.jpg") 200px -150px / 736px auto repeat; }
+@media (max-width: 575.98px) { .member-ad::before { background: linear-gradient(180deg, rgba(46, 33, 22, .4), rgba(46, 33, 22, .88) 45%, rgba(46, 33, 22, .95)), url("../images/hero-books2.jpg") 0 -150px / 560px auto repeat; } }
+
+.page-tabs { display: flex; gap: .25rem; margin: .5rem 0 1.25rem; overflow-x: auto; border-bottom: 1px solid var(--border-soft); scrollbar-width: none; }
+.page-tabs button { display: inline-flex; align-items: center; gap: .55rem; padding: .8rem 1.25rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-soft); font-size: 1.1rem; font-weight: 600; white-space: nowrap; }
+.page-tabs button:hover { color: var(--text-heading); }
+.page-tabs button[aria-selected="true"] { border-bottom-color: var(--brand); color: var(--text-heading); }
+.page-tabs button:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+@media (max-width: 575.98px) { .page-tabs button { flex: 1; justify-content: center; padding: .75rem .6rem; font-size: 1rem; } }

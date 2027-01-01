@@ -204,10 +204,10 @@
       radios.forEach(function (radio) { if (radio.checked) { stars = Number(radio.value); } });
       var text = comment.value.trim();
       if (stars < 1 || stars > 5 || Math.floor(stars) !== stars) {
-        showError('Vui lòng chọn từ 1 đến 5 sao.', radios[0]);
+        showError('Bạn chấm từ 1 đến 5 sao nhé.', radios[0]);
         return;
       }
-      if (!text) { showError('Vui lòng nhập bình luận về sách.', comment); return; }
+      if (!text) { showError('Bạn chưa nhập bình luận về sách.', comment); return; }
       if (text.length > 2000) { showError('Bình luận không được dài quá 2000 ký tự.', comment); return; }
       var files = selectedMedia.map(function (attachment) { return attachment.file; });
       var attachmentError = mediaError(files);
@@ -229,7 +229,7 @@
         }).catch(function (err) {
           setSaving(false);
           if (OB.auth.handleAuthError(err, OB.ROLE_CUSTOMER)) { return; }
-          showError(err.message || 'Chưa thể gửi đánh giá. Vui lòng thử lại.');
+          showError(err.message || 'Chưa thể gửi đánh giá. Bạn thử lại nhé.');
         });
     });
   }

@@ -32,7 +32,7 @@ public class ReviewMediaUploadService {
     private static final Set<String> MP4_BRANDS = Set.of("isom", "iso2", "iso3", "iso4", "iso5",
             "iso6", "iso7", "iso8", "iso9", "mp41", "mp42", "avc1", "dash", "M4V ", "MSNV");
     private static final String INVALID_MEDIA =
-            "Vui lòng chọn ảnh JPG, PNG, WebP hoặc video MP4, WebM hợp lệ";
+            "Chỉ nhận ảnh JPG, PNG, WebP hoặc video MP4, WebM";
 
     private final Cloudinary cloudinary;
 
@@ -40,7 +40,7 @@ public class ReviewMediaUploadService {
         return uploadTo(files, "bookloop/reviews/" + maCTDH);
     }
 
-    /** Dùng chung cho đánh giá và bài đăng của cửa hàng: kiểm tra tệp rồi tải lên thư mục chỉ định. */
+    /** Đánh giá và bài đăng đều dùng: kiểm tra file rồi đẩy lên thư mục chỉ định */
     public List<UploadedMedia> uploadTo(List<MultipartFile> files, String folder) {
         if (files == null || files.isEmpty()) {
             return List.of();
@@ -49,7 +49,7 @@ public class ReviewMediaUploadService {
         if (cloudinary.config == null || blank(cloudinary.config.cloudName)
                 || blank(cloudinary.config.apiKey) || blank(cloudinary.config.apiSecret)) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Dịch vụ tải ảnh/video chưa được cấu hình. Vui lòng liên hệ quản trị viên");
+                    "Dịch vụ tải ảnh/video chưa được cấu hình. Bạn liên hệ quản trị viên nhé");
         }
         var attempted = new ArrayList<UploadedMedia>();
         var uploaded = new ArrayList<UploadedMedia>();
@@ -256,7 +256,7 @@ public class ReviewMediaUploadService {
 
     private ResponseStatusException uploadFailed() {
         return new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                "Không tải được ảnh/video lên Cloudinary. Vui lòng thử lại");
+                "Không tải được ảnh/video lên Cloudinary. Bạn thử lại nhé");
     }
 
     private record ValidatedMedia(byte[] content, String resourceType, String loaiMedia) {

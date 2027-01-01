@@ -1,12 +1,10 @@
 /*
- * Ô chọn Tỉnh/Thành phố và Phường/Xã dùng chung (đăng ký cửa hàng, sửa thông tin cửa hàng).
- * Danh sách lấy từ /api/locations và được nhớ lại trong trang để không gọi lặp.
+ * Ô chọn tỉnh và xã, dùng ở chỗ đăng ký và sửa cửa hàng. Tải một lần rồi nhớ lại.
  *
- * Cách dùng:
  *   var picker = BookLoop.locations.attach(provinceSelect, wardSelect);
- *   picker.ready                 -> Promise, xong khi đã nạp danh sách tỉnh
- *   picker.setValue(maTinh, maXa) -> Promise, chọn sẵn (dùng khi sửa thông tin)
- *   picker.value()               -> { maTinh: Number|null, maXa: Number|null }
+ *   picker.ready                  -> xong khi có danh sách tỉnh
+ *   picker.setValue(maTinh, maXa) -> chọn sẵn khi sửa
+ *   picker.value()                -> { maTinh, maXa }, chưa chọn thì null
  */
 (function () {
   'use strict';
@@ -101,7 +99,7 @@
     });
 
     provinceSelect.addEventListener('change', function () {
-      showWards(provinceSelect.value).catch(function () { /* đã hiện trong ô chọn */ });
+      showWards(provinceSelect.value).catch(function () { });
     });
 
     return {

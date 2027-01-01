@@ -15,9 +15,6 @@
     var BASE_URL = '/api/profile/addresses';
 
 
-    // =========================
-    // DOM
-    // =========================
 
     var addressList = document.getElementById('addressList');
     var addressLoading = document.getElementById('addressLoading');
@@ -54,9 +51,6 @@
     var addresses = [];
 
 
-    // =========================
-    // ALERT
-    // =========================
 
     function showAlert(message, type) {
 
@@ -82,9 +76,6 @@
     }
 
 
-    // =========================
-    // AUTH ERROR
-    // =========================
 
     function handleAuthError(error) {
 
@@ -101,9 +92,6 @@
     }
 
 
-    // =========================
-    // LOAD
-    // =========================
 
     function loadAddresses() {
 
@@ -144,9 +132,6 @@
     }
 
 
-    // =========================
-    // RENDER LIST
-    // =========================
 
     function renderAddresses() {
 
@@ -176,9 +161,6 @@
     }
 
 
-    // =========================
-    // ADDRESS CARD
-    // =========================
 
     function createAddressCard(address) {
 
@@ -189,7 +171,6 @@
             (address.laMacDinh ? ' default' : '');
 
 
-        // HEADER
         var header = document.createElement('div');
 
         header.className =
@@ -253,7 +234,6 @@
         card.appendChild(header);
 
 
-        // ADDRESS
         var addressText = document.createElement('div');
 
         addressText.className =
@@ -276,14 +256,12 @@
         card.appendChild(addressText);
 
 
-        // ACTIONS
         var actions = document.createElement('div');
 
         actions.className =
             'address-actions';
 
 
-        // SET DEFAULT
         if (!address.laMacDinh) {
 
             var defaultButton =
@@ -315,7 +293,6 @@
         }
 
 
-        // EDIT
         var editButton =
             document.createElement('button');
 
@@ -342,7 +319,6 @@
         actions.appendChild(editButton);
 
 
-        // DELETE
         var deleteButton =
             document.createElement('button');
 
@@ -378,9 +354,6 @@
     }
 
 
-    // =========================
-    // RESET FORM
-    // =========================
 
     function resetForm() {
 
@@ -400,9 +373,6 @@
     }
 
 
-    // =========================
-    // OPEN CREATE MODAL
-    // =========================
 
     function openCreateModal() {
 
@@ -418,9 +388,6 @@
     );
 
 
-    // =========================
-    // OPEN EDIT MODAL
-    // =========================
 
     function openEditModal(address) {
 
@@ -463,9 +430,6 @@
     }
 
 
-    // =========================
-    // VALIDATE
-    // =========================
 
     function validateForm() {
 
@@ -573,9 +537,6 @@
     }
 
 
-    // =========================
-    // SAVE
-    // =========================
 
     addressForm.addEventListener(
         'submit',
@@ -686,9 +647,6 @@
     );
 
 
-    // =========================
-    // SET DEFAULT
-    // =========================
 
     function setDefaultAddress(id) {
 
@@ -726,9 +684,6 @@
     }
 
 
-    // =========================
-    // DELETE
-    // =========================
 
     function deleteAddress(id) {
 
@@ -799,9 +754,6 @@
     }
 
 
-    // =========================
-    // LOADING BUTTON
-    // =========================
 
     function setSaveLoading(loading) {
 
@@ -829,9 +781,6 @@
     }
 
 
-    // =========================
-    // MODAL EVENTS
-    // =========================
 
     addressModalElement.addEventListener(
         'hidden.bs.modal',
@@ -843,9 +792,6 @@
     );
 
 
-    // =========================
-    // START
-    // =========================
 
     loadAddresses();
 

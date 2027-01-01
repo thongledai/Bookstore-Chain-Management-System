@@ -1,4 +1,4 @@
-// Danh sách ngân hàng dùng cho các ô chọn tài khoản nhận tiền. Mã là BIN 6 số của Napas, đúng thứ VietQR cần.
+// Danh sách ngân hàng, mã là BIN 6 số mà VietQR dùng
 (function () {
   'use strict';
 
@@ -29,11 +29,11 @@
     for (var i = 0; i < BANKS.length; i++) {
       if (BANKS[i].bin === String(bin)) { return BANKS[i].name; }
     }
-    // Mã lạ (ví dụ ngân hàng của người chuyển không có trong danh sách) thì hiện nguyên mã.
+    // Không có trong danh sách thì hiện luôn mã
     return bin ? 'Ngân hàng ' + bin : '';
   }
 
-  // Điền các lựa chọn vào một thẻ <select>; giữ lại mã đang chọn kể cả khi nó không nằm trong danh sách.
+  // Điền vào thẻ <select>, mã đang chọn mà không có trong danh sách thì vẫn giữ
   function fill(select, selected) {
     var current = selected ? String(selected) : '';
     var html = '<option value="">Chọn ngân hàng</option>';

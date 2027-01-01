@@ -1,4 +1,4 @@
-// Trang Tổng quan của cổng Quản lý: 5 thẻ KPI bấm được, hàng đợi 5 việc mới nhất, dòng tiền tháng, đối tác vận chuyển.
+// Trang Tổng quan
 (function () {
   'use strict';
 
@@ -78,7 +78,7 @@
   function init() {
     if (!Auth.isLoggedIn()) { return; }
     var user = Auth.getUser();
-    if (!user || user.vaiTro !== 'QUAN_LY') { $('ovDenied').classList.remove('d-none'); return; }
+    if (!user || (user.vaiTro !== 'QUAN_LY' && user.vaiTro !== 'QUAN_TRI_VIEN')) { $('ovDenied').classList.remove('d-none'); return; }
     $('ovContent').classList.remove('d-none');
     $('ovRetry').addEventListener('click', load);
     $('ovRefresh').addEventListener('click', load);

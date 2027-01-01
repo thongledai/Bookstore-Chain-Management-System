@@ -41,7 +41,7 @@ public interface BookRepository extends JpaRepository<Book, Integer>, JpaSpecifi
     @EntityGraph(attributePaths = {"cuaHang", "tuaSach", "tuaSach.danhMuc"})
     Optional<Book> findOne(Specification<Book> specification);
 
-    /** Mỗi cửa hàng chỉ đăng một tựa sách một lần. */
+    /** Mỗi cửa hàng chỉ đăng một tựa một lần */
     boolean existsByCuaHang_MaCHAndTuaSach_MaTuaSach(Integer maCH, Integer maTuaSach);
 
     @Modifying(flushAutomatically = true)

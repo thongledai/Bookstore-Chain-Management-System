@@ -13,9 +13,6 @@
     var Auth = OB.auth;
 
 
-    // =========================================================
-    // CONSTANTS
-    // =========================================================
 
     var ROLE_LABELS = OB.roleLabels || {
 
@@ -67,9 +64,6 @@
     };
 
 
-    // =========================================================
-    // HELPERS
-    // =========================================================
 
     function escape(value) {
 
@@ -250,9 +244,6 @@
     }
 
 
-    // =========================================================
-    // QUERY STRING
-    // =========================================================
 
     function readQueryParams() {
 
@@ -306,9 +297,6 @@
     }
 
 
-    // =========================================================
-    // FILTER
-    // =========================================================
 
     function buildFilterQuery() {
 
@@ -459,9 +447,6 @@
     }
 
 
-    // =========================================================
-    // LOAD
-    // =========================================================
 
     function loadAccounts() {
 
@@ -555,9 +540,6 @@
     }
 
 
-    // =========================================================
-    // STATISTICS
-    // =========================================================
 
     function calculateStats() {
 
@@ -625,9 +607,6 @@
     }
 
 
-    // =========================================================
-    // TABLE
-    // =========================================================
 
     function renderAccounts() {
 
@@ -745,7 +724,6 @@
         var actionButtons = '';
 
 
-        // View profile
 
         actionButtons +=
 
@@ -766,7 +744,7 @@
             '</a>';
 
 
-        // Thêm vai trò (tạo thêm một tài khoản cho cùng người dùng)
+        // Thêm vai trò
 
         actionButtons +=
 
@@ -794,7 +772,6 @@
             '</button>';
 
 
-        // Lock / unlock
 
         if (
             account.trangThai ===
@@ -1079,9 +1056,6 @@
     }
 
 
-    // =========================================================
-    // PAGINATION
-    // =========================================================
 
     function renderPagination() {
 
@@ -1369,9 +1343,6 @@
     }
 
 
-    // =========================================================
-    // CREATE ACCOUNT
-    // =========================================================
 
     function openCreateAccount() {
 
@@ -1683,14 +1654,11 @@
     }
 
 
-    // =========================================================
-    // THÊM VAI TRÒ
-    // Mỗi vai trò là một tài khoản riêng của cùng người dùng: thêm vai trò là tạo thêm một tài khoản,
-    // tài khoản đang có (cùng giỏ hàng, đơn hàng, cửa hàng gắn với nó) được giữ nguyên.
-    // =========================================================
+    // Mỗi vai trò là một tài khoản riêng. Thêm vai trò là tạo thêm tài khoản,
+    // tài khoản cũ giữ nguyên.
 
-    // Các vai trò người dùng này đã có, tính trên danh sách tài khoản đang tải.
-    // Danh sách có thể đang bị lọc nên chưa chắc đủ; máy chủ vẫn kiểm tra lại khi lưu.
+    // Người này đang có những vai trò nào, tính trên danh sách đang hiện.
+    // Đang lọc thì có thể thiếu, server sẽ kiểm lại lúc lưu.
     function rolesOfUser(
         maND
     ) {
@@ -1772,7 +1740,7 @@
         );
 
 
-        // Chỉ cho chọn những vai trò người dùng chưa có.
+        // Chỉ cho chọn vai trò chưa có
         var select =
             $('accountNewRole');
 
@@ -1947,9 +1915,6 @@
     }
 
 
-    // =========================================================
-    // LOCK
-    // =========================================================
 
     function openLockAccount(
         account
@@ -2149,9 +2114,6 @@
     }
 
 
-    // =========================================================
-    // UNLOCK
-    // =========================================================
 
     function unlockAccount(
         account
@@ -2250,14 +2212,10 @@
     }
 
 
-    // =========================================================
-    // EVENTS
-    // =========================================================
 
     function bindEvents() {
 
 
-        // FILTER
 
         $('accountsFilterForm')
             .addEventListener(
@@ -2270,10 +2228,7 @@
                     applyClientFilters();
 
 
-                    /*
-                     * Giữ URL đồng bộ để từ users.html
-                     * chuyển sang accounts vẫn giữ filter.
-                     */
+                    /* Giữ bộ lọc trên URL để từ trang người dùng qua đây không bị mất */
 
                     var params =
                         buildFilterQuery();
@@ -2304,7 +2259,6 @@
             );
 
 
-        // RESET
 
         $('btnResetAccountFilters')
             .addEventListener(
@@ -2342,7 +2296,6 @@
             );
 
 
-        // QUICK STATUS
 
         document
             .querySelectorAll(
@@ -2380,7 +2333,6 @@
             );
 
 
-        // CREATE
 
         $('btnOpenCreateAccount')
             .addEventListener(
@@ -2422,7 +2374,6 @@
             );
 
 
-        // CHANGE ROLE
 
         $('btnCloseChangeRole')
             .addEventListener(
@@ -2457,7 +2408,6 @@
             );
 
 
-        // LOCK
 
         $('btnCloseLockAccount')
             .addEventListener(
@@ -2492,7 +2442,6 @@
             );
 
 
-        // TABLE ACTIONS
 
         $('accountsRows')
             .addEventListener(
@@ -2581,7 +2530,6 @@
             );
 
 
-        // RETRY
 
         $('btnRetryAccounts')
             .addEventListener(
@@ -2590,7 +2538,6 @@
             );
 
 
-        // CLOSE MODAL WITH BACKDROP
 
         [
             'createAccountModal',
@@ -2623,7 +2570,6 @@
         );
 
 
-        // ESC
 
         document.addEventListener(
             'keydown',
@@ -2692,9 +2638,6 @@
     }
 
 
-    // =========================================================
-    // INIT
-    // =========================================================
 
     function init() {
 

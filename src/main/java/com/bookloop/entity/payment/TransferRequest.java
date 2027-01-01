@@ -11,8 +11,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Một khoản tiền sàn phải chuyển đi: hoàn cho khách hoặc chi cho cửa hàng.
- * Hệ thống không tự chuyển được tiền; Quản lý chuyển khoản bằng tài khoản của sàn rồi đánh dấu ở đây.
+ * Tiền sàn phải chuyển đi: hoàn cho khách hoặc chi cho cửa hàng.
+ * Code không tự chuyển tiền được, Quản lý chuyển xong thì vào đánh dấu.
  */
 @Entity
 @Table(
@@ -38,7 +38,7 @@ public class TransferRequest {
     @Column(name = "loai", nullable = false, length = 30)
     private String loai;
 
-    // Đơn hàng con phát sinh khoản này. Trống khi hoàn tiền cho một phiên không tạo được đơn.
+    // Đơn liên quan, trống nếu tiền về mà không tạo được đơn
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_dhch", referencedColumnName = "ma_dhch")
     private StoreOrder donHangCuaHang;
@@ -47,12 +47,12 @@ public class TransferRequest {
     @JoinColumn(name = "ma_phien", referencedColumnName = "ma_phien")
     private PaymentSession phien;
 
-    // Giao dịch tiền vào phải hoàn lại. Dùng để không lập hai khoản hoàn cho cùng một giao dịch.
+    // Giao dịch phải hoàn, lưu lại để khỏi hoàn hai lần
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_giao_dich", referencedColumnName = "ma_giao_dich")
     private BankTransaction giaoDichNganHang;
 
-    // Khách được hoàn tiền, hoặc chủ của cửa hàng được chi tiền.
+    // Khách hoặc chủ cửa hàng nhận tiền
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_nd_nhan", referencedColumnName = "ma_nd", nullable = false)
     private User nguoiNhan;
@@ -64,7 +64,7 @@ public class TransferRequest {
     @Column(name = "trang_thai", nullable = false, length = 30)
     private String trangThai;
 
-    // Tài khoản nhận của khách (chỉ dùng cho hoàn tiền). Tài khoản của cửa hàng đọc từ bảng cua_hang.
+    // Chỉ dùng cho hoàn tiền khách. Tài khoản cửa hàng thì đọc từ cua_hang.
     @Column(name = "ma_ngan_hang", length = 20)
     private String maNganHang;
 
@@ -83,11 +83,11 @@ public class TransferRequest {
     @JoinColumn(name = "ma_tk_xu_ly", referencedColumnName = "ma_tk")
     private Account nguoiXuLy;
 
-    // Mã đợt chi gộp (DC...) khi Quản lý chi nhiều đơn của một cửa hàng bằng một lần chuyển khoản.
+    // Mã đợt (DC...) khi gộp nhiều đơn của một cửa hàng vào một lần chuyển
     @Column(name = "ma_dot_chi", length = 20)
     private String maDotChi;
 
-    // Chỉ có ở khoản chi cho cửa hàng: từ thời điểm này mới được chuyển từ TAM_GIU sang CHO_XU_LY.
+    // Chỉ tiền chi cửa hàng mới có: qua mốc này mới chuyển từ TAM_GIU sang CHO_XU_LY
     @Column(name = "giu_den")
     private LocalDateTime giuDen;
 

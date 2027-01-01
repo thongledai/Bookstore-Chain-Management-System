@@ -11,7 +11,7 @@ import java.util.List;
 @Setter
 public class ApplyVoucherRequest {
 
-    @NotEmpty(message = "Vui lòng chọn ít nhất một sản phẩm để đặt hàng")
+    @NotEmpty(message = "Bạn chưa chọn cuốn nào để đặt hàng")
     private List<Integer> maCTGioHangs;
 
     @Size(max = 50, message = "Mã voucher tối đa 50 ký tự")

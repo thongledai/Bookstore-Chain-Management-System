@@ -23,13 +23,12 @@ import java.util.stream.Collectors;
 public class AdminReportService {
 
     /*
-     * Quy tắc doanh thu sàn (khớp OrderSettlementService):
-     * - Đơn vị đếm là đơn của từng cửa hàng (StoreOrder), không phải đơn tổng.
-     * - Chỉ tính đơn DA_GIAO. Đơn hủy và đơn hoàn trả không được tính;
-     *   khi hoàn trả, hoa hồng của đơn cũng đã bị đưa về 0.
-     * - GMV = tienHangCH (chưa trừ giảm giá, không gồm phí vận chuyển).
-     * - Hoa hồng = commissionTien, được chốt lúc giao thành công. Đây là doanh thu của sàn.
-     * - Mốc thời gian là ngayGiao.
+     * Cách tính doanh thu sàn (giống OrderSettlementService):
+     * - Đếm theo đơn của từng cửa hàng, không đếm đơn tổng.
+     * - Chỉ tính DA_GIAO. Hủy và hoàn trả thì bỏ, hoa hồng lúc đó cũng về 0.
+     * - GMV = tienHangCH, chưa trừ giảm giá, không gồm phí ship.
+     * - Hoa hồng = commissionTien, chốt lúc giao xong. Đây là tiền sàn thu được.
+     * - Tính theo ngày giao (ngayGiao).
      */
     private static final String DON_DA_GIAO = OrderStatus.DA_GIAO.name();
 
@@ -38,9 +37,7 @@ public class AdminReportService {
 
     private final AdminReportRepository adminReportRepository;
 
-    /**
-     * Cả hai ngày đều tính vào kỳ. Bỏ trống cả hai thì lấy 30 ngày gần nhất, tính đến hôm nay.
-     */
+    /** Tính cả hai đầu. Không chọn ngày thì lấy 30 ngày gần nhất. */
     @Transactional(readOnly = true)
     public AdminRevenueReportResponse getRevenue(LocalDate tuNgay, LocalDate denNgay) {
 

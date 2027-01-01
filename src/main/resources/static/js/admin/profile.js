@@ -30,6 +30,9 @@
 
     var profile = null;
     var busy = false;
+    var avatarFile = null;
+    var avatarUrl = '';
+    var previewUrl = null;
 
     function show(id) { $(id).classList.remove('hidden'); }
     function hide(id) { $(id).classList.add('hidden'); }
@@ -101,15 +104,57 @@
             }).join('')
             : '<span class="text-xs text-text-muted">Chưa có vai trò</span>';
 
-        if (profile.avatarUrl) {
-            $('profileAvatar').src = profile.avatarUrl;
-            $('profileAvatar').classList.remove('hidden');
-            $('profileAvatarPlaceholder').classList.add('hidden');
+        showAvatar(profile.avatarUrl);
+    }
+
+    function showAvatar(url) {
+        if (url) {
+            $('profileAvatar').src = url;
         } else {
             $('profileAvatar').removeAttribute('src');
-            $('profileAvatar').classList.add('hidden');
-            $('profileAvatarPlaceholder').classList.remove('hidden');
         }
+        $('profileAvatar').classList.toggle('hidden', !url);
+        $('profileAvatarPlaceholder').classList.toggle('hidden', !!url);
+        $('editAvatarRemove').classList.toggle('hidden', !url);
+    }
+
+    function resetAvatar(url) {
+        if (previewUrl) { URL.revokeObjectURL(previewUrl); }
+        previewUrl = null;
+        avatarFile = null;
+        avatarUrl = url || '';
+        $('editAvatarFile').value = '';
+        hide('editAvatarError');
+        showAvatar(avatarUrl);
+    }
+
+    function chooseAvatar() {
+        var file = $('editAvatarFile').files[0];
+        if (!file) { resetAvatar(profile.avatarUrl); return; }
+        var message = !/^image\/(jpeg|png|webp)$/.test(file.type) ? 'Chỉ nhận ảnh JPG, PNG hoặc WebP.'
+            : !file.size || file.size > 10 * 1024 * 1024 ? 'Ảnh không được trống và không vượt quá 10 MB.' : '';
+        if (!message) {
+            if (previewUrl) { URL.revokeObjectURL(previewUrl); }
+            avatarFile = file;
+            previewUrl = URL.createObjectURL(file);
+            hide('editAvatarError');
+            showAvatar(previewUrl);
+            return;
+        }
+        resetAvatar(profile.avatarUrl);
+        text('editAvatarError', message);
+        show('editAvatarError');
+    }
+
+    function uploadAvatar() {
+        if (!avatarFile) { return Promise.resolve(avatarUrl || null); }
+        var data = new FormData();
+        data.append('file', avatarFile, avatarFile.name);
+        return OB.request('POST', '/api/profile/avatar', data).then(function (result) {
+            avatarUrl = result.avatarUrl;
+            avatarFile = null;
+            return avatarUrl;
+        });
     }
 
     function renderPersonal() {
@@ -122,7 +167,7 @@
             $('editProfileButton').classList.remove('hidden');
             $('editHoTen').value = profile.hoTen || '';
             $('editPhone').value = profile.soDienThoai || '';
-            $('editAvatarUrl').value = profile.avatarUrl || '';
+            resetAvatar(profile.avatarUrl);
             $('editTieuSu').value = profile.tieuSu || '';
             updateBioCounter();
         } else {
@@ -255,10 +300,11 @@
         if (emailNode) {
             emailNode.textContent = email;
         }
-        var avatarNode = $('adminSidebarAvatar');
-        if (avatarNode && profile.avatarUrl) {
-            avatarNode.innerHTML = '<img src="' + escape(profile.avatarUrl) + '" class="h-full w-full object-cover" alt="Ảnh đại diện">';
-        }
+        document.querySelectorAll('[data-admin-avatar]').forEach(function (holder) {
+            holder.innerHTML = profile.avatarUrl
+                ? '<img src="' + escape(profile.avatarUrl) + '" class="h-full w-full object-cover" alt="Ảnh đại diện">'
+                : '<span class="material-symbols-outlined text-on-chrome text-[18px]">person</span>';
+        });
     }
 
     function updateBioCounter() {
@@ -321,7 +367,7 @@
                 renderStore();
                 renderAddresses();
                 renderActivities();
-                // Chỉ khi xem hồ sơ của chính mình: ở /admin/users/{id}, profile là của người đang được xem.
+                // Chỉ khi xem hồ sơ của mình, ở /admin/users/{id} thì là của người khác
                 if (isSelf) {
                     renderAdminIdentity();
                 }
@@ -351,12 +397,15 @@
         $('saveEditButton').disabled = true;
         $('saveEditButton').textContent = 'Đang lưu...';
 
-        OB.request('PUT', '/api/profile', {
-            hoTen: $('editHoTen').value.trim(),
-            soDienThoai: $('editPhone').value.trim() || null,
-            avatarUrl: $('editAvatarUrl').value.trim() || null,
-            tieuSu: $('editTieuSu').value.trim() || null
-        })
+        uploadAvatar()
+            .then(function (url) {
+                return OB.request('PUT', '/api/profile', {
+                    hoTen: $('editHoTen').value.trim(),
+                    soDienThoai: $('editPhone').value.trim() || null,
+                    avatarUrl: url,
+                    tieuSu: $('editTieuSu').value.trim() || null
+                });
+            })
             .then(function () {
                 window.AdminUI.notify('Cập nhật hồ sơ thành công.', 'success');
                 setEditMode(false);
@@ -404,6 +453,8 @@
         $('editProfileButton').addEventListener('click', function () { setEditMode(true); });
         $('cancelEditButton').addEventListener('click', function () { setEditMode(false); renderPersonal(); });
         $('editTieuSu').addEventListener('input', updateBioCounter);
+        $('editAvatarFile').addEventListener('change', chooseAvatar);
+        $('editAvatarRemove').addEventListener('click', function () { resetAvatar(''); });
         $('editProfileForm').addEventListener('submit', saveProfile);
         $('profileRetry').addEventListener('click', loadProfile);
 

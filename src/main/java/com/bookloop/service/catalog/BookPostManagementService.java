@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-/** Cửa hàng đăng, sửa, xóa bài của mình; quản lý duyệt hoặc gỡ bài. */
+/** Cửa hàng đăng, sửa, xóa bài. Quản lý duyệt hoặc gỡ. */
 @Service
 @RequiredArgsConstructor
 public class BookPostManagementService {
@@ -52,13 +52,17 @@ public class BookPostManagementService {
     private final BusinessNotificationService businessNotificationService;
     private final ApplicationEventPublisher eventPublisher;
 
-    // ---------------- Cửa hàng ----------------
+    // Cửa hàng
 
     @Transactional(readOnly = true)
-    public PageResponse<BookPostResponse> myPosts(int page, int size) {
+    public PageResponse<BookPostResponse> myPosts(PostType loai, int page, int size) {
         Store store = myStore();
         BookPostService.checkPage(page, size, 50);
-        return PageResponse.of(postRepository.findAll(BookPostSpecifications.ofStore(store.getMaCH()),
+        var spec = BookPostSpecifications.ofStore(store.getMaCH());
+        if (loai != null) {
+            spec = spec.and(BookPostSpecifications.ofType(loai));
+        }
+        return PageResponse.of(postRepository.findAll(spec,
                         PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "maBaiDang")))
                 .map(p -> BookPostResponse.from(p, false, true)));
     }
@@ -71,7 +75,7 @@ public class BookPostManagementService {
         return save(post, store);
     }
 
-    /** Sửa nội dung thì bài quay về chờ duyệt. Không gửi video mới thì giữ video cũ. */
+    /** Sửa bài thì phải duyệt lại. Không chọn video mới thì giữ video cũ. */
     @Transactional
     public BookPostResponse update(Integer maBaiDang, BookPostRequest request) {
         Store store = myActiveStore();
@@ -118,12 +122,15 @@ public class BookPostManagementService {
             throw new BusinessException("Bài Lật thử sách không kèm video");
         }
         if (laVideo && video == null && post.getVideoUrl() == null) {
-            throw new BusinessException("Vui lòng chọn video MP4 hoặc WebM");
+            throw new BusinessException("Chỉ nhận video MP4 hoặc WebM");
         }
         post.setSach(book);
         post.setLoai(request.kieu().getLoai());
         post.setKieu(request.kieu());
         post.setTieuDe(request.tieuDe().strip());
+        if (request.kieu().getLoai() == PostType.VIDEO && request.noiDung().strip().length() > 600) {
+            throw new BusinessException("Mô tả video tối đa 600 ký tự");
+        }
         post.setNoiDung(request.noiDung().strip());
         if (video != null) {
             replaceVideo(post, video, store);
@@ -133,7 +140,7 @@ public class BookPostManagementService {
     private void replaceVideo(BookPost post, MultipartFile file, Store store) {
         String ten = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!ten.endsWith(".mp4") && !ten.endsWith(".webm")) {
-            throw new BusinessException("Vui lòng chọn video MP4 hoặc WebM");
+            throw new BusinessException("Chỉ nhận video MP4 hoặc WebM");
         }
         UploadedMedia cu = videoOf(post);
         UploadedMedia moi = mediaUploadService.uploadTo(List.of(file), "bookloop/posts/" + store.getMaCH()).get(0);
@@ -148,7 +155,7 @@ public class BookPostManagementService {
                 : new UploadedMedia("VIDEO", post.getVideoUrl(), post.getVideoPublicId(), "video");
     }
 
-    /** Xóa tệp trên Cloudinary khi giao dịch kết thúc: tệp cũ khi lưu thành công, tệp mới khi lưu thất bại. */
+    /** Dọn file trên Cloudinary: lưu được thì xóa file cũ, lưu hỏng thì xóa file mới */
     private void cleanupAfter(UploadedMedia media, boolean khiThanhCong) {
         if (media == null) {
             return;
@@ -184,9 +191,9 @@ public class BookPostManagementService {
         return post;
     }
 
-    // ---------------- Quản lý ----------------
+    // Quản lý
 
-    /** Bài chờ duyệt (cũ trước), sau đó là các bài đang hiển thị gần đây để gỡ khi cần. */
+    /** Bài chờ duyệt lên trước, rồi tới mấy bài đang hiện để gỡ khi cần */
     @Transactional(readOnly = true)
     public List<BookPostResponse> forModeration() {
         storeAccess.requireModerator();
@@ -212,7 +219,7 @@ public class BookPostManagementService {
         return BookPostResponse.from(post, false, true);
     }
 
-    /** Dùng cho cả từ chối bài chờ duyệt lẫn gỡ bài đang hiển thị. */
+    /** Từ chối bài mới hay gỡ bài đang hiện đều dùng hàm này */
     @Transactional
     public BookPostResponse reject(Integer maBaiDang, String lyDo) {
         storeAccess.requireModerator();

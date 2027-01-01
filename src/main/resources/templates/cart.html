@@ -31,7 +31,7 @@
     <div id="cartWrongRole" class="panel text-center py-5 d-none">
         <i class="bi bi-person-lock fs-1 text-muted"></i>
         <p class="mt-3 mb-3">Giỏ hàng chỉ dành cho tài khoản khách hàng.<br>
-            Vui lòng đăng xuất và đăng nhập bằng tài khoản khách hàng.</p>
+            Bạn đăng nhập lại bằng tài khoản khách hàng nhé.</p>
         <a href="#" class="btn btn-outline-brown" data-action="logout">Đăng xuất</a>
     </div>
 
@@ -180,7 +180,7 @@
         show('cartContent');
     }
 
-    // Lần đầu: chọn sẵn mọi sản phẩm mua được. Các lần sau: giữ lựa chọn, bỏ dòng đã xóa/không còn mua được.
+    // Lần đầu tích sẵn hết. Lần sau giữ như cũ, bỏ dòng đã xóa hoặc hết hàng.
     function syncSelection(cart) {
         var valid = {};
         cart.items.forEach(function (it) {
@@ -311,13 +311,13 @@
         e.preventDefault();
         var ids = selectedItems().map(function (it) { return it.maCTGioHang; });
         if (!ids.length) {
-            showAlert('Vui lòng tích chọn ít nhất một sản phẩm để đặt hàng.');
+            showAlert('Bạn chưa tích cuốn nào để đặt hàng.');
             return;
         }
         try {
             window.sessionStorage.setItem(SELECTED_KEY, JSON.stringify(ids));
         } catch (err) {
-            showAlert('Trình duyệt không cho lưu lựa chọn. Vui lòng bật lưu trữ phiên (sessionStorage) rồi thử lại.');
+            showAlert('Trình duyệt không cho lưu lựa chọn. Bạn bật lưu trữ phiên (sessionStorage) rồi thử lại nhé.');
             return;
         }
         window.location.href = '/checkout';

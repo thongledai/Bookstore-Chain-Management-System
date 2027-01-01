@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Cửa hàng chủ động kéo trạng thái vận đơn mới nhất (không chờ chu kỳ đồng bộ).
- * Tách riêng khỏi StoreOrderController để không sửa module order.
+ * Cửa hàng bấm để lấy trạng thái mới nhất, khỏi chờ tới lượt tự cập nhật.
+ * Tách ra khỏi StoreOrderController cho đỡ đụng phần đơn hàng.
  */
 @RestController
 @RequestMapping("/api/store/orders")
@@ -28,7 +28,7 @@ public class StoreShipmentSyncController {
     @PostMapping("/{maDHCH}/sync-shipping")
     public ApiResponse<SellerOrderResponse> syncShipping(@PathVariable Integer maDHCH) {
         Integer maND = storeAccess.requireOwner();
-        findMyOrder(maND, maDHCH); // kiểm tra đơn thuộc cửa hàng của mình
+        findMyOrder(maND, maDHCH); // Đơn phải là của cửa hàng mình
         shipmentTrackingService.pullLatest(maDHCH);
         return ApiResponse.success(findMyOrder(maND, maDHCH));
     }

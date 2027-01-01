@@ -33,7 +33,7 @@ public class BookPostComment {
     @Column(name = "noi_dung", nullable = false, length = 500)
     private String noiDung;
 
-    /** Bình luận do chính cửa hàng đăng bài viết bằng tài khoản cửa hàng: hiện tên cửa hàng thay tên người. */
+    /** Cửa hàng tự bình luận dưới bài của mình thì hiện tên cửa hàng */
     @Column(name = "la_cua_hang", nullable = false)
     private boolean laCuaHang;
 

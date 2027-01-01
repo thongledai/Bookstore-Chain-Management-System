@@ -10,7 +10,7 @@ public final class BookPostSpecifications {
     private BookPostSpecifications() {
     }
 
-    /** Bài đã duyệt và cuốn sách của bài vẫn đang được bán công khai. */
+    /** Bài đã duyệt và sách của bài vẫn đang bán */
     public static Specification<BookPost> publicVisible() {
         String duyet = ApprovalStatus.DA_DUYET.name();
         String ban = SaleStatus.DANG_BAN.name();

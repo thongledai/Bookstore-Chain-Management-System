@@ -30,19 +30,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Xử lý một giao dịch ngân hàng do Casso báo về: ghi sổ, tìm phiên thanh toán, tạo đơn hàng.
+ * Casso báo có tiền thì vào đây: ghi sổ, tìm phiên, tạo đơn.
  *
- *   Tình huống                                          | Kết quả
- *   Casso gửi lại giao dịch đã xử lý xong               | bỏ qua
- *   không phải tiền vào, hoặc nội dung không có mã phiên | KHONG_KHOP, chỉ ghi sổ
- *   đủ tiền, tạo được đơn                               | KHOP, đơn CHUYEN_KHOAN đã thanh toán
- *   thiếu tiền, hết hàng, giá hoặc giỏ đã đổi            | CAN_HOAN_TIEN, lập khoản hoàn đúng số đã nhận
- *   phiên đã được trả bằng một giao dịch khác            | CAN_HOAN_TIEN, lập khoản hoàn
+ *   Chuyện gì                                | Xử lý
+ *   Casso gửi lại cái đã xong                | bỏ qua
+ *   không phải tiền vào, hoặc thiếu mã phiên | KHONG_KHOP, chỉ ghi sổ
+ *   đủ tiền, tạo được đơn                    | KHOP, đơn đã thanh toán
+ *   thiếu tiền, hết hàng, giá hoặc giỏ đổi   | CAN_HOAN_TIEN, hoàn đúng số đã nhận
+ *   phiên này đã trả bằng giao dịch khác     | CAN_HOAN_TIEN, hoàn lại
  *
- * Phiên đã hết hạn hoặc khách đã hủy mà tiền vẫn về thì vẫn thử tạo đơn: còn hàng là khách có đơn.
+ * Phiên hết hạn hoặc khách đã hủy mà tiền vẫn về thì cứ thử tạo đơn, còn hàng là có đơn.
  *
- * Lớp này không tự mở giao dịch database bao ngoài: việc tạo đơn chạy trong một giao dịch riêng để khi
- * nó thất bại và bị hủy, bước chuyển sang hoàn tiền vẫn ghi được ở giao dịch kế tiếp.
+ * Tạo đơn chạy trong transaction riêng. Nó có hỏng và rollback thì bước ghi hoàn tiền phía sau vẫn lưu được.
  */
 @Slf4j
 @Service
@@ -68,7 +67,7 @@ public class PaymentConfirmationService {
     private final MembershipService membershipService;
     private final MysteryOrderService mysteryOrderService;
     private final MembershipPeriodRepository membershipPeriodRepository;
-    // Luôn mở giao dịch database mới, kể cả khi nơi gọi đang có sẵn một giao dịch.
+    // Lúc nào cũng mở transaction mới, kể cả bên gọi đang có sẵn
     private final TransactionTemplate transactionTemplate;
 
     public PaymentConfirmationService(
@@ -100,7 +99,7 @@ public class PaymentConfirmationService {
         this.transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
-    /** Một giao dịch trên tài khoản của sàn, đã tách khỏi định dạng riêng của Casso. */
+    /** Giao dịch đã tách khỏi kiểu dữ liệu của Casso */
     public record IncomingTransaction(
             String maGiaoDichCong,
             String maThamChieu,
@@ -114,7 +113,7 @@ public class PaymentConfirmationService {
     ) {
     }
 
-    /** Trả về null khi giao dịch này đã được xử lý xong từ trước. */
+    /** null là giao dịch này xử lý rồi */
     public ReconciliationResult process(IncomingTransaction giaoDich) {
         Integer maGiaoDich = ghiSo(giaoDich);
         if (maGiaoDich == null) {
@@ -134,15 +133,15 @@ public class PaymentConfirmationService {
             String ghiChu = transactionTemplate.execute(status -> taoDon(maPhien, giaoDich));
             return ketThuc(maGiaoDich, maPhien, ReconciliationResult.KHOP, ghiChu);
         } catch (BusinessException ex) {
-            // Giao dịch tạo đơn đã bị hủy trọn vẹn; ghi nhận việc phải hoàn tiền ở một giao dịch mới.
+            // Đơn đã rollback, ghi việc hoàn tiền sang transaction mới
             transactionTemplate.executeWithoutResult(status -> chuyenSangHoanTien(maPhien, maGiaoDich, ex.getMessage()));
             return ketThuc(maGiaoDich, maPhien, ReconciliationResult.CAN_HOAN_TIEN, ex.getMessage());
         }
     }
 
     /**
-     * Ghi giao dịch vào sổ. Mã Casso là duy nhất nên cùng một giao dịch chỉ được nhận một lần;
-     * riêng dòng còn DANG_XU_LY (lần trước lỗi giữa chừng) thì cho xử lý tiếp khi Casso gửi lại.
+     * Ghi vào sổ. Mã Casso không trùng nên mỗi giao dịch chỉ nhận một lần,
+     * trừ dòng còn DANG_XU_LY do lần trước lỗi giữa chừng thì cho làm tiếp.
      */
     private Integer ghiSo(IncomingTransaction giaoDich) {
         try {
@@ -167,7 +166,7 @@ public class PaymentConfirmationService {
                         .build()).getMaGiaoDich();
             });
         } catch (DataIntegrityViolationException ex) {
-            // Hai yêu cầu cùng một giao dịch đến đồng thời: yêu cầu kia đã ghi sổ và sẽ xử lý.
+            // Hai tin giống nhau tới cùng lúc, bên kia ghi rồi thì để bên kia xử lý
             return null;
         }
     }
@@ -177,7 +176,7 @@ public class PaymentConfirmationService {
                 .orElseThrow(() -> new BusinessException("Phiên thanh toán không còn tồn tại"));
 
         if (PaymentSessionStatus.DA_THANH_TOAN.name().equals(phien.getTrangThai())) {
-            // Chính giao dịch này đã tạo đơn ở lần gửi trước: không làm gì thêm.
+            // Giao dịch này đã tạo đơn rồi, khỏi làm gì
             if (paymentRepository.existsByMaGiaoDichCongAndLoaiGiaoDich(
                     giaoDich.maGiaoDichCong(), LOAI_GD_KHACH_CHUYEN_KHOAN)
                     || membershipPeriodRepository.existsByMaPhienAndMaGiaoDichCong(maPhien, giaoDich.maGiaoDichCong())) {
@@ -196,8 +195,8 @@ public class PaymentConfirmationService {
             return kichHoatHoiVien(phien, giaoDich);
         }
 
-        // Nhả hàng đang giữ rồi đặt hàng theo đúng luồng thường. Cùng một giao dịch database và sách đang bị
-        // khóa, nên không ai chen vào lấy được sách giữa hai bước.
+        // Nhả hàng đang giữ rồi đặt như bình thường. Vẫn cùng transaction và sách đang khóa
+        // nên không ai chen vào giữa được
         paymentSessionService.releaseStock(phien);
         Integer maND = phien.getNguoiMua().getMaND();
         OrderResponse donHang = Boolean.TRUE.equals(phien.getLaTuiMu())
@@ -248,7 +247,7 @@ public class PaymentConfirmationService {
         BankTransaction giaoDich = bankTransactionRepository.findById(maGiaoDich)
                 .orElseThrow(() -> new BusinessException("Giao dịch không còn tồn tại"));
 
-        // Phiên đã có đơn (khách trả hai lần) thì giữ nguyên đơn, chỉ hoàn giao dịch thừa.
+        // Có đơn rồi mà khách chuyển lần nữa thì chỉ hoàn lần sau
         if (!PaymentSessionStatus.DA_THANH_TOAN.name().equals(phien.getTrangThai())) {
             paymentSessionService.releaseStock(phien);
             paymentSessionService.restoreHolds(phien);
@@ -278,7 +277,7 @@ public class PaymentConfirmationService {
         return ketQua;
     }
 
-    // Ngân hàng hay chèn thêm chữ, dấu chấm, khoảng trắng quanh nội dung, nên bỏ hết ký tự lạ rồi mới dò mã.
+    // Ngân hàng hay chèn thêm chữ, dấu chấm, khoảng trắng nên bỏ hết ký tự lạ rồi mới tìm mã
     private Optional<Integer> timPhien(String noiDung) {
         if (noiDung == null) {
             return Optional.empty();
@@ -292,7 +291,7 @@ public class PaymentConfirmationService {
             if (phien.isPresent()) {
                 return phien.map(PaymentSession::getMaPhien);
             }
-            // Dò tiếp từ ký tự kế bên: mã thật có thể bắt đầu ngay trong một chuỗi trông giống mã.
+            // Nhích từng ký tự một, vì mã thật có thể nằm ngay trong một đoạn trông giống mã
             from = matcher.start() + 1;
         }
         return Optional.empty();

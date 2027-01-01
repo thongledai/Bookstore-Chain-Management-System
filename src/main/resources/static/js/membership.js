@@ -114,16 +114,46 @@
     $('mbBenefits').innerHTML = ticket('bi-truck', 'Miễn phí vận chuyển', '3 lượt mỗi tháng', benefit && benefit.freeship)
       + ticket('bi-ticket-perforated', 'Voucher 10.000 đ', '2 voucher mỗi tháng', benefit && benefit.voucher);
     $('mbBenefitText').textContent = benefit
-      ? 'Dùng đến ' + date(benefit.ketThuc) + ', không cộng sang tháng sau. Mã có sẵn trong mục Voucher sàn khi đặt hàng, mỗi đơn dùng một mã.'
+      ? 'Dùng đến ' + date(benefit.ketThuc) + ', không cộng sang tháng sau. Mã có sẵn trong mục Voucher sàn khi đặt hàng, một đơn dùng được cả mã freeship lẫn voucher 10.000 đ.'
       : 'Lượt không dùng hết sẽ không cộng sang tháng sau.';
   }
 
+  function isoDay(day) {
+    return day.getFullYear() + '-' + ('0' + (day.getMonth() + 1)).slice(-2) + '-' + ('0' + day.getDate()).slice(-2);
+  }
+
+  function yesterday() {
+    var day = new Date();
+    day.setDate(day.getDate() - 1);
+    return isoDay(day);
+  }
+
+  function showDay(iso) { return iso ? iso.slice(0, 10).split('-').reverse().join('/') : ''; }
+
+  function readDay(text) {
+    var parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
+    if (!parts) { return null; }
+    var day = new Date(Number(parts[3]), Number(parts[2]) - 1, Number(parts[1]));
+    if (day.getMonth() !== Number(parts[2]) - 1 || day.getDate() !== Number(parts[1])) { return null; }
+    var iso = isoDay(day);
+    return iso >= '1900-01-01' && iso <= yesterday() ? iso : null;
+  }
+
+  function maskDay(text) {
+    var clean = text.replace(/[.\-\s]/g, '/').replace(/[^\d/]/g, '').replace(/\/{2,}/g, '/');
+    if (/^\d{3,}$/.test(clean)) {
+      clean = clean.slice(0, 2) + '/' + clean.slice(2, 4) + (clean.length > 4 ? '/' + clean.slice(4) : '');
+    }
+    return /^(\d{2}|\d{1,2}\/\d{2})$/.test(clean) ? clean + '/' : clean.slice(0, 10);
+  }
+
   function birthdayForm(value, label) {
-    var today = new Date();
-    today.setDate(today.getDate() - 1);
-    return '<form id="mbBirthdayForm" class="mb-birthday-form"><div><label for="mbBirthdayInput" class="form-label">Ngày sinh của bạn</label>'
-      + '<input type="date" id="mbBirthdayInput" class="form-control" required min="1900-01-01" max="' + today.toISOString().slice(0, 10) + '" value="' + esc(value || '') + '"></div>'
-      + '<button type="submit" class="btn btn-outline-brown">' + label + '</button></form>';
+    return '<form id="mbBirthdayForm" class="mb-birthday-form" novalidate><div><label for="mbBirthdayInput" class="form-label">Ngày sinh của bạn</label>'
+      + '<div class="mb-date"><input type="text" id="mbBirthdayInput" class="form-control" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/yyyy" aria-describedby="mbBirthdayError" value="' + esc(showDay(value)) + '">'
+      + '<input type="date" id="mbBirthdayPicker" tabindex="-1" aria-hidden="true" min="1900-01-01" max="' + yesterday() + '" value="' + esc(value || '') + '">'
+      + '<button type="button" data-pick-day aria-label="Chọn ngày trên lịch"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div></div>'
+      + '<button type="submit" class="btn btn-outline-brown">' + label + '</button>'
+      + '<p id="mbBirthdayError" class="mb-date-error" role="alert"></p></form>';
   }
 
   function renderBirthday() {
@@ -277,6 +307,10 @@
       });
     } else if (gift) {
       openAddress({ gift: Number(gift.getAttribute('data-gift')) });
+    } else if (event.target.closest('[data-pick-day]')) {
+      var picker = $('mbBirthdayPicker');
+      picker.value = readDay($('mbBirthdayInput').value) || '';
+      if (picker.showPicker) { picker.showPicker(); } else { picker.focus(); picker.click(); }
     } else if (event.target.closest('[data-birthday]')) {
       openAddress({ birthday: true });
     } else if (copy && window.navigator.clipboard) {
@@ -286,11 +320,29 @@
     }
   }
 
+  function birthdayError(message) {
+    $('mbBirthdayError').textContent = message;
+    $('mbBirthdayInput').classList.toggle('is-invalid', !!message);
+  }
+
   $('memberPage').addEventListener('click', onClick);
+  $('memberPage').addEventListener('input', function (event) {
+    if (event.target.id !== 'mbBirthdayInput') { return; }
+    birthdayError('');
+    if (!/^delete/.test(event.inputType || '')) { event.target.value = maskDay(event.target.value); }
+  });
+  $('memberPage').addEventListener('change', function (event) {
+    if (event.target.id !== 'mbBirthdayPicker' || !event.target.value) { return; }
+    $('mbBirthdayInput').value = showDay(event.target.value);
+    birthdayError('');
+  });
   $('memberPage').addEventListener('submit', function (event) {
     if (event.target.id !== 'mbBirthdayForm') { return; }
     event.preventDefault();
-    run('PUT', '/birthday', { ngaySinh: $('mbBirthdayInput').value }, function (result) {
+    var day = readDay($('mbBirthdayInput').value);
+    birthdayError(day ? '' : 'Ngày sinh chưa đúng. Bạn nhập theo kiểu ngày/tháng/năm, ví dụ 10/01/2006.');
+    if (!day) { $('mbBirthdayInput').focus(); return; }
+    run('PUT', '/birthday', { ngaySinh: day }, function (result) {
       state = result;
       render();
       OB.toast('Đã lưu ngày sinh', 'success');

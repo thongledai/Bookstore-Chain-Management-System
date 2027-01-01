@@ -28,7 +28,7 @@
         <input type="hidden" th:field="*{size}">
 
         <div class="row g-4">
-            <!-- Bộ lọc sách -->
+            <!-- Bộ lọc -->
             <aside class="col-lg-3" aria-label="Bộ lọc sách">
                 <div class="filter-panel mb-3">
                     <h3>Tìm sách</h3>
@@ -100,7 +100,6 @@
                 </div>
             </aside>
 
-            <!-- Danh sách sách -->
             <section class="col-lg-9" aria-label="Kết quả tìm kiếm sách">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <p class="text-muted mb-0" th:text="|${books.totalElements} sách phù hợp|">0 sách phù hợp</p>

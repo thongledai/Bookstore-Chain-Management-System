@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record GiftRequest(
-        @NotNull(message = "Vui lòng chọn thẻ muốn tặng")
+        @NotNull(message = "Bạn chưa chọn thẻ muốn tặng")
         Integer maTheTang,
-        @NotBlank(message = "Vui lòng nhập email người nhận")
+        @NotBlank(message = "Bạn chưa nhập email người nhận")
         @Email(message = "Email người nhận không hợp lệ")
         String email
 ) {

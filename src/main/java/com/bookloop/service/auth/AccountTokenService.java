@@ -9,10 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class AccountTokenService {
 
-    /*
-     * maTK -> thời điểm mà tất cả token trước thời điểm này
-     * trở nên không hợp lệ.
-     */
+    /* maTK -> mốc thời gian, token cấp trước mốc này coi như hỏng */
     private final Map<Integer, Instant> invalidBefore =
             new ConcurrentHashMap<>();
 

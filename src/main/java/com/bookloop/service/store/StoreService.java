@@ -64,9 +64,8 @@ public class StoreService {
     }
 
     /**
-     * Khách hàng tự đăng ký gian hàng: tạo thêm tài khoản Chủ cửa hàng cho chính người đó
-     * và một cửa hàng chờ duyệt, trong cùng một giao dịch.
-     * Tài khoản mới dùng được ngay để theo dõi trạng thái; việc đăng sách vẫn phải chờ quản lý duyệt cửa hàng.
+     * Khách đăng ký mở cửa hàng: tạo tài khoản Chủ cửa hàng và một cửa hàng chờ duyệt.
+     * Vào xem trạng thái được ngay, nhưng duyệt xong mới đăng sách được.
      */
     @Transactional
     public StoreRegistrationResponse registerAsCustomer(CreateStoreRequest request) {
@@ -107,19 +106,19 @@ public class StoreService {
         }
         Store daLuu;
         try {
-            // Ghi ngay để ràng buộc unique của ten_cua_hang được kiểm tra trong lúc này:
-            // hai người đăng ký cùng một tên cùng lúc thì người sau nhận lỗi rõ ràng thay vì lỗi 500.
+            // Ghi luôn để database kiểm tra trùng tên ngay lúc này,
+            // hai người lấy cùng một tên thì người sau nhận lỗi rõ ràng chứ không phải lỗi 500
             daLuu = storeRepository.saveAndFlush(store);
         } catch (DataIntegrityViolationException e) {
-            throw new BusinessException("Tên cửa hàng vừa được người khác sử dụng. Vui lòng chọn tên khác.");
+            throw new BusinessException("Tên này vừa có người lấy mất rồi, bạn chọn tên khác nhé.");
         }
         businessNotificationService.storePendingApproval(daLuu, false);
         return daLuu;
     }
 
     /**
-     * Cửa hàng đang bán: thay đổi được lưu riêng để chờ duyệt, khách vẫn mua bình thường theo thông tin cũ.
-     * Cửa hàng chưa từng được duyệt hoặc bị từ chối: sửa thẳng rồi gửi duyệt lại.
+     * Cửa hàng đang bán thì thay đổi nằm chờ duyệt, khách vẫn mua bình thường.
+     * Chưa duyệt hoặc bị từ chối thì sửa thẳng rồi gửi lại.
      */
     @Transactional
     public StoreResponse updateMyStore(UpdateStoreRequest request) {
@@ -165,7 +164,7 @@ public class StoreService {
         try {
             daLuu = storeRepository.saveAndFlush(store);
         } catch (DataIntegrityViolationException e) {
-            throw new BusinessException("Tên cửa hàng vừa được người khác sử dụng. Vui lòng chọn tên khác.");
+            throw new BusinessException("Tên này vừa có người lấy mất rồi, bạn chọn tên khác nhé.");
         }
         businessNotificationService.storePendingApproval(daLuu, true);
         return StoreResponse.from(daLuu);
@@ -177,7 +176,7 @@ public class StoreService {
                         .map(StoreChangeResponse::from).orElse(null));
     }
 
-    /** Tên hiển thị: gộp khoảng trắng thừa để "Sách  Cũ" và "Sách Cũ" không thành hai cửa hàng. */
+    /** Bỏ khoảng trắng thừa, không thì "Sách  Hay" và "Sách Hay" thành hai cửa hàng */
     private String storeName(String value) {
         String ten = requireText(value, "Tên cửa hàng", 100).replaceAll("\\s+", " ");
         if (ten.length() < 3) {
@@ -199,10 +198,7 @@ public class StoreService {
         }
     }
 
-    /**
-     * Đổi tài khoản nhận tiền sàn chi. Khác với sửa thông tin cửa hàng, việc này không đưa cửa hàng
-     * về trạng thái chờ duyệt: tài khoản ngân hàng không phải nội dung cần kiểm duyệt.
-     */
+    /** Đổi tài khoản nhận tiền. Không cần duyệt lại như đổi thông tin cửa hàng. */
     @Transactional
     public StoreResponse updateBankAccount(BankAccountRequest request) {
         Integer maND = storeAccess.requireOwner();
@@ -212,7 +208,7 @@ public class StoreService {
         return toOwnerResponse(storeRepository.save(store));
     }
 
-    // Ba trường đi cùng nhau: thiếu một trường thì không chuyển khoản được.
+    // Thiếu một trong ba là không chuyển khoản được
     private void assignBankAccount(Store store, String maNganHang, String soTaiKhoan, String tenChuTaiKhoan) {
         store.setMaNganHang(requireText(maNganHang, "Ngân hàng", 20));
         store.setSoTaiKhoan(requireText(soTaiKhoan, "Số tài khoản", 50));

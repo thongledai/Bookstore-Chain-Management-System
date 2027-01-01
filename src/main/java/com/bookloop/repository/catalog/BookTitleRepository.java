@@ -31,7 +31,7 @@ public interface BookTitleRepository extends JpaRepository<BookTitle, Integer>, 
     @EntityGraph(attributePaths = {"danhMuc", "cuaHangDeXuat"})
     List<BookTitle> findAllByCuaHangDeXuat_MaCHOrderByMaTuaSachDesc(Integer maCH);
 
-    /** Cùng tên, tác giả, NXB và năm: coi là một tựa, bỏ qua các đề xuất đã bị từ chối. */
+    /** Trùng tên, tác giả, NXB và năm thì coi là một tựa, không tính mấy đề xuất đã bị từ chối */
     @Query("""
             select count(t) from BookTitle t
             where lower(t.tenSach) = lower(:ten) and lower(t.tacGia) = lower(:tacGia)

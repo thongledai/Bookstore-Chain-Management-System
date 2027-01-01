@@ -6,7 +6,7 @@
 <div id="memberAdmin" data-full-reload>
     <div id="mmDenied" class="mg-card text-center py-5 d-none">
         <h2>Bạn không có quyền quản lý hội viên</h2>
-        <p class="text-muted mb-0">Chức năng này dành cho Quản lý và Quản trị viên.</p>
+        <p class="text-muted mb-0">Trang này chỉ dành cho Quản lý và Quản trị viên.</p>
     </div>
 
     <div id="mmContent" class="d-none">
@@ -86,8 +86,8 @@
             </div>
             <div class="modal-body">
                 <div id="mmPlanError" class="alert alert-danger d-none" role="alert"></div>
-                <label for="mmPlanPrice" class="form-label">Giá (đ)</label>
-                <input id="mmPlanPrice" type="number" class="form-control mb-3" min="1000" step="1000">
+                <label for="mmPlanPrice" class="form-label">Giá</label>
+                <div class="mb-3"><div class="input-group"><input data-money id="mmPlanPrice" type="number" class="form-control" min="1" step="any"><span class="input-group-text">nghìn đ</span></div></div>
                 <div class="form-check form-switch">
                     <input type="checkbox" role="switch" class="form-check-input" id="mmPlanActive">
                     <label class="form-check-label" for="mmPlanActive">Đang bán</label>

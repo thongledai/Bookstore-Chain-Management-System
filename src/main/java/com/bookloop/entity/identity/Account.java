@@ -42,7 +42,7 @@ public class Account {
     @Column(name = "trang_thai", nullable = false, length = 50)
     private String trangThai;
 
-    // Chỉ có ở tài khoản vai trò DON_VI_VAN_CHUYEN: tài khoản này làm việc cho hãng nào.
+    // Chỉ tài khoản vận chuyển mới có: làm cho hãng nào
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_dvvc", referencedColumnName = "ma_dvvc")
     private ShippingCarrier donViVanChuyen;

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
-// Quyền QUAN_TRI_VIEN được áp cho toàn bộ /api/admin/** trong SecurityConfig.
+// Cả /api/admin/** đã chặn theo QUAN_TRI_VIEN trong SecurityConfig
 @RestController
 @RequestMapping("/api/admin/reports")
 @RequiredArgsConstructor
@@ -25,7 +25,7 @@ public class AdminReportController {
     private final AdminReportService adminReportService;
     private final OperationsStatsService operationsStatsService;
 
-    // Dòng tiền sàn và doanh thu theo danh mục: chỉ xem và xuất CSV, dùng chung số liệu với trang Thống kê của Quản lý.
+    // Chỉ xem và xuất CSV, số liệu lấy chung với trang Thống kê của Quản lý
     @GetMapping("/dong-tien")
     public ApiResponse<DongTienSan> dongTien(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
@@ -40,7 +40,7 @@ public class AdminReportController {
         return ApiResponse.success(operationsStatsService.danhMuc(tuNgay, denNgay));
     }
 
-    // Ngày dạng yyyy-MM-dd; cả hai ngày đều tính vào kỳ.
+    // yyyy-MM-dd, tính cả ngày đầu lẫn ngày cuối
     @GetMapping("/revenue")
     public ApiResponse<AdminRevenueReportResponse> revenue(
             @RequestParam(required = false)

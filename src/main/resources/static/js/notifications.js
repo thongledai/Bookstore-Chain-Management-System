@@ -1,15 +1,11 @@
 /*
- * Thông báo của tài khoản đang đăng nhập (chuông trên header).
+ * Chuông thông báo.
  *
- * REST /api/notifications là nguồn dữ liệu chính: danh sách, số chưa đọc, đánh dấu đã đọc.
- * WebSocket /ws/notifications chỉ báo tin, không mang dữ liệu: "vừa có thông báo mới" để chuông cập nhật ngay,
- * và "đơn hàng vừa thay đổi" để các trang theo dõi đơn tự tải lại (OB.notifications.onOrderChange).
- * Các tin khác (một loại thông báo vừa phát sinh, phiên thanh toán đổi trạng thái...) đến qua
- * OB.notifications.onChange; trang chỉ cần tải lại khi có thông báo thuộc một số loại thì dùng refreshOn.
- * Không mở được socket thì chuông vẫn đúng sau mỗi lần tải trang; file này không hỏi máy chủ theo chu kỳ.
+ * Danh sách và số chưa đọc lấy từ /api/notifications. WebSocket chỉ báo là có gì mới, trang tự gọi API lấy.
+ * Đơn hàng đổi thì nghe onOrderChange, mấy chuyện khác thì onChange hoặc refreshOn.
+ * Không mở được socket cũng không sao, tải lại trang là đúng.
  *
- * Trang nào có khối [data-notify] thì được gắn giao diện chuông. Trang khác (ví dụ admin, có chuông riêng)
- * dùng OB.notifications.onNew(...) để nghe thông báo mới.
+ * Trang nào có [data-notify] thì có chuông. Trang admin có chuông riêng nên dùng onNew(...).
  */
 (function () {
   'use strict';
@@ -23,7 +19,7 @@
   var KEEP_ALIVE_MS = 120000;
   var MAX_RECONNECTS = 3;
 
-  // Mức độ luôn đi kèm biểu tượng, không chỉ phân biệt bằng màu.
+  // Có cả biểu tượng, đừng chỉ dựa vào màu
   var LEVELS = {
     NGHIEM_TRONG: { css: 'is-critical', icon: 'bi-shield-exclamation', label: 'Nghiêm trọng' },
     QUAN_TRONG: { css: 'is-important', icon: 'bi-exclamation-circle', label: 'Quan trọng' },
@@ -41,7 +37,7 @@
     unreadListeners.forEach(function (listener) { listener(unread); });
   }
 
-  // Chỉ nhận đường dẫn trong chính trang web này, không nhận địa chỉ ngoài như "//evil.example".
+  // Chỉ nhận link trong trang mình, mấy cái kiểu "//evil.example" thì bỏ
   function internalPath(path) {
     var internal = typeof path === 'string'
       && path.charAt(0) === '/'
@@ -74,24 +70,24 @@
       return OB.request('PUT', API + '/read').then(function () { setUnread(0); });
     },
 
-    // listener(thongBao) được gọi mỗi khi máy chủ đẩy một thông báo mới qua socket.
+    // listener(thongBao): có thông báo mới
     onNew: function (listener) { newListeners.push(listener); },
 
-    // listener(soChuaDoc) được gọi mỗi khi số chưa đọc thay đổi.
+    // listener(soChuaDoc): số chưa đọc đổi
     onUnreadChange: function (listener) { unreadListeners.push(listener); },
 
-    // listener({ maDH, maDHCH }) được gọi khi máy chủ báo một đơn hàng của tài khoản này vừa thay đổi.
-    // listener({ resync: true }) được gọi khi kênh đẩy vừa nối lại sau khi rớt: có thể đã lỡ tin, nên tải lại.
+    // listener({ maDH, maDHCH }): có đơn vừa đổi.
+    // listener({ resync: true }): vừa nối lại, có thể đã lỡ tin nên tải lại.
     onOrderChange: function (listener) { orderListeners.push(listener); },
 
-    // listener(tin) được gọi với mọi tin đẩy không phải thông báo mới và không phải đơn hàng, ví dụ
+    // listener(tin): mọi tin khác, ví dụ
     // { type: 'DU_LIEU_THAY_DOI', loai } hay { type: 'PHIEN_THANH_TOAN_DOI', maPhien, trangThai }.
-    // listener({ resync: true }) được gọi khi kênh đẩy vừa nối lại sau khi rớt: có thể đã lỡ tin, nên tải lại.
+    // listener({ resync: true }): vừa nối lại, có thể đã lỡ tin nên tải lại.
     onChange: function (listener) { changeListeners.push(listener); },
 
-    // Tự gọi refresh() khi máy chủ báo có thông báo thuộc một trong các loại trong loais (hoặc sau khi nối lại kênh đẩy).
-    // Các tin dồn dập được gom thành một lần tải; tab đang ẩn thì để dành, quay lại tab mới tải.
-    // canRefresh (tùy chọn): trả false khi trang đang xử lý thao tác dở, sẽ thử lại sau ít lâu.
+    // Có thông báo thuộc loais thì tự gọi refresh().
+    // Tin dồn dập thì gom lại, tab đang ẩn thì để lúc quay lại mới tải.
+    // canRefresh trả false là trang đang bận, lát nữa thử lại.
     refreshOn: function (loais, refresh, canRefresh) {
       var DEBOUNCE_MS = 300;
       var RETRY_MS = 1000;
@@ -123,9 +119,7 @@
 
   OB.notifications = Notifications;
 
-  // ---------------------------------------------------------
-  // Kênh đẩy
-  // ---------------------------------------------------------
+  // Kết nối
 
   var socket = null;
   var keepAlive = null;
@@ -135,14 +129,14 @@
 
   function notifyOrderChange(info) {
     orderListeners.forEach(function (listener) {
-      // Một trang nghe lỗi không được làm các trang khác mất tin.
+      // Một chỗ lỗi thì mấy chỗ khác vẫn nhận được tin
       try { listener(info); } catch (e) { }
     });
   }
 
   function notifyChange(tin) {
     changeListeners.forEach(function (listener) {
-      // Một trang nghe lỗi không được làm các trang khác mất tin.
+      // Một chỗ lỗi thì mấy chỗ khác vẫn nhận được tin
       try { listener(tin); } catch (e) { }
     });
   }
@@ -175,22 +169,22 @@
     }
   }
 
-  // JWT không được nằm trên URL, nên trước khi mở socket phải xin một vé dùng một lần qua REST.
+  // Không để JWT trên URL được nên phải xin vé trước
   function connect() {
     if (socket || leaving || !window.WebSocket || !Auth.isLoggedIn()) { return; }
 
     OB.request('POST', API + '/ticket').then(function (data) {
       if (!data || !data.ticket || socket || leaving) { return; }
 
-      // http://máy-chủ thành ws://máy-chủ, https thành wss.
+      // http thành ws, https thành wss
       socket = new window.WebSocket(
         window.location.origin.replace(/^http/, 'ws') + '/ws/notifications?ticket=' + encodeURIComponent(data.ticket));
 
       socket.onopen = function () {
         reconnects = 0;
-        // Lần nối lại sau khi rớt: các thay đổi trong lúc mất kết nối không được báo, nên bảo trang tải lại.
+        // Vừa nối lại thì bảo trang tải lại, lúc mất mạng có thể đã lỡ tin
         if (dropped) { dropped = false; notifyOrderChange({ resync: true }); notifyChange({ resync: true }); }
-        // Giữ kết nối sống qua các proxy cắt kết nối rảnh.
+        // Gửi đều đều để proxy khỏi cắt kết nối
         keepAlive = window.setInterval(function () {
           if (socket && socket.readyState === 1) { socket.send('ping'); }
         }, KEEP_ALIVE_MS);
@@ -199,7 +193,7 @@
       socket.onclose = function () {
         dropped = !leaving;
         closeSocket();
-        // Thử lại vài lần rồi thôi: máy chủ có thể đang hết lượt kết nối, chuông vẫn đúng khi tải lại trang.
+        // Thử vài lần không được thì thôi, tải lại trang chuông vẫn đúng
         if (!leaving && reconnects < MAX_RECONNECTS && Auth.isLoggedIn()) {
           reconnects++;
           window.setTimeout(connect, 5000 * reconnects);
@@ -213,15 +207,13 @@
     closeSocket();
   });
 
-  // Mở kênh đẩy nếu chưa mở. Trang tự gọi khi tải xong; để công khai cho trường hợp cần mở lại.
+  // Trang tải xong là tự gọi, để public phòng khi cần mở lại
   Notifications.connect = connect;
 
-  // ---------------------------------------------------------
-  // Giao diện chuông (header khách hàng, cửa hàng, quản lý)
-  // ---------------------------------------------------------
+  // Giao diện chuông
 
-  // Hiện giờ ngày như máy chủ ghi, giống các trang khác. Không đổi sang "5 phút trước":
-  // máy chủ trả giờ không kèm múi giờ, nên phép so với đồng hồ trình duyệt sẽ lệch khi hai bên khác múi giờ.
+  // Hiện giờ như server ghi, không đổi sang "5 phút trước"
+  // vì server trả giờ không kèm múi giờ, đem so với máy khách dễ bị lệch
   function timeLabel(value) {
     var date = new Date(value);
     if (isNaN(date.getTime())) { return ''; }
@@ -248,7 +240,7 @@
       return el('p', 'notify-note', message);
     }
 
-    // Tiêu đề và nội dung có thể chứa tên người dùng, tên cửa hàng: luôn gán bằng textContent.
+    // Có tên người dùng, tên cửa hàng bên trong nên phải dùng textContent
     function itemNode(item) {
       var level = LEVELS[item.mucDo] || LEVELS.THONG_TIN;
       var node = el('button', 'notify-item ' + level.css + (item.daDoc ? '' : ' is-unread'));
@@ -277,7 +269,7 @@
       return node;
     }
 
-    // Bấm vào một thông báo: đánh dấu đã đọc rồi mở trang cần xem.
+    // Bấm vào thì đánh dấu đã đọc rồi mở trang
     function openItem(item, node) {
       var target = internalPath(item.duongDan);
       var go = function () { if (target) { Auth.navigate(target); } };
@@ -292,7 +284,7 @@
       }, function () { }).then(go);
     }
 
-    // reset = true: tải lại từ trang đầu (mỗi lần mở chuông); false: nối thêm trang kế tiếp.
+    // reset = true là tải lại từ đầu, false là nối thêm
     function load(reset) {
       if (loading) { return; }
       loading = true;

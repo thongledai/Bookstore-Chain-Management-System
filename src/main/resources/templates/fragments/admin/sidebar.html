@@ -2,8 +2,7 @@
         th:fragment="sidebar"
         class="fixed left-0 top-0 h-screen w-64 bg-chrome shadow-[0_1px_8px_rgba(53,46,31,0.06)] z-50 flex flex-col justify-between select-none">
 
-    <!-- LOGO -->
-    <div class="flex flex-col">
+    <div class="flex flex-col min-h-0 overflow-y-auto" style="scrollbar-width:thin">
 
         <div class="h-16 px-space-lg flex items-center
                     border-b border-chrome-line">
@@ -40,7 +39,6 @@
         </div>
 
 
-        <!-- MENU HỆ THỐNG -->
         <div class="px-space-md pt-space-md">
 
             <span
@@ -52,7 +50,6 @@
 
             <nav class="flex flex-col gap-1">
 
-                <!-- Dashboard -->
                 <a
                         th:href="@{/admin/dashboard}"
                         class="flex items-center gap-space-sm
@@ -71,7 +68,6 @@
                 </a>
 
 
-                <!-- Users -->
                 <a
                         th:href="@{/admin/users}"
                         class="flex items-center gap-space-sm
@@ -90,7 +86,6 @@
                 </a>
 
 
-                <!-- Accounts -->
                 <a
                         th:href="@{/admin/accounts}"
                         class="flex items-center gap-space-sm
@@ -109,7 +104,6 @@
                 </a>
 
 
-                <!-- Audit logs -->
                 <a
                         th:href="@{/admin/audit-logs}"
                         class="flex items-center gap-space-sm
@@ -128,7 +122,6 @@
                 </a>
 
 
-                <!-- Reports -->
                 <a
                         th:href="@{/admin/reports}"
                         class="flex items-center gap-space-sm
@@ -146,11 +139,26 @@
                     <span>Báo cáo doanh thu</span>
                 </a>
 
+
+                <a
+                        th:href="@{/management}"
+                        class="flex items-center gap-space-sm
+                           px-space-md py-2.5 rounded-lg
+                           font-body-md text-body-md
+                           text-on-chrome-muted transition-all
+                           hover:bg-chrome-raised/60 hover:text-on-chrome">
+
+                    <span class="material-symbols-outlined text-[20px]">
+                        storefront
+                    </span>
+
+                    <span>Trang quản lý</span>
+                </a>
+
             </nav>
         </div>
 
 
-        <!-- MENU CÁ NHÂN -->
         <div class="px-space-md pt-space-lg">
 
             <span
@@ -180,9 +188,8 @@
                 </a>
 
                 <!--
-                    Chuyển sang tài khoản khác của chính quản trị viên này.
-                    auth.js chỉ bỏ thuộc tính hidden ở những vai trò người dùng đang có.
-                    Thuộc tính data-switch-to đặt trên thẻ bọc không có lớp display, để hidden có tác dụng.
+                    Chuyển sang vai trò khác. auth.js bỏ hidden ở những vai trò người này có.
+                    data-switch-to đặt ở thẻ ngoài, không có lớp display thì hidden mới ăn.
                 -->
                 <div data-switch-to="KHACH_HANG" hidden>
                     <a href="#"
@@ -226,7 +233,6 @@
     </div>
 
 
-    <!-- ADMIN MINI PROFILE -->
     <div class="p-space-md border-t border-chrome-line">
 
         <div
@@ -251,7 +257,7 @@
 
                 <div class="flex flex-col truncate">
 
-                    <!-- Tên do auth.js điền qua [data-user-name], email do admin/layout.js điền -->
+                    <!-- auth.js điền tên, admin/layout.js điền email -->
                     <span
                             id="adminSidebarName"
                             data-user-name
@@ -270,7 +276,6 @@
             </div>
 
 
-            <!-- Tạm thời để button logout -->
             <button
                     type="button"
                     data-action="logout" id="btnLogout"

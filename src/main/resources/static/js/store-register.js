@@ -1,7 +1,6 @@
 /*
- * Trang /store/register: khách hàng tự đăng ký gian hàng.
- * Gửi form xong, máy chủ tạo tài khoản Chủ cửa hàng và một cửa hàng chờ duyệt;
- * trang chuyển luôn sang tài khoản đó rồi mở /store/books để người dùng theo dõi trạng thái duyệt.
+ * Trang đăng ký mở cửa hàng. Gửi xong thì server tạo tài khoản Chủ cửa hàng và một cửa hàng chờ duyệt,
+ * trang chuyển luôn sang tài khoản đó và mở /store/books.
  */
 (function () {
   'use strict';
@@ -11,12 +10,12 @@
   if (!OB || !form) { return; }
 
   var Auth = OB.auth;
-  // Chưa đăng nhập: auth.js đang chuyển về trang đăng nhập (body có data-page-requires-login).
+  // Chưa đăng nhập thì auth.js đang chuyển trang rồi
   if (!Auth.isLoggedIn()) { return; }
 
   var PANELS = ['registerLoading', 'registerFormPanel', 'alreadySellerPanel', 'wrongRolePanel', 'registerLoadError'];
   var ACCOUNT_ACTIVE = 'HOAT_DONG';
-  // Cùng quy tắc với máy chủ (CreateStoreRequest): bắt đầu bằng 0, tổng 10-11 chữ số.
+  // Giống bên server: bắt đầu bằng 0, 10-11 số
   var PHONE_PATTERN = /^0\d{9,10}$/;
 
   var fields = {
@@ -60,7 +59,7 @@
     return null;
   }
 
-  // Quyết định hiện form hay lời nhắn, theo vai trò đang dùng và các tài khoản người dùng đã có.
+  // Hiện form hay lời nhắn là tùy vai trò đang dùng và các tài khoản đã có
   function decide(profile) {
     var user = Auth.getUser();
     var accounts = (profile && profile.taiKhoans) || [];
@@ -74,7 +73,7 @@
     if (seller) {
       if (seller.trangThai !== ACCOUNT_ACTIVE) {
         $('alreadySellerText').textContent =
-          'Tài khoản Chủ cửa hàng của bạn hiện không hoạt động. Vui lòng liên hệ hỗ trợ để được kiểm tra.';
+          'Tài khoản Chủ cửa hàng của bạn hiện không hoạt động. Bạn liên hệ hỗ trợ để được kiểm tra nhé.';
       }
       showPanel('alreadySellerPanel');
       return;
@@ -153,7 +152,7 @@
       if (storeName) {
         OB.toast('Đã gửi đăng ký ' + storeName + '. Cửa hàng đang chờ quản lý duyệt.', 'success');
       }
-      // Gian hàng đã được tạo; từ đây lỗi chỉ còn là không tự chuyển được tài khoản.
+      // Cửa hàng tạo xong rồi, lỗi ở đây chỉ là không tự chuyển tài khoản được
       return Auth.switchAccount(result.maTK).catch(function () {
         Auth.loadProfileName();
         $('alreadySellerText').textContent = 'Đã gửi đăng ký' + (storeName ? ' ' + storeName : ' gian hàng')
@@ -162,7 +161,7 @@
       });
     }, function (err) {
       if (Auth.handleAuthError(err)) { return; }
-      showError((err && err.message) || 'Không gửi được đăng ký. Vui lòng thử lại.');
+      showError((err && err.message) || 'Không gửi được đăng ký. Bạn thử lại nhé.');
       setBusy(false);
     });
   });
@@ -174,7 +173,7 @@
     fields[key].addEventListener('change', function () { setFieldError(fields[key], ''); });
   });
   locationPicker.ready.catch(function (err) {
-    showError((err && err.message) || 'Không tải được danh sách tỉnh/thành phố. Vui lòng tải lại trang.');
+    showError((err && err.message) || 'Không tải được danh sách tỉnh/thành phố. Bạn tải lại trang nhé.');
   });
 
   fields.description.addEventListener('input', function () {

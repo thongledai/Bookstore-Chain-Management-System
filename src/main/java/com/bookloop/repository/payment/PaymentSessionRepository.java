@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public interface PaymentSessionRepository extends JpaRepository<PaymentSession, Integer> {
 
-    // Mọi thay đổi trạng thái phiên đều khóa dòng trước, để hết hạn, hủy và tiền về không chạy chồng lên nhau.
+    // Đổi trạng thái phiên thì phải khóa dòng trước, không thì hết hạn, hủy và tiền về dễ giẫm chân nhau
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PaymentSession p where p.maPhien = :maPhien")
     Optional<PaymentSession> findByIdForUpdate(@Param("maPhien") Integer maPhien);

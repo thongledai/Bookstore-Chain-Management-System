@@ -27,7 +27,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** API của cổng Quản lý: tổng quan, chi trả cho cửa hàng theo đợt, nhắc khai tài khoản, hoa hồng. Quyền do luật /api/management/** kiểm. */
+/** API của trang Quản lý: tổng quan, chi tiền cho cửa hàng, hoa hồng. Quyền đã chặn ở /api/management/**. */
 @RestController
 @RequestMapping("/api/management")
 @RequiredArgsConstructor
@@ -48,7 +48,7 @@ public class ManagementOperationsController {
         return ok(managementOverviewService.huyHieu());
     }
 
-    // ---------------- Chi trả cho cửa hàng ----------------
+    // Chi tiền cho cửa hàng
 
     @GetMapping("/payments/store-payouts")
     public ResponseEntity<ApiResponse<List<NhomChi>>> chiTheoCuaHang(
@@ -77,7 +77,7 @@ public class ManagementOperationsController {
         return ok(payoutManagementService.nhacKhachHoanTien(maYeuCau));
     }
 
-    // ---------------- Thống kê ----------------
+    // Thống kê
 
     @GetMapping("/stats")
     public ResponseEntity<ApiResponse<ThongKe>> thongKe(
@@ -91,7 +91,7 @@ public class ManagementOperationsController {
         return ok(thongKeService.nhacXacNhan(maCH));
     }
 
-    // ---------------- Hoa hồng ----------------
+    // Hoa hồng
 
     @GetMapping("/commissions")
     public ResponseEntity<ApiResponse<List<HoaHongDanhMuc>>> hoaHong() {

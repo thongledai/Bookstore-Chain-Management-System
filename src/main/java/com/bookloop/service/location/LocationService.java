@@ -37,7 +37,7 @@ public class LocationService {
 
     public PhuongXa resolve(Integer maTinh, Integer maXa) {
         if (maTinh == null || maXa == null) {
-            throw new BusinessException("Vui lòng chọn tỉnh/thành phố và phường/xã");
+            throw new BusinessException("Bạn chưa chọn tỉnh/thành phố và phường/xã");
         }
         return phuongXaRepository.findByMaXaAndTinh_MaTinh(maXa, maTinh)
                 .orElseThrow(() -> new BusinessException("Phường/xã không thuộc tỉnh/thành phố đã chọn"));

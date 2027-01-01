@@ -17,7 +17,7 @@ public interface BankTransactionRepository extends JpaRepository<BankTransaction
 
     Page<BankTransaction> findAllByOrderByMaGiaoDichDesc(Pageable pageable);
 
-    /** Điều kiện lọc dùng chung cho danh sách và 3 số tóm tắt. Mọi tham số đều có giá trị (rỗng = không lọc). */
+    /** Danh sách và ba số tóm tắt dùng chung bộ lọc này. Tham số rỗng là không lọc. */
     String LOC = """
             from BankTransaction g left join g.phien p
             where (:ketQua = '' or g.ketQua = :ketQua)

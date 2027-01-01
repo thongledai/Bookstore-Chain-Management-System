@@ -1,11 +1,10 @@
 /*
- * Khối nhập tài khoản nhận tiền dùng chung: khách nhận hoàn tiền, chủ cửa hàng nhận doanh thu, hộp thoại hủy đơn.
- * Gồm ngân hàng, số tài khoản và tên chủ tài khoản; cả ba đều bắt buộc.
+ * Form nhập tài khoản ngân hàng, dùng ở hoàn tiền, cửa hàng và hộp thoại hủy đơn. Cả ba ô đều phải điền.
  *
  *   var form = BookLoop.bankForm.create(container, { idPrefix: 'refund' });
  *   form.setValues({ maNganHang, soTaiKhoan, tenChuTaiKhoan });
- *   var values = form.getValues();     // { maNganHang, soTaiKhoan, tenChuTaiKhoan } đã chuẩn hóa
- *   var error = form.validate();       // chuỗi lỗi, hoặc '' khi hợp lệ
+ *   form.getValues();   // giá trị đã chuẩn hóa
+ *   form.validate();    // câu báo lỗi, '' là ổn
  */
 (function () {
   'use strict';
@@ -16,7 +15,7 @@
   var Banks = window.BookLoopBanks;
   var ACCOUNT_PATTERN = /^[0-9A-Za-z]{4,30}$/;
 
-  // Tên chủ tài khoản: chữ in hoa, không dấu (đúng như ngân hàng ghi).
+  // Viết hoa, không dấu như trên thẻ
   function normalizeName(value) {
     return String(value || '')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
@@ -25,14 +24,14 @@
 
   function blank(value) { return value === null || value === undefined || String(value).trim() === ''; }
 
-  // Hàm thuần để kiểm tra (và để test): trả về thông báo lỗi hoặc ''.
+  // Trả về câu báo lỗi, '' là ổn
   function validate(values) {
-    if (blank(values.maNganHang)) { return 'Vui lòng chọn ngân hàng.'; }
-    if (blank(values.soTaiKhoan)) { return 'Vui lòng nhập số tài khoản.'; }
+    if (blank(values.maNganHang)) { return 'Bạn chưa chọn ngân hàng.'; }
+    if (blank(values.soTaiKhoan)) { return 'Bạn chưa nhập số tài khoản.'; }
     if (!ACCOUNT_PATTERN.test(String(values.soTaiKhoan).trim())) {
       return 'Số tài khoản chỉ gồm chữ và số, từ 4 đến 30 ký tự.';
     }
-    if (blank(values.tenChuTaiKhoan)) { return 'Vui lòng nhập tên chủ tài khoản.'; }
+    if (blank(values.tenChuTaiKhoan)) { return 'Bạn chưa nhập tên chủ tài khoản.'; }
     return '';
   }
 
@@ -73,7 +72,7 @@
         var v = api.getValues();
         return blank(v.maNganHang) && blank(v.soTaiKhoan) && blank(v.tenChuTaiKhoan);
       },
-      // Giữ cho các trang đang gọi: không còn tải ảnh nên không bao giờ "đang tải".
+      // Để lại cho mấy trang đang gọi, giờ không còn tải ảnh nên luôn là false
       isUploading: function () { return false; },
       focus: function () { $('Bank').focus(); }
     };

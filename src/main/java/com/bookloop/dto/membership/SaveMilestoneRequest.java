@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record SaveMilestoneRequest(
-        @NotNull(message = "Vui lòng nhập số cuốn")
+        @NotNull(message = "Bạn chưa nhập số cuốn")
         @Min(value = 1, message = "Số cuốn từ 1 đến 100.000")
         @Max(value = 100000, message = "Số cuốn từ 1 đến 100.000")
         Integer soCuon,
@@ -18,7 +18,7 @@ public record SaveMilestoneRequest(
         @Size(max = 500, message = "Đường dẫn ảnh quá dài")
         @Pattern(regexp = "^$|^https://.+", message = "Đường dẫn ảnh không hợp lệ")
         String hinhAnhUrl,
-        @NotNull(message = "Vui lòng nhập số lượng quà")
+        @NotNull(message = "Bạn chưa nhập số lượng quà")
         @Min(value = 0, message = "Số lượng quà không được âm")
         @Max(value = 1000000, message = "Số lượng quà quá lớn")
         Integer soLuongTon,

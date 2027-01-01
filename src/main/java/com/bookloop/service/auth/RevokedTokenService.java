@@ -9,10 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class RevokedTokenService {
 
-    /*
-     * Lưu:
-     * jti -> thời điểm hết hạn của token
-     */
+    /* jti -> lúc token hết hạn */
     private final Map<String, Instant> revokedTokens =
             new ConcurrentHashMap<>();
 

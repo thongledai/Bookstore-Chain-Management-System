@@ -8,9 +8,8 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 /**
- * Đơn vị vận chuyển làm việc qua cổng đối tác /shipping/{maCode} ({@code shipping.sync.provider=portal}).
- * Khi cửa hàng xác nhận: cấp mã vận đơn nội bộ. Trạng thái về sau chỉ đổi khi hãng cập nhật trên cổng,
- * nên tra cứu định kỳ không có gì để kéo về.
+ * Hãng làm việc trên trang /shipping/{maCode} ({@code shipping.sync.provider=portal}).
+ * Cửa hàng xác nhận thì mình tự cấp mã vận đơn, sau đó chờ hãng cập nhật nên không có gì để tra.
  */
 @Component
 @RequiredArgsConstructor

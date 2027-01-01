@@ -3,19 +3,19 @@
       th:replace="~{fragments/manager/layout :: page('Voucher sàn', 'vouchers', ~{::#pageContent})}">
 <body>
 <section id="pageContent">
-<!-- data-full-reload: trang này tải lại cả trang khi vào/ra (không đi qua shell.js). -->
+<!-- Trang này tải lại cả trang, không qua shell.js -->
 <div id="vouchersPage" data-api-base="/api/management/vouchers" data-roles="QUAN_LY,QUAN_TRI_VIEN" data-voucher-label="Voucher Sàn" data-full-reload>
     <div id="vouchersDenied" class="panel text-center py-5 d-none">
         <i class="bi bi-ticket-perforated fs-1 text-muted" aria-hidden="true"></i>
         <h1 class="h4 mt-3">Bạn không có quyền quản lý Voucher Sàn</h1>
-        <p class="text-muted">Chức năng này dành cho quản lý và quản trị viên.</p>
+        <p class="text-muted">Trang này chỉ dành cho quản lý và quản trị viên.</p>
         <a th:href="@{/books}" class="btn btn-outline-brown">Về trang sách</a>
     </div>
 
     <div id="vouchersContent" class="d-none">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <div class="mg-lead">
-                <p class="text-muted mb-0">Tạo và quản lý mã giảm giá do Sàn trợ giá, áp dụng cho toàn bộ đơn hàng đủ điều kiện. Voucher Sàn không làm giảm doanh thu tính chiết khấu của cửa hàng.</p>
+                <p class="text-muted mb-0">Tạo và quản lý mã giảm giá do Sàn trợ giá, áp dụng cho toàn bộ đơn hàng đủ điều kiện. Một đơn dùng được một voucher vận chuyển và một voucher giảm giá. Voucher Sàn không làm giảm doanh thu tính chiết khấu của cửa hàng.</p>
             </div>
             <button type="button" id="createVoucherButton" class="btn btn-accent" data-voucher-control>
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tạo Voucher Sàn mới
@@ -71,6 +71,12 @@
             </div>
         </form>
 
+        <div id="voucherKinds" class="filter-chips mb-3" role="group" aria-label="Loại voucher">
+            <button type="button" class="filter-chip active" data-kind="" aria-pressed="true">Tất cả <span class="ms-1"></span></button>
+            <button type="button" class="filter-chip" data-kind="discount" aria-pressed="false">Giảm giá <span class="ms-1"></span></button>
+            <button type="button" class="filter-chip" data-kind="ship" aria-pressed="false">Vận chuyển <span class="ms-1"></span></button>
+        </div>
+
         <div id="vouchersError" class="alert alert-danger d-none" role="alert">
             <span id="vouchersErrorText"></span>
             <button type="button" id="retryVouchers" class="btn btn-outline-danger btn-sm ms-2" data-voucher-control>Thử lại</button>
@@ -113,7 +119,7 @@
                 <div class="col-sm-4">
                     <label for="voucherCode" class="form-label">Mã code <span class="text-danger">*</span></label>
                     <input id="voucherCode" class="form-control text-uppercase" maxlength="50" pattern="[A-Za-z0-9_\-]{3,50}" placeholder="VD: SALE50K" required>
-                    <div id="voucherCodeHelp" class="form-text">Mã duy nhất trên toàn hệ thống, không đổi được sau khi tạo.</div>
+                    <div id="voucherCodeHelp" class="form-text">Không trùng với mã nào khác, tạo rồi thì không đổi được.</div>
                 </div>
                 <div class="col-sm-8">
                     <label for="voucherName" class="form-label">Tên chương trình <span class="text-danger">*</span></label>
@@ -126,21 +132,23 @@
                     <label for="voucherDiscountType" class="form-label">Loại giảm giá <span class="text-danger">*</span></label>
                     <select id="voucherDiscountType" class="form-select" required>
                         <option value="THEO_PHAN_TRAM">Theo phần trăm (%)</option>
-                        <option value="CO_DINH">Số tiền cố định (VNĐ)</option>
+                        <option value="CO_DINH">Số tiền cố định</option>
+                        <option value="MIEN_PHI_SHIP">Giảm phí vận chuyển</option>
                     </select>
                 </div>
                 <div class="col-sm-4">
-                    <label for="voucherValue" class="form-label"><span id="voucherValueLabel">Giá trị giảm (%)</span> <span class="text-danger">*</span></label>
-                    <input id="voucherValue" type="number" min="1" max="100" step="1" class="form-control" required>
+                    <label for="voucherValue" class="form-label"><span id="voucherValueLabel">Giá trị giảm</span> <span class="text-danger">*</span></label>
+                    <div class="input-group"><input id="voucherValue" type="number" min="1" max="100" step="1" class="form-control" required><span class="input-group-text" id="voucherValueUnit">%</span></div>
+                    <div id="voucherShipHelp" class="form-text d-none">Nhập từ 1.000 nghìn đồng trở lên để miễn phí hoàn toàn.</div>
                 </div>
                 <div class="col-sm-4" id="voucherMaxGroup">
-                    <label for="voucherMax" class="form-label">Mức giảm tối đa (đ)</label>
-                    <input id="voucherMax" type="number" min="0" max="1000000000" step="1000" class="form-control">
-                    <div class="form-text">Để trống nếu không giới hạn.</div>
+                    <label for="voucherMax" class="form-label">Mức giảm tối đa</label>
+                    <div class="input-group"><input data-money id="voucherMax" type="number" min="0" max="1000000" step="any" class="form-control"><span class="input-group-text">nghìn đ</span></div>
+                    <div class="form-text">Không giới hạn thì để trống.</div>
                 </div>
                 <div class="col-sm-6">
-                    <label for="voucherMinOrder" class="form-label">Đơn hàng tối thiểu (đ) <span class="text-danger">*</span></label>
-                    <input id="voucherMinOrder" type="number" min="0" max="1000000000" step="1000" class="form-control" value="0" required>
+                    <label for="voucherMinOrder" class="form-label">Đơn hàng tối thiểu <span class="text-danger">*</span></label>
+                    <div class="input-group"><input data-money id="voucherMinOrder" type="number" min="0" max="1000000" step="any" class="form-control" value="0" required><span class="input-group-text">nghìn đ</span></div>
                 </div>
                 <div class="col-sm-6">
                     <label for="voucherQuantity" class="form-label">Số lượng phát hành <span class="text-danger">*</span></label>

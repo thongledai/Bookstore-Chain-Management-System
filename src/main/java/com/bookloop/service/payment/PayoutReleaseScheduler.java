@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
-/** Định kỳ tìm các khoản chi đã hết thời gian tạm giữ và chuyển sang chờ Quản lý chuyển khoản. */
+/** Cứ một lúc lại tìm các khoản hết thời gian giữ rồi chuyển sang chờ Quản lý chi */
 @Slf4j
 @Component
 @RequiredArgsConstructor

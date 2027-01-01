@@ -10,8 +10,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 /**
- * Tài khoản đơn vị vận chuyển chỉ được thao tác trên vận đơn của đúng hãng mình.
- * Vai trò đã được SecurityConfig kiểm; ở đây kiểm mã hãng trên URL khớp với hãng gắn vào tài khoản.
+ * Hãng nào chỉ đụng được đơn của hãng đó. SecurityConfig kiểm vai trò rồi, ở đây chỉ so mã hãng trên URL với tài
+ * khoản.
  */
 @Component
 @RequiredArgsConstructor
@@ -22,7 +22,7 @@ public class CarrierAccess {
     public String myCarrierCode() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getDetails() instanceof AuthenticatedUserDetails user)) {
-            throw new AccessDeniedException("Vui lòng đăng nhập bằng tài khoản đơn vị vận chuyển");
+            throw new AccessDeniedException("Trang này cần tài khoản đơn vị vận chuyển");
         }
         return accountRepository.findMaCodeVanChuyen(user.maTK())
                 .orElseThrow(() -> new AccessDeniedException("Tài khoản chưa được gắn với đơn vị vận chuyển nào"));

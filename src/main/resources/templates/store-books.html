@@ -52,11 +52,11 @@
         <div class="alert alert-info" id="storeFormNotice">Cửa hàng mới cần được duyệt trước khi quản lý sách.</div>
         <div id="storeFormError" class="alert alert-danger d-none" role="alert"></div>
         <div class="row g-3">
-          <div class="col-md-6"><label class="form-label" for="storeName">Tên cửa hàng <span class="text-danger">*</span></label><input class="form-control" id="storeName" minlength="3" maxlength="100" required aria-describedby="storeNameHint"><div class="form-text" id="storeNameHint">Tên hiển thị cho người mua, không trùng với cửa hàng khác.</div></div>
-          <div class="col-md-6"><label class="form-label" for="storePhoneInput">Số điện thoại <span class="text-danger">*</span></label><input type="tel" class="form-control" id="storePhoneInput" maxlength="20" required aria-describedby="storePhoneHint"><div class="form-text" id="storePhoneHint">Số để người mua và đơn vị vận chuyển liên hệ.</div></div>
+          <div class="col-md-6"><label class="form-label" for="storeName">Tên cửa hàng <span class="text-danger">*</span></label><input class="form-control" id="storeName" minlength="3" maxlength="100" required aria-describedby="storeNameHint"><div class="form-text" id="storeNameHint">Khách sẽ thấy tên này, không được trùng cửa hàng khác.</div></div>
+          <div class="col-md-6"><label class="form-label" for="storePhoneInput">Số điện thoại <span class="text-danger">*</span></label><input type="tel" class="form-control" id="storePhoneInput" maxlength="20" required aria-describedby="storePhoneHint"><div class="form-text" id="storePhoneHint">Khách và bên giao hàng sẽ gọi số này.</div></div>
           <div class="col-md-6"><label class="form-label" for="storeProvinceInput">Tỉnh/Thành phố <span class="text-danger">*</span></label><select class="form-select" id="storeProvinceInput" required></select></div>
           <div class="col-md-6"><label class="form-label" for="storeWardInput">Phường/Xã <span class="text-danger">*</span></label><select class="form-select" id="storeWardInput" required></select></div>
-          <div class="col-12"><label class="form-label" for="storeAddressInput">Địa chỉ chi tiết <span class="text-danger">*</span></label><input class="form-control" id="storeAddressInput" maxlength="500" required placeholder="Số nhà, tên đường" aria-describedby="storeAddressHint"><div class="form-text" id="storeAddressHint">Nơi đơn vị vận chuyển tới nhận sách của cửa hàng.</div></div>
+          <div class="col-12"><label class="form-label" for="storeAddressInput">Địa chỉ chi tiết <span class="text-danger">*</span></label><input class="form-control" id="storeAddressInput" maxlength="500" required placeholder="Số nhà, tên đường" aria-describedby="storeAddressHint"><div class="form-text" id="storeAddressHint">Bên giao hàng sẽ tới đây lấy sách.</div></div>
           <div class="col-12"><label class="form-label" for="storeDescriptionInput">Mô tả cửa hàng</label><textarea class="form-control" id="storeDescriptionInput" maxlength="1000" rows="3" aria-describedby="storeDescriptionHint"></textarea><div class="form-text" id="storeDescriptionHint">Không bắt buộc. Ví dụ: giờ mở cửa, đặc điểm của cửa hàng.</div></div>
           <div class="col-12 d-flex gap-2"><button type="submit" class="btn btn-accent" id="saveStore">Đăng ký cửa hàng</button><button type="button" class="btn btn-outline-secondary d-none" id="cancelStoreEdit">Hủy</button></div>
         </div>
@@ -107,7 +107,7 @@
           <img id="bookInfoCover" class="rounded border d-none" alt="Ảnh bìa sách" style="width:90px;height:120px;object-fit:cover">
           <div class="small"><div class="fw-semibold fs-6 text-break" id="bookInfoName"></div><div class="text-muted" id="bookInfoAuthor"></div><div class="text-muted" id="bookInfoPublisher"></div><div class="text-muted" id="bookInfoCategory"></div><div class="text-muted d-none" id="bookInfoLabels"></div><div class="mt-1">Giá bìa: <strong id="bookInfoPrice"></strong></div></div>
         </div></div>
-        <div class="col-sm-6"><label class="form-label" for="bookSalePrice">Giá bán (đ) <span class="text-danger">*</span></label><input type="number" class="form-control" id="bookSalePrice" min="1000" max="9999999999999" step="1" required aria-describedby="bookSalePriceHint"><div class="form-text" id="bookSalePriceHint">Bạn tự đặt giá. <button type="button" class="btn btn-link btn-sm p-0 align-baseline d-none" id="bookUseSuggestedPrice"></button></div></div>
+        <div class="col-sm-6"><label class="form-label" for="bookSalePrice">Giá bán <span class="text-danger">*</span></label><div class="input-group"><input data-money type="number" class="form-control" id="bookSalePrice" min="1" max="9999999999" step="any" required aria-describedby="bookSalePriceHint"><span class="input-group-text">nghìn đ</span></div><div class="form-text" id="bookSalePriceHint">Bạn tự đặt giá. <button type="button" class="btn btn-link btn-sm p-0 align-baseline d-none" id="bookUseSuggestedPrice"></button></div></div>
         <div class="col-sm-6" id="initialStockGroup"><label class="form-label" for="bookInitialStock">Tồn kho ban đầu <span class="text-danger">*</span></label><input type="number" class="form-control" id="bookInitialStock" min="0" max="2147483647" step="1" value="0" required></div>
         <div class="col-12">
           <label class="form-label" for="bookImageFile">Ảnh sách <span class="text-danger">*</span></label>
@@ -129,7 +129,7 @@
 <div class="modal fade" id="sellerStockModal" tabindex="-1" aria-labelledby="stockModalTitle" aria-hidden="true">
   <div class="modal-dialog"><div class="modal-content">
     <div class="modal-header"><h2 class="modal-title fs-5" id="stockModalTitle">Giá bán và tồn kho</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
-    <div class="modal-body"><p class="fw-semibold" id="stockBookTitle"></p><p class="small text-muted">Đổi giá hoặc số cuốn hiện còn trong kho không cần duyệt lại sách. Đơn đã đặt vẫn giữ giá cũ.</p><div id="stockFormError" class="alert alert-danger d-none" role="alert"></div><form id="sellerStockForm"><label class="form-label" for="stockPrice">Giá bán (đ)</label><input type="number" class="form-control mb-3" id="stockPrice" min="1000" max="9999999999999" step="1" required><label class="form-label" for="stockQuantity">Số lượng tồn hiện tại</label><input type="number" class="form-control" id="stockQuantity" min="0" max="2147483647" step="1" required></form></div>
+    <div class="modal-body"><p class="fw-semibold" id="stockBookTitle"></p><p class="small text-muted">Đổi giá hoặc số cuốn hiện còn trong kho không cần duyệt lại sách. Đơn đã đặt vẫn giữ giá cũ.</p><div id="stockFormError" class="alert alert-danger d-none" role="alert"></div><form id="sellerStockForm"><label class="form-label" for="stockPrice">Giá bán</label><div class="mb-3"><div class="input-group"><input data-money type="number" class="form-control" id="stockPrice" min="1" max="9999999999" step="any" required><span class="input-group-text">nghìn đ</span></div></div><label class="form-label" for="stockQuantity">Số lượng tồn hiện tại</label><input type="number" class="form-control" id="stockQuantity" min="0" max="2147483647" step="1" required></form></div>
     <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-accent" form="sellerStockForm" id="saveStock">Lưu</button></div>
   </div></div>
 </div>
@@ -148,7 +148,7 @@
         <div class="col-sm-6"><label class="form-label" for="proposeAuthor">Tác giả <span class="text-danger">*</span></label><input class="form-control" id="proposeAuthor" maxlength="255" required></div>
         <div class="col-sm-6"><label class="form-label" for="proposePublisher">Nhà xuất bản <span class="text-danger">*</span></label><input class="form-control" id="proposePublisher" maxlength="255" required></div>
         <div class="col-sm-6"><label class="form-label" for="proposeYear">Năm xuất bản <span class="text-danger">*</span></label><input type="number" class="form-control" id="proposeYear" min="1" max="9999" step="1" required></div>
-        <div class="col-sm-6"><label class="form-label" for="proposePrice">Giá bìa (đ) <span class="text-danger">*</span></label><input type="number" class="form-control" id="proposePrice" min="1" step="1" required></div>
+        <div class="col-sm-6"><label class="form-label" for="proposePrice">Giá bìa <span class="text-danger">*</span></label><div class="input-group"><input data-money type="number" class="form-control" id="proposePrice" min="1" step="any" required><span class="input-group-text">nghìn đ</span></div></div>
         <div class="col-12" data-book-labels></div>
         <div class="col-12"><label class="form-label" for="proposeImage">Ảnh bìa <span class="text-danger">*</span></label><input type="file" class="form-control" id="proposeImage" accept="image/jpeg,image/png,image/webp" required><div class="form-text">JPEG, PNG hoặc WebP, tối đa 10 MB.</div></div>
         <div class="col-12"><label class="form-label" for="proposeDesc">Mô tả <span class="text-danger">*</span></label><textarea class="form-control" id="proposeDesc" rows="3" maxlength="10000" required></textarea></div>
@@ -165,7 +165,7 @@
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
     </div>
     <div class="modal-body">
-      <p class="text-muted small">Với đơn khách chuyển khoản trước, sàn chuyển tiền bán sách (đã trừ hoa hồng) vào tài khoản này sau khi giao thành công. Đổi tài khoản không cần duyệt lại cửa hàng.</p>
+      <p class="text-muted small">Với đơn khách chuyển khoản trước, sàn trả tiền bán sách (đã trừ hoa hồng) vào tài khoản này khi đơn giao xong và hết hạn trả hàng. Đổi tài khoản không cần duyệt lại cửa hàng.</p>
       <div id="storeBankError" class="alert alert-danger d-none" role="alert"></div>
       <div id="storeBankFormBox"></div>
     </div>

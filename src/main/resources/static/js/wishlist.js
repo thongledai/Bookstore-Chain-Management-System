@@ -118,7 +118,7 @@
 
   function reportError(err, retry) {
     if (Auth.handleAuthError(err, ROLE)) { return; }
-    var message = err.message || 'Không tải được danh sách yêu thích. Vui lòng thử lại.';
+    var message = err.message || 'Không tải được danh sách yêu thích. Bạn thử lại nhé.';
     if ($('wishlistError')) { $('wishlistError').textContent = message; }
     visible('wishlistError', true);
     visible('wishlistRetry', retry);

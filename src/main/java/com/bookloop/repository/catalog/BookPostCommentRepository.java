@@ -14,7 +14,7 @@ public interface BookPostCommentRepository extends JpaRepository<BookPostComment
     @EntityGraph(attributePaths = "nguoiDung")
     Page<BookPostComment> findAllByBaiDang_MaBaiDang(Integer maBaiDang, Pageable pageable);
 
-    /** Trả về số dòng đã xóa để hai yêu cầu xóa cùng lúc không trừ bộ đếm hai lần. */
+    /** Trả về số dòng đã xóa, để hai người xóa cùng lúc không trừ số đếm hai lần */
     @Modifying(flushAutomatically = true)
     @Query("delete from BookPostComment c where c.maBinhLuan = :ma")
     int xoa(@Param("ma") Integer maBinhLuan);

@@ -18,16 +18,12 @@ public class AdminWebController {
         model.addAttribute("pageTitle", pageTitle);
 
         /*
-         * Không đưa tên/email admin vào model: trang HTML được phục vụ công khai,
-         * JWT nằm trong localStorage nên request này không mang danh tính.
-         * Sidebar tự điền bằng /api/profile (js/admin/layout.js).
+         * Không đưa tên hay email admin vào model được, vì JWT nằm trong localStorage nên lúc tải trang
+         * chưa biết ai đang xem. js/admin/layout.js tự gọi /api/profile để điền.
          */
     }
 
 
-    /**
-     * Dashboard
-     */
     @GetMapping({
             "/admin",
             "/admin/dashboard"
@@ -44,9 +40,6 @@ public class AdminWebController {
     }
 
 
-    /**
-     * Người dùng
-     */
     @GetMapping("/admin/users")
     public String usersPage(Model model) {
 
@@ -78,12 +71,7 @@ public class AdminWebController {
     }
 
 
-    /**
-     * Tài khoản & Vai trò
-     *
-     * Giữ nguyên URL /admin/accounts
-     * để không phá navigation cũ.
-     */
+    /** Giữ đường dẫn /admin/accounts để mấy link cũ khỏi hỏng */
     @GetMapping("/admin/accounts")
     public String accountsRolesPage(Model model) {
 

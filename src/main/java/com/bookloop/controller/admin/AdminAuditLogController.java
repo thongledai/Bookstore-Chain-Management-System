@@ -23,11 +23,6 @@ public class AdminAuditLogController {
     private final AdminAuditLogService adminAuditLogService;
 
 
-    /**
-     * =========================================================
-     * Danh sách nhật ký
-     * =========================================================
-     */
     @GetMapping
     public ApiResponse<PageResponse<AdminAuditLogResponse>> search(
             @RequestParam(required = false)
@@ -72,11 +67,6 @@ public class AdminAuditLogController {
     }
 
 
-    /**
-     * =========================================================
-     * KPI
-     * =========================================================
-     */
     @GetMapping("/summary")
     public ApiResponse<AdminAuditLogSummaryResponse> summary() {
 
@@ -86,11 +76,6 @@ public class AdminAuditLogController {
     }
 
 
-    /**
-     * =========================================================
-     * Xuất CSV
-     * =========================================================
-     */
     @GetMapping("/export")
     public ApiResponse<List<AdminAuditLogResponse>> export(
             @RequestParam(required = false)

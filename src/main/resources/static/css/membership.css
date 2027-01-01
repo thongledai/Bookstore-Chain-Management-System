@@ -56,7 +56,13 @@
 
 .mb-plain { margin: 0 0 .9rem; line-height: 1.6; color: var(--text-main); }
 .mb-birthday-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
-.mb-birthday-form .form-control { width: auto; }
+.mb-date { position: relative; width: 11.5rem; }
+.mb-date .form-control { width: 100%; padding-right: 2.9rem; background-image: none; }
+.mb-date input[type="date"] { position: absolute; right: 0; bottom: 0; width: 2.6rem; height: 100%; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.mb-date button { position: absolute; top: 0; right: 0; width: 2.6rem; height: 100%; border: 0; background: none; color: var(--text-heading); }
+.mb-date button:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: .4rem; }
+.mb-date-error { flex-basis: 100%; margin: 0; color: var(--bs-danger); font-size: .9rem; }
+.mb-date-error:empty { display: none; }
 .mb-holds { margin: 0; padding: 0; list-style: none; }
 .mb-holds li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border-soft); }
 .mb-holds a { font-weight: 600; color: var(--text-heading); }

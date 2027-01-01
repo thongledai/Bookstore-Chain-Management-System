@@ -6,7 +6,7 @@
 <div id="bingoAdmin" data-full-reload>
     <div id="bgDenied" class="mg-card text-center py-5 d-none">
         <h2>Bạn không có quyền cấu hình Bingo</h2>
-        <p class="text-muted mb-0">Chức năng này dành cho Quản lý và Quản trị viên.</p>
+        <p class="text-muted mb-0">Trang này chỉ dành cho Quản lý và Quản trị viên.</p>
     </div>
 
     <div id="bgContent" class="d-none">
@@ -79,7 +79,7 @@
                 <select id="bgTaskType" class="form-select mb-3"></select>
                 <div id="bgValueBox" class="mb-3">
                     <label for="bgTaskNumber" id="bgValueLabel" class="form-label">Giá trị</label>
-                    <input id="bgTaskNumber" type="number" class="form-control" min="1" max="100000000" step="1">
+                    <div id="bgTaskNumberBox" class="input-group"><input id="bgTaskNumber" type="number" class="form-control" min="1" max="100000000" step="any"><span id="bgTaskUnit" class="input-group-text d-none">nghìn đ</span></div>
                     <select id="bgTaskChoice" class="form-select d-none" aria-labelledby="bgValueLabel"></select>
                 </div>
                 <label for="bgTaskLevel" class="form-label">Cấp</label>
@@ -122,12 +122,12 @@
                         <input id="bgRewardDays" type="number" class="form-control" min="1" max="365">
                     </div>
                     <div class="col-6">
-                        <label for="bgRewardValue" class="form-label">Giá trị tối đa (đ)</label>
-                        <input id="bgRewardValue" type="number" class="form-control" min="1000" step="1000">
+                        <label for="bgRewardValue" class="form-label">Giá trị tối đa</label>
+                        <div class="input-group"><input data-money id="bgRewardValue" type="number" class="form-control" min="1" step="any"><span class="input-group-text">nghìn đ</span></div>
                     </div>
                     <div class="col-6" id="bgRewardMinBox">
-                        <label for="bgRewardMin" class="form-label">Đơn tối thiểu (đ)</label>
-                        <input id="bgRewardMin" type="number" class="form-control" min="0" step="1000">
+                        <label for="bgRewardMin" class="form-label">Đơn tối thiểu</label>
+                        <div class="input-group"><input data-money id="bgRewardMin" type="number" class="form-control" min="0" step="any"><span class="input-group-text">nghìn đ</span></div>
                     </div>
                 </div>
                 <p id="bgRewardHint" class="small text-muted mt-3 mb-3"></p>

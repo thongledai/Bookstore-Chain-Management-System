@@ -19,17 +19,15 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * Quyết định sự kiện nghiệp vụ nào thì báo cho ai, với khách hàng, chủ cửa hàng và quản lý.
- * (Thông báo cho quản trị viên có quy tắc riêng trong AdminNotificationService.)
+ * Chuyện gì thì báo cho ai, với khách, chủ cửa hàng và quản lý (admin thì xem AdminNotificationService).
  *
- *   Sự kiện                            | Người nhận
- *   gian hàng đăng ký hoặc gửi duyệt lại | mọi Quản lý
- *   cửa hàng, sách được duyệt / bị từ chối | chủ cửa hàng đó
- *   đơn được xác nhận, đổi trạng thái giao | khách mua
- *   được thêm vai trò                     | các tài khoản đang có của người đó
+ *   Sự kiện                                | Ai nhận
+ *   đăng ký cửa hàng hoặc gửi duyệt lại     | mọi Quản lý
+ *   cửa hàng, sách được duyệt / bị từ chối  | chủ cửa hàng đó
+ *   đơn được xác nhận, đổi trạng thái giao  | khách mua
+ *   được thêm vai trò                       | các tài khoản đang có của người đó
  *
- * Các service khác chỉ gọi một dòng vào đây, không tự soạn nội dung thông báo.
- * Thông báo gắn với tài khoản: người có nhiều vai trò thấy thông báo của tài khoản đang dùng.
+ * Chỗ khác chỉ cần gọi một dòng, nội dung viết ở đây. Ai có nhiều vai trò thì thấy thông báo theo vai trò đang dùng.
  */
 @Service
 @RequiredArgsConstructor
@@ -43,7 +41,7 @@ public class BusinessNotificationService {
     private static final String TRANG_HOAN_TIEN = "/payment/refunds";
     private static final String TRANG_QUAN_LY_THANH_TOAN = "/management/payments";
 
-    /** Loại thông báo nhắc khai tài khoản; PayoutManagementService dựa vào đây để giới hạn mỗi người một lần mỗi giờ. */
+    /** Loại nhắc điền tài khoản, PayoutManagementService dựa vào đây để mỗi giờ chỉ nhắc một lần */
     public static final String LOAI_NHAC_KHAI_TAI_KHOAN = "NHAC_KHAI_TAI_KHOAN";
     public static final String LOAI_NHAC_XAC_NHAN_DON = "NHAC_XAC_NHAN_DON";
 
@@ -141,10 +139,7 @@ public class BusinessNotificationService {
         ));
     }
 
-    /**
-     * Tài khoản mới chưa từng được đăng nhập, nên báo vào các tài khoản người đó đang dùng:
-     * đó là nơi họ sẽ thấy và biết rằng mình có thể chuyển sang vai trò mới.
-     */
+    /** Tài khoản mới chưa ai đăng nhập nên báo vào mấy tài khoản cũ, người ta mới biết mà chuyển qua */
     @Transactional
     public void roleAdded(Account taiKhoanMoi) {
         String tenVaiTro = Role.valueOf(taiKhoanMoi.getVaiTro()).getDisplayName();
@@ -167,9 +162,7 @@ public class BusinessNotificationService {
                 .forEach(taiKhoan -> notificationService.sendToAccount(taiKhoan, noiDung));
     }
 
-    // ---------------------------------------------------------------
-    // Đặt đơn và hủy đơn
-    // ---------------------------------------------------------------
+    // Đặt và hủy đơn
 
     @Transactional
     public void newOrder(StoreOrder donHang) {
@@ -177,7 +170,7 @@ public class BusinessNotificationService {
                 "DON_HANG_MOI",
                 NotificationLevel.QUAN_TRONG,
                 "Có đơn hàng mới #" + donHang.getMaDHCH(),
-                recipientName(donHang) + " vừa đặt đơn #" + donHang.getMaDHCH() + ". Vui lòng xác nhận đơn.",
+                recipientName(donHang) + " vừa đặt đơn #" + donHang.getMaDHCH() + ". Bạn vào xác nhận nhé.",
                 TRANG_DON_CUA_HANG
         ));
     }
@@ -199,7 +192,7 @@ public class BusinessNotificationService {
                 "YEU_CAU_HUY_DON",
                 NotificationLevel.QUAN_TRONG,
                 "Khách yêu cầu hủy đơn #" + donHang.getMaDHCH(),
-                "Lý do: " + lyDo + ". Vui lòng đồng ý hoặc từ chối yêu cầu.",
+                "Lý do: " + lyDo + ". Bạn vào đồng ý hoặc từ chối nhé.",
                 TRANG_DON_CUA_HANG
         ));
     }
@@ -237,9 +230,7 @@ public class BusinessNotificationService {
         ));
     }
 
-    // ---------------------------------------------------------------
     // Cửa hàng: tạm khóa, đổi thông tin; tựa sách đề xuất
-    // ---------------------------------------------------------------
 
     @Transactional
     public void storeLocked(Store cuaHang, String lyDo) {
@@ -329,9 +320,7 @@ public class BusinessNotificationService {
         ));
     }
 
-    // ---------------------------------------------------------------
     // Bài đăng: video và Lật thử sách
-    // ---------------------------------------------------------------
 
     @Transactional
     public void postSubmitted(Store cuaHang, String tieuDe) {
@@ -366,9 +355,7 @@ public class BusinessNotificationService {
         ));
     }
 
-    // ---------------------------------------------------------------
     // Trả hàng
-    // ---------------------------------------------------------------
 
     @Transactional
     public void returnRequested(StoreOrder donHang, String lyDo) {
@@ -414,7 +401,7 @@ public class BusinessNotificationService {
         ));
     }
 
-    /** Quản lý phân xử xong: báo cho cả hai bên. */
+    /* Quản lý xử xong thì báo cả hai bên */
     @Transactional
     public void returnDecided(StoreOrder donHang, boolean chapNhan, String phanHoi) {
         String tieuDe = "Khiếu nại đơn #" + donHang.getMaDHCH() + (chapNhan ? " được chấp nhận" : " bị từ chối");
@@ -448,9 +435,7 @@ public class BusinessNotificationService {
         return donHang.getDonHang().getTenNguoiNhan();
     }
 
-    // ---------------------------------------------------------------
     // Thanh toán chuyển khoản (VietQR + Casso)
-    // ---------------------------------------------------------------
 
     @Transactional
     public void paymentSucceeded(User khach, Integer maDH, BigDecimal soTien) {
@@ -469,7 +454,7 @@ public class BusinessNotificationService {
                 "CAN_TAI_KHOAN_HOAN_TIEN",
                 NotificationLevel.QUAN_TRONG,
                 "Bạn có khoản hoàn tiền " + money(soTien),
-                lyDo + " Vui lòng nhập tài khoản ngân hàng để nhận lại tiền.",
+                lyDo + " Bạn chưa nhập tài khoản ngân hàng để nhận lại tiền.",
                 TRANG_HOAN_TIEN
         ));
     }
@@ -514,12 +499,12 @@ public class BusinessNotificationService {
                 NotificationLevel.QUAN_TRONG,
                 "Cần tài khoản ngân hàng để nhận tiền",
                 "Đơn #" + maDHCH + " đã giao xong nhưng cửa hàng chưa khai tài khoản nhận tiền. "
-                        + "Vui lòng bổ sung trong thông tin cửa hàng.",
+                        + "Bạn bổ sung trong thông tin cửa hàng nhé.",
                 TRANG_CUA_HANG
         ));
     }
 
-    /** Giao dịch ngân hàng không khớp phiên nào, hoặc khớp nhưng không tạo được đơn: Quản lý cần xem. */
+    /** Tiền về mà không khớp đơn nào, hoặc khớp nhưng không tạo được đơn */
     @Transactional
     public void bankTransactionMismatch(BigDecimal soTien, String ketQua, String ghiChu) {
         notificationService.sendToRole(Role.QUAN_LY, null, new NotificationContent(
@@ -532,38 +517,38 @@ public class BusinessNotificationService {
         ));
     }
 
-    /** Quản lý nhắc chủ cửa hàng khai tài khoản nhận tiền. */
+    /** Nhắc chủ cửa hàng điền tài khoản nhận tiền */
     @Transactional
     public void remindStoreBankAccount(Store cuaHang) {
         sendToStoreOwner(cuaHang, new NotificationContent(
                 LOAI_NHAC_KHAI_TAI_KHOAN,
                 NotificationLevel.QUAN_TRONG,
-                "Vui lòng khai tài khoản nhận tiền",
+                "Bạn điền tài khoản nhận tiền nhé",
                 "Sàn đang giữ tiền bán hàng của \"" + cuaHang.getTenCuaHang()
                         + "\" nhưng chưa có tài khoản ngân hàng để chuyển. Hãy bổ sung trong thông tin cửa hàng.",
                 TRANG_CUA_HANG
         ));
     }
 
-    /** Quản lý nhắc cửa hàng xác nhận các đơn đang chờ quá lâu. */
+    /** Nhắc cửa hàng xác nhận đơn để lâu */
     @Transactional
     public void remindConfirmOrders(Store cuaHang, long soDon) {
         sendToStoreOwner(cuaHang, new NotificationContent(
                 LOAI_NHAC_XAC_NHAN_DON,
                 NotificationLevel.QUAN_TRONG,
                 "Có " + soDon + " đơn đang chờ bạn xác nhận",
-                "Khách đã đặt hàng quá 48 giờ nhưng đơn chưa được xác nhận. Vui lòng xác nhận hoặc hủy đơn sớm.",
+                "Khách đặt hơn 48 giờ rồi mà đơn chưa được xác nhận. Bạn xác nhận hoặc hủy sớm giúp khách nhé.",
                 TRANG_DON_CUA_HANG
         ));
     }
 
-    /** Quản lý nhắc khách khai tài khoản nhận hoàn tiền. */
+    /** Nhắc khách điền tài khoản nhận tiền hoàn */
     @Transactional
     public void remindRefundAccount(User khach, BigDecimal soTien) {
         sendToAccountOf(khach, Role.KHACH_HANG, new NotificationContent(
                 LOAI_NHAC_KHAI_TAI_KHOAN,
                 NotificationLevel.QUAN_TRONG,
-                "Vui lòng nhập tài khoản nhận hoàn " + money(soTien),
+                "Bạn chưa nhập tài khoản nhận hoàn " + money(soTien),
                 "Sàn chưa thể hoàn tiền vì chưa có tài khoản ngân hàng của bạn. Hãy bổ sung ở mục Hoàn tiền của tôi.",
                 TRANG_HOAN_TIEN
         ));
@@ -588,7 +573,7 @@ public class BusinessNotificationService {
         sendToAccountOf(donHang.getDonHang().getNguoiMua(), Role.KHACH_HANG, noiDung);
     }
 
-    // Người nhận không còn tài khoản hoạt động ở vai trò đó thì bỏ qua, không coi là lỗi.
+    // Người nhận không còn tài khoản ở vai trò đó thì bỏ qua
     private void sendToAccountOf(User nguoiDung, Role vaiTro, NotificationContent noiDung) {
         if (nguoiDung == null) {
             return;

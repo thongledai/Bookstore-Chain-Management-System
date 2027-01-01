@@ -11,10 +11,10 @@ import java.util.List;
 @AllArgsConstructor
 public class AdminDashboardSummaryResponse {
 
-    // Đếm từ nguoi_dung. Một người dùng có thể có nhiều tài khoản (mỗi vai trò một tài khoản).
+    // Đếm theo người (nguoi_dung). Một người có thể có nhiều tài khoản.
     private long tongNguoiDung;
 
-    // Các số còn lại đếm từ tai_khoan.
+    // Mấy số dưới đếm theo tài khoản (tai_khoan)
     private long tongTaiKhoan;
 
     private long taiKhoanHoatDong;

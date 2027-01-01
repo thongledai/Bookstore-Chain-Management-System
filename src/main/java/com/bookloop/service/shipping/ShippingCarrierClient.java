@@ -6,17 +6,13 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-/**
- * Cổng giao tiếp chủ động với hệ thống của đơn vị vận chuyển
- * (tạo vận đơn khi cửa hàng xác nhận, tra cứu trạng thái khi đồng bộ định kỳ).
- * Hệ thống luôn chủ động gọi API; không nhận webhook.
- */
+/** Mỗi kiểu kết nối với hãng viết một class theo interface này. Mình luôn là bên gọi, không nhận webhook. */
 public interface ShippingCarrierClient {
 
-    /** Chuyển đơn cho đơn vị vận chuyển tiếp nhận; trả về mã vận đơn do họ cấp. */
+    /** Giao đơn cho hãng, nhận lại mã vận đơn */
     CarrierShipment createShipment(CarrierShipmentRequest request);
 
-    /** Tra cứu trạng thái hiện tại của vận đơn. Rỗng nếu đơn vị vận chuyển chưa có thông tin mới. */
+    /** Rỗng là hãng chưa có gì mới */
     Optional<CarrierTracking> track(Shipment shipment);
 
     record CarrierShipmentRequest(
@@ -25,7 +21,7 @@ public interface ShippingCarrierClient {
             String tenNguoiNhan,
             String soDienThoaiNhan,
             String diaChiGiao,
-            /** Số tiền đơn vị vận chuyển phải thu hộ (COD). */
+            /** Hãng phải thu hộ bao nhiêu (COD) */
             BigDecimal tienThuHo,
             String ghiChu
     ) {}

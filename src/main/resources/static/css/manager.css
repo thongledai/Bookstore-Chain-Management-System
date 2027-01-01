@@ -1,9 +1,7 @@
-/* =========================================================
-   CỔNG QUẢN LÝ (dashboard cho vai trò QUAN_LY)
-   Mọi màu là biến --mg-* đặt dưới body.manager-shell. Các biến vai trò của style.css (--cta, --surface-*...)
-   được gán lại cho khung này, nên các trang cũ (kiểm duyệt, vận chuyển) tự đổi màu mà không phải sửa HTML.
-   Giao diện tối: theme.js đặt data-theme="dark" trên <html>.
-   ========================================================= */
+/*
+ * Trang của Quản lý. Màu là biến --mg-* đặt ở body.manager-shell.
+ * Các biến của style.css được gán lại ở đây nên trang cũ tự đổi màu, khỏi sửa HTML. Nền tối do theme.js bật.
+ */
 body.manager-shell {
   --mg-primary: #2E5339;
   --mg-primary-hover: #24422E;
@@ -25,7 +23,7 @@ body.manager-shell {
   --mg-info: #385A6C;    --mg-info-bg: #EBF1F5;
   --mg-sidebar-w: 280px;
 
-  /* Gán lại biến vai trò của style.css */
+  /* Gán lại biến của style.css */
   --surface-page: var(--mg-bg);
   --surface-card: var(--mg-surface);
   --surface-soft: var(--mg-surface-soft);
@@ -52,8 +50,7 @@ body.manager-shell {
   --cta-alt-hover: var(--mg-primary-hover);
   --cta-alt-active: var(--mg-primary-hover);
 
-  /* Biến của Bootstrap: modal, dropdown, ô nhập, bảng lấy màu từ đây. Không gán lại thì chúng giữ màu của
-     theme trang chính (đặt trên thẻ <html>), nên hộp thoại hiện nền nâu giữa khung xanh. */
+  /* Modal, dropdown, ô nhập, bảng lấy màu ở đây. Không gán lại thì hộp thoại sẽ ra nền nâu giữa khung xanh. */
   --bs-body-bg: var(--mg-surface);
   --bs-body-color: var(--mg-text);
   --bs-emphasis-color: var(--mg-text);
@@ -88,12 +85,10 @@ body.manager-shell {
   --focus-ring: rgba(82, 126, 92, .5);
 }
 
-/* Giao diện Tạp chí: giấy sáng, sidebar màu mực, góc vuông và không bóng như theme Tạp chí của trang chính.
-   Màu chính vẫn là xanh của khung Quản lý; màu nhấn lấy đỏ gạch của theme Tạp chí. */
+/* Theme Tạp chí: giấy sáng, sidebar màu mực, góc vuông, không bóng. Màu chính vẫn xanh, điểm thêm đỏ gạch. */
 [data-theme="magazine"] body.manager-shell {
   --mg-accent: #782C18;
-  /* Nâu xám rêu: cùng họ với nền giấy và đỏ gạch, nhưng ngả xanh để hợp với màu chính,
-     và vẫn tách rõ khỏi ô đang chọn màu xanh #2E5339. */
+  /* Nâu xám hơi ngả xanh cho hợp màu chính, mà vẫn khác ô đang chọn (#2E5339) */
   --mg-sidebar: #3A3B2F;
   --mg-sidebar-hover: #47483A;
   --mg-sidebar-text: #E8E0D2;
@@ -119,7 +114,7 @@ body.manager-shell {
 
 body.manager-shell h1, body.manager-shell h2, body.manager-shell h3 { font-family: var(--font-display); }
 body.manager-shell .text-muted { color: var(--mg-text-soft) !important; }
-/* Không áp cho nút và mục dropdown: <a class="btn btn-accent"> sẽ bị chữ cùng màu với nền nút. */
+/* Chừa nút và dropdown ra, không thì chữ trùng màu nền nút */
 body.manager-shell a:not(.btn):not(.dropdown-item):not(.nav-link) { color: var(--mg-primary); }
 body.manager-shell .modal-content,
 body.manager-shell .dropdown-menu { background-color: var(--mg-surface); color: var(--mg-text); border-color: var(--mg-border); }
@@ -137,14 +132,13 @@ body.manager-shell .nav-pills .nav-link.active { background: var(--mg-primary); 
 body.manager-shell .table { --bs-table-bg: transparent; color: var(--mg-text); }
 body.manager-shell .table-light, body.manager-shell .table > thead { --bs-table-bg: var(--mg-surface-soft); --bs-table-color: var(--mg-text); }
 
-/* ---------- Bố cục ---------- */
+/* Bố cục */
 .mg-app { display: flex; min-height: 100vh; }
 .mg-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #managerMain { flex: 1; padding: 1.5rem; max-width: 1400px; width: 100%; margin: 0 auto; }
 .mg-footer { padding: 1rem 1.5rem; text-align: center; font-size: .8rem; color: var(--mg-text-soft); border-top: 1px solid var(--mg-border); }
 
-/* ---------- Sidebar ---------- */
-/* .offcanvas-md của Bootstrap đặt nền trong suốt (!important) từ 768px trở lên, nên phải ghi đè lại. */
+/* Từ 768px Bootstrap ép nền trong suốt nên phải ghi đè */
 .mg-sidebar { background: var(--mg-sidebar) !important; color: var(--mg-sidebar-text); }
 .mg-sidebar-inner { display: flex; flex-direction: column; height: 100%; padding: 1rem .75rem; gap: 1rem; overflow-y: auto; }
 .mg-brand { display: flex; align-items: center; justify-content: space-between; padding: .25rem .5rem; }
@@ -170,20 +164,20 @@ body.manager-shell .table-light, body.manager-shell .table > thead { --bs-table-
 @media (min-width: 1280px) {
   .mg-sidebar { position: sticky; top: 0; height: 100vh; width: var(--mg-sidebar-w); flex-shrink: 0; }
 }
-/* 768-1279px: thanh icon 72px */
+/* 768-1279px: sidebar chỉ còn icon */
 @media (min-width: 768px) and (max-width: 1279.98px) {
   .mg-sidebar { position: sticky; top: 0; height: 100vh; width: 72px; flex-shrink: 0; }
   .mg-sidebar .mg-label { display: none; }
   .mg-nav a, .mg-sidebar-foot a, .mg-user, .mg-brand { justify-content: center; }
   .mg-badge { position: absolute; top: 2px; right: 4px; margin: 0; min-width: 18px; line-height: 16px; font-size: .65rem; }
 }
-/* Dưới 768px: offcanvas của Bootstrap */
+/* Dưới 768px: sidebar trượt ra */
 @media (max-width: 767.98px) {
   .mg-sidebar { --bs-offcanvas-width: 280px; background: var(--mg-sidebar); }
   #managerMain { padding: 1rem; }
 }
 
-/* ---------- Thanh trên ---------- */
+/* Thanh trên */
 .mg-topbar {
   position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: .75rem; padding: .75rem 1.5rem;
   background: var(--mg-surface); border-bottom: 1px solid var(--mg-border);
@@ -203,11 +197,11 @@ body.manager-shell .table-light, body.manager-shell .table > thead { --bs-table-
 @keyframes mg-spin { to { transform: rotate(360deg); } }
 @media (max-width: 767.98px) { .mg-topbar { padding: .6rem 1rem; } .mg-topbar-title h1 { font-size: 1.3rem; } }
 
-/* ---------- Thanh tiến trình khi chuyển mục ---------- */
+/* Thanh chạy lúc chuyển mục */
 .mg-progress { position: fixed; top: 0; left: 0; z-index: 2000; height: 3px; width: 0; background: var(--mg-accent, #94724A); opacity: 0; transition: width .25s ease, opacity .25s ease; pointer-events: none; }
 .mg-progress.is-active { opacity: 1; }
 
-/* ---------- Thành phần dùng chung ---------- */
+/* Thành phần dùng chung */
 .mg-card { background: var(--mg-surface); border: 1px solid var(--mg-border); border-radius: 12px; padding: 1.1rem 1.25rem; }
 .mg-card h2 { font-size: 1.3rem; font-weight: 700; margin: 0 0 .75rem; }
 .mg-eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mg-accent); }
@@ -231,7 +225,7 @@ a.mg-kpi:hover { border-color: var(--mg-primary); box-shadow: 0 2px 8px rgba(0, 
 .mg-empty { text-align: center; padding: 2rem 1rem; color: var(--mg-text-soft); }
 .mg-error { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; border-radius: 8px; background: var(--mg-bad-bg); color: var(--mg-bad); }
 
-/* Trạng thái (dùng cho trang mới; trang cũ dùng .pay-status của style.css) */
+/* Nhãn trạng thái của trang mới, trang cũ vẫn dùng .pay-status */
 .mg-pill { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
 .mg-pill.is-ok { background: var(--mg-ok-bg); color: var(--mg-ok); }
 .mg-pill.is-wait { background: var(--mg-wait-bg); color: var(--mg-wait); }
@@ -239,14 +233,14 @@ a.mg-kpi:hover { border-color: var(--mg-primary); box-shadow: 0 2px 8px rgba(0, 
 .mg-pill.is-info { background: var(--mg-info-bg); color: var(--mg-info); }
 body.manager-shell .pay-status.is-wait { background: var(--mg-wait-bg); color: var(--mg-wait); }
 
-/* Thanh tóm tắt dính ở cuối (chi gộp) */
+/* Thanh tổng dính ở cuối khi chi gộp */
 .mg-sticky-bar {
   position: sticky; bottom: 0; z-index: 1010; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem;
   padding: .85rem 1.25rem; background: var(--mg-surface); border: 1px solid var(--mg-primary); border-radius: 12px; box-shadow: 0 -4px 16px rgba(0, 0, 0, .08);
 }
 .mg-sticky-bar .mg-total { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; }
 
-/* Bảng gom nhóm theo cửa hàng */
+/* Bảng gom theo cửa hàng */
 .mg-group-row { cursor: pointer; }
 .mg-group-row:hover { background: var(--mg-surface-soft); }
 .mg-child-table { background: var(--mg-surface-soft); }

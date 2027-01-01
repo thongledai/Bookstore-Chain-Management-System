@@ -9,9 +9,8 @@ import org.hibernate.annotations.Nationalized;
 import java.time.LocalDateTime;
 
 /**
- * Thay đổi thông tin của một cửa hàng ĐANG BÁN, chờ quản lý duyệt.
- * Trong lúc chờ, khách vẫn thấy và mua theo thông tin cũ ở bảng cua_hang; duyệt xong mới chép sang.
- * Mỗi cửa hàng có tối đa một bản ghi: gửi lại thì ghi đè nội dung trước đó.
+ * Cửa hàng đang bán mà muốn đổi thông tin thì nằm chờ ở đây.
+ * Khách vẫn thấy thông tin cũ, duyệt xong mới chép sang cua_hang. Mỗi cửa hàng một bản, gửi lại thì ghi đè.
  */
 @Entity
 @Table(name = "yeu_cau_sua_cua_hang")
@@ -54,7 +53,7 @@ public class StoreChangeRequest {
     @Column(name = "so_dien_thoai_ch", length = 20)
     private String soDienThoaiCH;
 
-    // CHO_DUYET hoặc TU_CHOI; được duyệt thì bản ghi bị xóa vì nội dung đã nằm ở cua_hang.
+    // CHO_DUYET hoặc TU_CHOI. Duyệt xong thì xóa luôn dòng này.
     @Column(name = "trang_thai", nullable = false, length = 20)
     private String trangThai;
 

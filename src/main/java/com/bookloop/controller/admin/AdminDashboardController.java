@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Quyền QUAN_TRI_VIEN được áp cho toàn bộ /api/admin/** trong SecurityConfig.
+// Cả /api/admin/** đã chặn theo QUAN_TRI_VIEN trong SecurityConfig
 @RestController
 @RequestMapping("/api/admin/dashboard")
 @RequiredArgsConstructor

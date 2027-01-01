@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MissingServletRequestPartException.class)
     public ResponseEntity<ApiResponse<Void>> handleMissingFile(MissingServletRequestPartException exception) {
-        return ResponseEntity.badRequest().body(ApiResponse.error(400, "Vui lòng chọn ảnh từ máy tính"));
+        return ResponseEntity.badRequest().body(ApiResponse.error(400, "Bạn chưa chọn ảnh từ máy tính"));
     }
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -30,7 +30,6 @@ public class GlobalExceptionHandler {
                 exception.getStatusCode().value(), exception.getReason()));
     }
 
-    // Bắt lỗi nghiệp vụ (BusinessException)
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException e) {
         return ResponseEntity

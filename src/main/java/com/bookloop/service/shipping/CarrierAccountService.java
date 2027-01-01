@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 
-/** Quản lý cấp tài khoản đăng nhập cho đơn vị vận chuyển. Khóa / mở khóa tài khoản vẫn do Quản trị viên làm. */
+/** Quản lý tạo tài khoản cho hãng. Khóa hay mở khóa thì vẫn do admin. */
 @Service
 @RequiredArgsConstructor
 public class CarrierAccountService {
@@ -40,7 +40,7 @@ public class CarrierAccountService {
                 .toList();
     }
 
-    /** Chỉ nhận email mới: không gắn vai trò vận chuyển vào tài khoản có sẵn của người khác. */
+    /** Chỉ nhận email mới, không gắn vào tài khoản của người khác */
     @Transactional
     public TaiKhoan create(String maCode, TaoTaiKhoan request, Integer maTKQuanLy) {
         ShippingCarrier carrier = carrierResolver.require(maCode);

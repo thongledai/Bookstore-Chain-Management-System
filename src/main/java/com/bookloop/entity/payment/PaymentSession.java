@@ -11,9 +11,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Một lần khách chọn chuyển khoản ở trang thanh toán. Trong lúc phiên còn chờ, sách được giữ tạm
- * (đã trừ khỏi tồn kho) nhưng chưa có đơn hàng và giỏ hàng chưa bị đụng tới.
- * Đơn hàng chỉ được tạo khi tiền về, từ đúng yêu cầu đặt hàng đã chụp lại ở đây.
+ * Mỗi lần khách bấm chuyển khoản là một phiên. Lúc chờ thì sách đã trừ kho để giữ chỗ,
+ * nhưng chưa có đơn và giỏ hàng vẫn còn nguyên. Tiền về mới tạo đơn từ nội dung đã lưu ở đây.
  */
 @Entity
 @Table(
@@ -38,7 +37,7 @@ public class PaymentSession {
     @JoinColumn(name = "ma_nd", referencedColumnName = "ma_nd", nullable = false)
     private User nguoiMua;
 
-    // Nội dung chuyển khoản khách phải ghi, ví dụ OB7K2M9QXA. Webhook dùng mã này để tìm lại phiên.
+    // Nội dung khách phải ghi khi chuyển, ví dụ OB7K2M9QXA. Webhook dựa vào đây để tìm phiên.
     @Column(name = "ma_thanh_toan", nullable = false, unique = true, length = 20)
     private String maThanhToan;
 
@@ -52,16 +51,16 @@ public class PaymentSession {
     @Column(name = "het_han_luc", nullable = false)
     private LocalDateTime hetHanLuc;
 
-    // CreateOrderRequest dạng JSON. Có ghi chú tiếng Việt của khách nên phải là cột Unicode.
+    // CreateOrderRequest dạng JSON, có ghi chú tiếng Việt nên cột phải là Unicode
     @Nationalized
     @Column(name = "yeu_cau_json", nullable = false, length = Length.LONG32)
     private String yeuCauJson;
 
-    // Danh sách [{maSach, soLuong}] đang giữ, để trả đúng số đó về kho khi phiên kết thúc.
+    // Danh sách [{maSach, soLuong}] đang giữ, để trả đúng về kho
     @Column(name = "giu_hang_json", nullable = false, length = 4000)
     private String giuHangJson;
 
-    // Đã cộng lại tồn kho cho các sách đang giữ hay chưa; chặn việc trả kho hai lần.
+    // Đã trả kho chưa, để khỏi trả hai lần
     @Column(name = "da_tra_kho", nullable = false)
     private boolean daTraKho;
 
@@ -72,7 +71,7 @@ public class PaymentSession {
     @Column(name = "so_tien_nhan", precision = 15, scale = 2)
     private BigDecimal soTienNhan;
 
-    // Tài khoản hoàn ưu tiên khách chọn khi hủy đơn (trống thì dùng tài khoản người chuyển trong giao dịch ngân hàng).
+    // Khách muốn nhận lại tiền vào đây, trống thì hoàn về tài khoản đã chuyển
     @Column(name = "hoan_ma_ngan_hang", length = 20)
     private String hoanMaNganHang;
 

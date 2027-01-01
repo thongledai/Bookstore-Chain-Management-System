@@ -36,11 +36,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Chi trả doanh thu cho cửa hàng theo đợt: gom nhiều đơn của MỘT cửa hàng thành một lần chuyển khoản.
+ * Chi tiền cho cửa hàng theo đợt: gộp nhiều đơn của một cửa hàng vào một lần chuyển.
  *
- * Mã đợt chi (DC + 8 ký tự) được tính từ danh sách khoản và tổng tiền, nên không cần lưu lúc xem trước: lúc xác nhận,
- * máy chủ tính lại và so khớp. Nếu trong lúc Quản lý đang chuyển khoản mà có khoản bị đổi hoặc đã được người khác
- * đánh dấu thì mã không còn khớp và việc xác nhận bị từ chối.
+ * Mã đợt (DC + 8 ký tự) tính từ danh sách đơn và tổng tiền nên không cần lưu. Lúc xác nhận tính lại,
+ * nếu có đơn vừa đổi hoặc người khác đã chuyển rồi thì mã không khớp và báo lỗi.
  */
 @Service
 @RequiredArgsConstructor
@@ -62,7 +61,7 @@ public class PayoutManagementService {
     private final VietQrLinkBuilder vietQrLinkBuilder;
     private final ApplicationEventPublisher eventPublisher;
 
-    /** Các khoản chi gom theo cửa hàng. trangThai: CHO_XU_LY (mặc định), TAM_GIU hoặc DA_CHUYEN. */
+    /** Gom theo cửa hàng. trangThai: CHO_XU_LY (mặc định), TAM_GIU hoặc DA_CHUYEN. */
     @Transactional(readOnly = true)
     public List<NhomChi> theoCuaHang(String trangThai) {
         String tt = DA_CHUYEN.equals(trangThai) || TAM_GIU.equals(trangThai) ? trangThai : CHO_XU_LY;
@@ -100,13 +99,13 @@ public class PayoutManagementService {
         }
         BigDecimal tong = tongTien(ds);
         String maDotChi = maDotChi(ds, tong);
-        // Mã VietQR chuyển đúng tổng tiền của đợt, nội dung là mã đợt chi.
+        // QR chuyển đúng tổng của đợt, nội dung là mã đợt
         String qr = vietQrLinkBuilder.build(ch.getMaNganHang(), ch.getSoTaiKhoan(), ch.getTenChuTaiKhoan(), tong, maDotChi);
         return new DotChiXemTruoc(maDotChi, ch.getMaCH(), ch.getTenCuaHang(), ds.size(), tong, qr,
                 new TaiKhoanNhan(ch.getMaNganHang(), ch.getSoTaiKhoan(), ch.getTenChuTaiKhoan()));
     }
 
-    /** Đánh dấu cả đợt là đã chuyển, trong một giao dịch: một khoản lỗi thì không khoản nào bị ghi. */
+    /** Đánh dấu cả đợt một lượt, một đơn lỗi thì thôi cả đợt */
     @Transactional
     public int xacNhanDaChuyen(Integer maTKXuLy, String maDotChi, List<Integer> maYeuCau) {
         List<TransferRequest> ds = layKhoanCuaMotCuaHang(maYeuCau);
@@ -147,7 +146,6 @@ public class PayoutManagementService {
         return new KetQuaNhac(LocalDateTime.now());
     }
 
-    // ---------------------------------------------------------------
 
     private void giuGioiHanNhac(Integer maND) {
         notificationRepository
@@ -161,7 +159,7 @@ public class PayoutManagementService {
                 });
     }
 
-    /** Mọi khoản phải là khoản chi, đang CHO_XU_LY, và thuộc cùng một cửa hàng. */
+    /** Phải là tiền chi, đang CHO_XU_LY và cùng một cửa hàng */
     private List<TransferRequest> layKhoanCuaMotCuaHang(List<Integer> maYeuCau) {
         if (maYeuCau == null || maYeuCau.isEmpty()) {
             throw new BusinessException("Chưa chọn đơn nào");

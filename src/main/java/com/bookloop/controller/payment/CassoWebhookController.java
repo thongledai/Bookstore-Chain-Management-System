@@ -22,11 +22,10 @@ import java.util.HexFormat;
 import java.util.Map;
 
 /**
- * Nơi Casso gọi vào mỗi khi tài khoản của sàn có giao dịch (Webhook V2).
- * Không đăng nhập: yêu cầu chỉ được nhận khi chữ ký X-Casso-Signature đúng.
+ * Casso gọi vào đây mỗi khi tài khoản sàn có tiền ra vào. Không cần đăng nhập, chỉ cần đúng chữ ký.
  *
- * Casso coi mọi phản hồi khác 200 là thất bại và sẽ gửi lại, nên giao dịch không khớp phiên nào
- * vẫn được trả lời thành công; chỉ lỗi thật của hệ thống mới để Casso gửi lại.
+ * Cứ trả lời khác 200 là Casso gửi lại, nên giao dịch không khớp đơn nào vẫn trả thành công.
+ * Chỉ khi code lỗi thật thì mới để nó gửi lại.
  */
 @Slf4j
 @RestController
@@ -54,7 +53,7 @@ public class CassoWebhookController {
         JsonNode duLieu = goc.path("data");
 
         if (goc.path("error").asInt(0) == 0 && !duLieu.isMissingNode() && !duLieu.isNull()) {
-            // Webhook V2 gửi một giao dịch mỗi lần; bản cũ gửi một mảng. Nhận cả hai.
+            // V2 gửi từng giao dịch, bản cũ gửi cả mảng, nhận được cả hai
             if (duLieu.isArray()) {
                 duLieu.forEach(giaoDich -> paymentConfirmationService.process(docGiaoDich(giaoDich, noiDung)));
             } else {
@@ -79,7 +78,7 @@ public class CassoWebhookController {
         );
     }
 
-    // Giao dịch thật có id riêng. Giao dịch do nút "Gọi thử" gửi có id bằng 0, nên dùng mã tham chiếu thay thế.
+    // Nút "Gọi thử" của Casso gửi id = 0 nên phải lấy mã tham chiếu thay
     private static String maGiaoDich(JsonNode giaoDich, String noiDungGoc) {
         JsonNode id = giaoDich.path("id");
         if (id.isNumber() && id.asLong() > 0) {

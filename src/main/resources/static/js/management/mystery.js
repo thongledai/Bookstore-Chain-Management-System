@@ -48,9 +48,9 @@
       + kpi('local_shipping', 'Túi đang xử lý', data.donDangXuLy, 'Từ lúc đặt đến khi giao xong')
       + kpi('report', 'Khiếu nại đang mở', data.khieuNai, data.khieuNai ? 'Gồm cả đơn cửa hàng đang xem' : 'Không có khiếu nại', data.khieuNai > 0);
     $('myActive').checked = data.dangBat;
-    $('myPrice').value = data.giaTui;
-    $('myMin').value = data.giaTriToiThieu;
-    $('myMax').value = data.giaTriToiDa;
+    OB.money.set($('myPrice'), data.giaTui);
+    OB.money.set($('myMin'), data.giaTriToiThieu);
+    OB.money.set($('myMax'), data.giaTriToiDa);
     $('myShops').innerHTML = data.cuaHang.map(function (s) {
       return '<tr><td><strong>' + esc(s.tenCuaHang) + '</strong></td><td class="text-end">' + s.soSach + '</td><td>'
         + (s.dangThamGia ? badge('Đang tham gia', 'success') : s.daDongY ? badge('Chờ đồng ý điều kiện mới', 'warning') : badge('Đã ngừng', 'secondary')) + '</td></tr>';
@@ -78,7 +78,7 @@
     $('myForm').addEventListener('submit', function (event) {
       event.preventDefault();
       if (busy || !data) { return; }
-      var body = { dangBat: $('myActive').checked, giaTui: Number($('myPrice').value), giaTriToiThieu: Number($('myMin').value), giaTriToiDa: Number($('myMax').value) };
+      var body = { dangBat: $('myActive').checked, giaTui: OB.money.get($('myPrice')), giaTriToiThieu: OB.money.get($('myMin')), giaTriToiDa: OB.money.get($('myMax')) };
       if (!body.giaTui || !body.giaTriToiThieu || !body.giaTriToiDa) { formError('Hãy nhập đủ giá túi và khoảng giá trị.'); return; }
       if (body.giaTriToiThieu > body.giaTriToiDa) { formError('Giá trị tối thiểu không được lớn hơn giá trị tối đa.'); return; }
       formError('');

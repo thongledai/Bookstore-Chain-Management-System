@@ -11,7 +11,7 @@
     <main class="w-full pt-16 flex-1 bg-background">
         <div class="px-space-lg py-space-xl max-w-7xl mx-auto w-full space-y-space-xl">
 
-            <!-- LỜI CHÀO + LÀM MỚI -->
+            <!-- Lời chào, làm mới -->
             <section class="relative overflow-hidden rounded-xl bg-surface-container-high p-space-lg md:p-space-xl shadow-sm">
                 <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-secondary-container/40 blur-3xl pointer-events-none"></div>
                 <div class="absolute right-32 -bottom-10 w-48 h-48 rounded-full bg-sand-dune/20 blur-2xl pointer-events-none"></div>
@@ -34,7 +34,7 @@
                 </div>
             </section>
 
-            <!-- LỖI TẢI DỮ LIỆU -->
+            <!-- Tải lỗi -->
             <div id="dashError" class="hidden" role="alert">
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/30 bg-error-container p-space-md">
                     <div class="flex items-start gap-3">
@@ -51,7 +51,7 @@
                 </div>
             </div>
 
-            <!-- KPI: GET /api/admin/dashboard/summary -->
+            <!-- GET /api/admin/dashboard/summary -->
             <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
 
                 <div class="rounded-xl bg-surface-white p-space-md shadow-sm">
@@ -119,7 +119,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
 
-                <!-- PHÂN BỐ VAI TRÒ -->
+                <!-- Chia theo vai trò -->
                 <section class="lg:col-span-7 bg-surface-white rounded-xl p-space-lg shadow-sm space-y-space-md">
                     <div class="flex items-center justify-between pb-space-sm border-b border-surface-container">
                         <div class="flex items-center gap-space-sm">
@@ -150,7 +150,7 @@
                     </div>
                 </section>
 
-                <!-- LỐI TẮT: chỉ điều hướng tới các màn hình đã có -->
+                <!-- Lối tắt -->
                 <section class="lg:col-span-5 bg-surface-white rounded-xl p-space-lg shadow-sm space-y-space-md">
                     <div class="flex items-center gap-space-sm pb-space-sm border-b border-surface-container">
                         <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary-container">
@@ -198,7 +198,7 @@
                 </section>
             </div>
 
-            <!-- NHẬT KÝ GẦN ĐÂY: GET /api/admin/audit-logs?page=0&size=10 -->
+            <!-- GET /api/admin/audit-logs?page=0&size=10 -->
             <section class="bg-surface-white rounded-xl p-space-lg shadow-sm space-y-space-md">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-space-sm border-b border-surface-container">
                     <div class="flex items-center gap-space-sm">

@@ -19,10 +19,7 @@ import java.net.URI;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Đăng ký kênh WebSocket /ws/notifications.
- * Việc xác thực nằm ở bước bắt tay: phải có vé hợp lệ do POST /api/thong-bao/ticket cấp.
- */
+/** Mở kênh /ws/notifications. Lúc bắt tay phải có vé lấy từ POST /api/thong-bao/ticket. */
 @Configuration
 @EnableWebSocket
 @RequiredArgsConstructor
@@ -34,8 +31,8 @@ public class NotificationSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(handler, "/ws/notifications")
-                // Tự so nguồn gốc ở dưới (theo tên máy chủ), vì sau proxy của nhà cung cấp hosting
-                // giao thức http/https của request không còn khớp với trình duyệt.
+                // Tự so tên miền ở dưới chứ không dùng cấu hình có sẵn, vì chạy sau proxy của hosting
+                // thì http/https của request không còn giống bên trình duyệt
                 .setAllowedOriginPatterns("*")
                 .addInterceptors(new TicketHandshakeInterceptor());
     }
@@ -76,10 +73,9 @@ public class NotificationSocketConfig implements WebSocketConfigurer {
                 WebSocketHandler wsHandler,
                 Exception exception
         ) {
-            // không cần làm gì
         }
 
-        // Trang mở socket phải là trang của chính ứng dụng. Client không phải trình duyệt thì không gửi Origin.
+        // Chỉ nhận socket mở từ chính trang của mình. Gọi từ Postman hay script thì không có Origin.
         private boolean isSameHost(ServerHttpRequest request) {
             String origin = request.getHeaders().getOrigin();
             if (origin == null) {

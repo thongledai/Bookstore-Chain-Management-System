@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** Quản lý phân xử khiếu nại trả hàng. Quyền do luật /api/management/** kiểm. */
+/** Quản lý xử khiếu nại trả hàng */
 @RestController
 @RequestMapping("/api/management/returns")
 @RequiredArgsConstructor

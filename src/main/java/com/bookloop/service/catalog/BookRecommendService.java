@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Tìm sách theo nhu cầu: chấm điểm mọi sách đang bán còn hàng, mỗi tựa chỉ lấy một cửa hàng hợp nhất. */
+/** Chấm điểm các sách còn hàng rồi chọn ra cuốn hợp nhất, mỗi tựa chỉ lấy một cửa hàng */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -44,7 +44,7 @@ public class BookRecommendService {
         List<UngVien> xepHang = bookRepository.findPublic(ApprovalStatus.DA_DUYET.name(), SaleStatus.DANG_BAN.name())
                 .stream()
                 .filter(s -> s.getSoLuongTon() != null && s.getSoLuongTon() > 0 && s.getGiaBan() != null)
-                // Tựa chưa gắn nhãn thì không có căn cứ để gợi ý.
+                // Chưa gắn nhãn thì bỏ qua, không biết dựa vào đâu để gợi ý
                 .filter(s -> s.getTuaSach().daGanNhan())
                 .map(s -> new UngVien(s, BookNeedMatcher.cham(nhuCau, nhan(s))))
                 .filter(u -> u.ketQua().doHop() >= DO_HOP_TOI_THIEU)

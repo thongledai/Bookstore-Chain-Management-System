@@ -31,7 +31,6 @@ public class JwtService {
         this.expiration = expiration;
     }
 
-    // JWT chính thức
     public String generateToken(
             Integer maND,
             Integer maTK,
@@ -65,12 +64,12 @@ public class JwtService {
                 .getExpiration();
     }
 
-    // JWT tạm, chỉ dùng trong bước chọn vai trò
+    // Chỉ dùng lúc chọn vai trò
     public String generateRoleSelectionToken(Integer maND) {
 
         Date now = new Date();
 
-        // Token chọn vai trò chỉ tồn tại 5 phút
+        // Chỉ sống 5 phút
         Date expirationDate = new Date(
                 now.getTime() + (5 * 60 * 1000)
         );

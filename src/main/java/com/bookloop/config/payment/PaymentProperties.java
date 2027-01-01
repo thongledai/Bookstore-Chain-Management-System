@@ -5,8 +5,9 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Cấu hình thanh toán chuyển khoản. Giá trị lấy từ biến môi trường, không đặt trong application.properties:
- * PAYMENT_BANK_BIN, PAYMENT_BANK_ACCOUNT_NO, PAYMENT_BANK_ACCOUNT_NAME, PAYMENT_CASSO_CHECKSUM_KEY, PAYMENT_SESSION_MINUTES.
+ * Cấu hình chuyển khoản, điền trong .env chứ đừng ghi vào application.properties:
+ * PAYMENT_BANK_BIN, PAYMENT_BANK_ACCOUNT_NO, PAYMENT_BANK_ACCOUNT_NAME, PAYMENT_CASSO_CHECKSUM_KEY,
+ * PAYMENT_SESSION_MINUTES
  */
 @Getter
 @Setter
@@ -17,10 +18,10 @@ public class PaymentProperties {
 
     private Casso casso = new Casso();
 
-    /** Thời gian giữ hàng và thời gian sống của mã QR, tính bằng phút. */
+    /** Mã QR sống và giữ hàng bao nhiêu phút */
     private int sessionMinutes = 5;
 
-    /** Chưa khai đủ tài khoản của sàn thì không cho chọn chuyển khoản. */
+    /** Chưa điền đủ tài khoản thì ẩn luôn lựa chọn chuyển khoản */
     public boolean isEnabled() {
         return coGiaTri(bank.getBin()) && coGiaTri(bank.getAccountNo()) && coGiaTri(bank.getAccountName());
     }
@@ -29,11 +30,11 @@ public class PaymentProperties {
         return value != null && !value.isBlank();
     }
 
-    /** Tài khoản ngân hàng của sàn, nơi khách chuyển tiền vào. */
+    /** Tài khoản khách chuyển tiền vào */
     @Getter
     @Setter
     public static class Bank {
-        /** Mã BIN 6 số của ngân hàng theo Napas, ví dụ 970422. */
+        /** Mã BIN 6 số của ngân hàng, ví dụ MB là 970422 */
         private String bin;
         private String accountNo;
         private String accountName;
@@ -42,7 +43,7 @@ public class PaymentProperties {
     @Getter
     @Setter
     public static class Casso {
-        /** "Key bảo mật" của tích hợp Webhook V2, dùng để kiểm chữ ký X-Casso-Signature. */
+        /** "Key bảo mật" lấy trong phần Webhook V2 của Casso */
         private String checksumKey;
     }
 }

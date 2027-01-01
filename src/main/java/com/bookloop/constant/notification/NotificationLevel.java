@@ -2,13 +2,13 @@ package com.bookloop.constant.notification;
 
 public enum NotificationLevel {
 
-    // Cần xử lý ngay
+    // Xử lý ngay
     NGHIEM_TRONG("Nghiêm trọng"),
 
-    // Cần kiểm tra sớm
+    // Nên xem sớm
     QUAN_TRONG("Quan trọng"),
 
-    // Chỉ cần biết
+    // Biết vậy thôi
     THONG_TIN("Thông tin");
 
     private final String tenHienThi;

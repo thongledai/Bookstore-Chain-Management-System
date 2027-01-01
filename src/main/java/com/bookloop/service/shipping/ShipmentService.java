@@ -19,22 +19,21 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Cổng đối tác: đơn vị vận chuyển xem và cập nhật đơn của mình tại /shipping/{maCode}.
- * Mọi hàm nhận maCode từ URL và chỉ làm việc trên vận đơn của đúng hãng đó.
+ * Trang của hãng: xem và cập nhật đơn của mình ở /shipping/{maCode}.
  *
- * Luồng (khớp với luồng đơn hàng):
- *   khách chọn hãng -> cửa hàng xác nhận (StoreOrderService.confirmOrder bàn giao đơn, tạo vận đơn CHO_LAY_HANG)
- *   -> hãng "Tiếp nhận" trên cổng (CHO_LAY_HANG -> DANG_LAY_HANG)
- *   -> DA_LAY_HANG -> DANG_GIAO -> DA_GIAO | GIAO_THAT_BAI -> DANG_GIAO (giao lại).
- *   Lần giao thất bại thứ shipping.max-delivery-attempts (mặc định 3) thì hệ thống tự chuyển DA_HOAN_TRA.
- * Việc đổi trạng thái đi qua ShipmentSyncService.applyPartnerUpdate, dùng chung với đồng bộ API
- * (lịch sử vận chuyển, tự hoàn hàng khi hết lượt giao, chốt doanh thu COD / hoàn kho).
+ * Đường đi của đơn:
+ *   khách chọn hãng -> cửa hàng xác nhận, có vận đơn CHO_LAY_HANG
+ *   -> hãng bấm Tiếp nhận (DANG_LAY_HANG)
+ *   -> DA_LAY_HANG -> DANG_GIAO -> DA_GIAO | GIAO_THAT_BAI -> DANG_GIAO (giao lại)
+ *   Hỏng đủ shipping.max-delivery-attempts lần (mặc định 3) thì tự sang DA_HOAN_TRA.
+ *
+ * Đổi trạng thái đều qua ShipmentSyncService.applyPartnerUpdate, chung với phần gọi API.
  */
 @Service
 @RequiredArgsConstructor
 public class ShipmentService {
 
-    /** Trạng thái được phép báo qua endpoint /result. Hoàn trả do hệ thống tự chuyển nên không có ở đây. */
+    /** Những kết quả hãng được báo qua /result. Hoàn trả thì code tự chuyển. */
     private static final Set<ShipmentStatus> KET_QUA = EnumSet.of(
             ShipmentStatus.DA_GIAO, ShipmentStatus.GIAO_THAT_BAI);
 
@@ -43,22 +42,22 @@ public class ShipmentService {
     private final ShippingCarrierResolver donViResolver;
     private final OrderCancellationRepository orderCancellationRepository;
 
-    /** Thông tin hãng để trang /shipping/{maCode} hiển thị tiêu đề. */
+    /** Để trang /shipping/{maCode} hiện tên hãng */
     @Transactional(readOnly = true)
     public CarrierResponse getCarrier(String maCode) {
         return CarrierResponse.from(donViResolver.require(maCode));
     }
 
     /**
-     * Hãng tiếp nhận một đơn cửa hàng đã xác nhận và phân công đi lấy hàng: CHO_LAY_HANG -> DANG_LAY_HANG.
-     * Mã vận đơn đã được cấp lúc cửa hàng xác nhận (dùng để đồng bộ, đối soát COD) nên không đổi ở đây.
+     * Hãng nhận đơn và cử người đi lấy: CHO_LAY_HANG -> DANG_LAY_HANG.
+     * Mã vận đơn có từ lúc cửa hàng xác nhận nên không đổi ở đây.
      */
     @Transactional
     public ShipmentDetailResponse acceptShipment(String maCode, AcceptShipmentRequest req) {
         ShippingCarrier dvvc = donViResolver.requireActive(maCode);
 
         Shipment vc = shipmentRepository.findByDonHangCuaHang_MaDHCH(req.getMaDHCH())
-                // Đơn của hãng khác: trả cùng thông báo để không lộ đơn ngoài phạm vi của hãng.
+                // Đơn của hãng khác cũng báo y như không có
                 .filter(v -> dvvc.getMaDVVC().equals(v.getDonViVanChuyen().getMaDVVC()))
                 .orElseThrow(() -> new BusinessException("Đơn hàng không tồn tại"));
 
@@ -76,7 +75,7 @@ public class ShipmentService {
         return toResponse(updated);
     }
 
-    /** Cập nhật trạng thái theo đúng bước chuyển hợp lệ của ShipmentStatus. */
+    /** Chỉ cho đi đúng bước trong ShipmentStatus */
     @Transactional
     public ShipmentDetailResponse updateStatus(String maCode, Integer id, UpdateShipmentRequest req) {
         ShippingCarrier dvvc = donViResolver.requireActive(maCode);
@@ -86,14 +85,14 @@ public class ShipmentService {
                     + syncService.getMaxDeliveryAttempts());
         }
 
-        // Chỉ lấy mã đơn con, kèm điều kiện đúng hãng; khóa đơn và đọc lại vận đơn nằm trong applyPartnerUpdate.
+        // Lấy mã đơn đúng hãng thôi, khóa và đọc lại thì để applyPartnerUpdate
         Integer maDHCH = shipmentRepository.findMaDHCHByIdAndDonVi(id, dvvc.getMaDVVC())
                 .orElseThrow(() -> new BusinessException("Vận chuyển không tồn tại"));
 
         return toResponse(syncService.applyPartnerUpdate(maDHCH, next, req.getGhiChu()));
     }
 
-    /** Báo kết quả giao hàng: chỉ nhận DA_GIAO hoặc GIAO_THAT_BAI. */
+    /** Chỉ nhận DA_GIAO hoặc GIAO_THAT_BAI */
     @Transactional
     public ShipmentDetailResponse updateResult(String maCode, Integer id, UpdateShipmentRequest req) {
         if (!KET_QUA.contains(parse(req.getTrangThai()))) {
@@ -102,7 +101,7 @@ public class ShipmentService {
         return updateStatus(maCode, id, req);
     }
 
-    /** Đơn cửa hàng đã xác nhận, đang chờ hãng tiếp nhận. */
+    /** Cửa hàng xác nhận rồi, chờ hãng nhận */
     @Transactional(readOnly = true)
     public List<ShipmentRequestResponse> getPendingRequests(String maCode) {
         ShippingCarrier dvvc = donViResolver.require(maCode);
@@ -131,7 +130,6 @@ public class ShipmentService {
                 .toList();
     }
 
-    /** Toàn bộ vận đơn của hãng này. */
     @Transactional(readOnly = true)
     public List<ShipmentDetailResponse> getAll(String maCode) {
         ShippingCarrier dvvc = donViResolver.require(maCode);

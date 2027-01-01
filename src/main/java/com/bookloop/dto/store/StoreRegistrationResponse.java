@@ -1,9 +1,6 @@
 package com.bookloop.dto.store;
 
-/**
- * Kết quả khi khách hàng tự đăng ký gian hàng.
- * maTK là tài khoản Chủ cửa hàng vừa tạo: trình duyệt dùng nó để chuyển sang tài khoản đó.
- */
+/** Kết quả đăng ký mở cửa hàng. maTK là tài khoản Chủ cửa hàng vừa tạo, trình duyệt dùng để chuyển qua luôn. */
 public record StoreRegistrationResponse(
         Integer maTK,
         StoreResponse cuaHang

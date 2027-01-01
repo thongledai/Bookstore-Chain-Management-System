@@ -76,7 +76,7 @@
                         <input id="registerEmail" type="email" class="form-control" placeholder="you@example.com"
                                autocomplete="email" required>
                     </div>
-                    <div class="form-text">Dùng email bạn đang có quyền truy cập để nhận OTP.</div>
+                    <div class="form-text">Dùng email bạn còn mở được, mã OTP sẽ gửi về đó.</div>
                 </div>
 
                 <div class="mb-3">
@@ -99,7 +99,7 @@
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>
-                        <div class="form-text">Cần có ít nhất 1 chữ cái và 1 chữ số.</div>
+                        <div class="form-text">Có ít nhất 1 chữ cái và 1 chữ số.</div>
                     </div>
 
                     <div class="col-md-6">
@@ -208,7 +208,7 @@
 
         if (!form.checkValidity()) {
             form.classList.add('was-validated');
-            show(formError, 'Vui lòng kiểm tra lại các trường bắt buộc.');
+            show(formError, 'Còn ô bắt buộc chưa điền đúng, bạn xem lại nhé.');
             return;
         }
 

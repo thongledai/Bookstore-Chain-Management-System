@@ -119,7 +119,7 @@ public class CarrierManagementService {
         if (moi == CarrierStatus.NGUNG_HOAT_DONG) {
             String lyDoChuan = blankToNull(lyDo);
             if (lyDoChuan == null) {
-                throw new BusinessException("Vui lòng nhập lý do tạm dừng hợp tác");
+                throw new BusinessException("Bạn chưa nhập lý do tạm dừng hợp tác");
             }
             dvvc.setLyDoTamDung(lyDoChuan);
         } else {

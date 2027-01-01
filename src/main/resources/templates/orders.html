@@ -90,7 +90,7 @@
                 <textarea id="orderCancelReason" class="form-control" rows="3" maxlength="500" required aria-describedby="orderCancelCounter"></textarea>
                 <div id="orderCancelCounter" class="small text-muted mt-1">0/500 ký tự (tối thiểu 50)</div>
 
-                <!-- Chỉ hiện với đơn chuyển khoản: nơi nhận lại tiền -->
+                <!-- Chuyển khoản rồi mới hủy thì hỏi muốn nhận lại tiền vào đâu -->
                 <div id="orderRefundBox" class="d-none mt-3 border-top pt-3">
                     <h3 class="h6">Nhận lại tiền</h3>
                     <p id="orderRefundKnown" class="small mb-2"></p>
@@ -135,12 +135,12 @@
     var $ = function (id) { return document.getElementById(id); };
     function money(v) { return OB.formatMoney(v); }
 
-    /* ---------- dữ liệu ---------- */
+    /* Dữ liệu */
     var allOrders = [];
     var currentTab = 'ALL';
     var loadVersion = 0;
 
-    // Các tab trạng thái: gom toàn bộ đơn hàng con (đơn của từng cửa hàng) từ các đơn tổng
+    // Các tab trạng thái: gom đơn của từng cửa hàng lại
     function flattenStoreOrders(orders) {
         var list = [];
         orders.forEach(function (o) {
@@ -149,7 +149,7 @@
         return list;
     }
 
-    /* ---------- thành phần chung ---------- */
+    /* Phần dùng chung */
     function itemRows(items, status) {
         return (items || []).map(function (it) {
             return '<div class="order-item">' + T.itemCover(it) +
@@ -177,7 +177,7 @@
         return '';
     }
 
-    /* ---------- tab "Tất cả": đơn hàng tổng ---------- */
+    /* Tab Tất cả: hiện theo đơn tổng */
     function renderParent(o) {
         var addr = [o.diaChiGiaoChiTiet, o.phuongXaGiao, o.quanHuyenGiao, o.tinhThanhGiao].filter(Boolean).join(', ');
         return '<div class="order-card">' +
@@ -196,7 +196,7 @@
             '</div>';
     }
 
-    /* ---------- các tab trạng thái: đơn hàng con ---------- */
+    /* Các tab còn lại: hiện theo từng cửa hàng */
     function renderChild(entry) {
         var st = entry.store;
         var canCancel = (st.trangThaiDonHang === 'CHO_XU_LY' || st.trangThaiDonHang === 'DA_XAC_NHAN') && !st.yeuCauHuy;
@@ -349,9 +349,10 @@
 
     $('orderCancelReason').addEventListener('input', updateCancelCounter);
 
-    /* ---------- nơi nhận lại tiền (chỉ đơn chuyển khoản) ----------
-       Hệ thống đã biết tài khoản khách dùng để chuyển; khách có thể chọn hoàn về tài khoản khác (lưu qua
-       PUT /api/payment/orders/{maDH}/refund-account rồi mới gọi API hủy, API hủy giữ nguyên). */
+    /*
+     * Nhận lại tiền vào đâu (chỉ đơn chuyển khoản). Có sẵn tài khoản đã chuyển, khách muốn đổi thì
+     * lưu qua PUT /api/payment/orders/{maDH}/refund-account trước rồi mới hủy.
+     */
     var refundCtx = { prepaid: false, maDH: null, known: false, hasPriority: false, form: null, otherOpen: false, warned: false };
 
     function orderOfStore(maDHCH) {
@@ -438,7 +439,7 @@
                     return OB.request('PUT', '/api/payment/orders/' + refundCtx.maDH + '/refund-account', refundCtx.form.getValues());
                 };
             } else if (!refundCtx.known && !refundCtx.hasPriority && !refundCtx.warned) {
-                // Không có tài khoản nào: cảnh báo trước khi hủy.
+                // Chưa có tài khoản nào thì nhắc trước khi hủy
                 $('orderRefundWarn').classList.remove('d-none');
                 return;
             }
@@ -456,7 +457,7 @@
                 var store = (updated.storeOrders || []).filter(function (s) { return s.maDHCH === cancelTarget; })[0];
                 $('ordersAlert').className = 'alert alert-success';
                 $('ordersAlert').textContent = store && store.trangThaiDonHang === 'DA_HUY'
-                    ? 'Đã hủy đơn hàng.' : 'Đã gửi yêu cầu hủy đơn. Vui lòng chờ cửa hàng xử lý.';
+                    ? 'Đã hủy đơn hàng.' : 'Đã gửi yêu cầu hủy đơn. Bạn đợi cửa hàng trả lời nhé.';
             })
             .catch(function (err) {
                 if (Auth.handleAuthError(err, ROLE)) { return; }
@@ -490,7 +491,7 @@
 
     drawTabs();
     load(false);
-    // Cửa hàng xác nhận / hủy / đơn vị vận chuyển cập nhật: máy chủ báo qua WebSocket nên danh sách đổi ngay.
+    // Đơn đổi là server báo, danh sách tự cập nhật
     T.liveRefresh(function () { load(true); });
 })();
 </script>

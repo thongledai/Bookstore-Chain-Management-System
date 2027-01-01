@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Nhả khoản chi của một đơn, mỗi đơn một giao dịch để một đơn lỗi không chặn các đơn khác. */
+/** Mỗi đơn một transaction, một đơn lỗi không kéo theo đơn khác */
 @Service
 @RequiredArgsConstructor
 public class PayoutReleaseService {
@@ -19,7 +19,7 @@ public class PayoutReleaseService {
 
     @Transactional
     public void release(Integer maDHCH) {
-        // Khóa đơn trước, cùng thứ tự với ReturnService: khách gửi yêu cầu trả hàng sát giờ thì chỉ một bên thắng.
+        // Khóa đơn trước như bên ReturnService, khách xin trả sát giờ thì chỉ một bên thắng
         storeOrderRepository.findByIdForUpdate(maDHCH)
                 .filter(order -> returnRequestRepository.findByDonHangCuaHang_MaDHCH(maDHCH)
                         .map(yc -> !returnPolicy.dangXuLy(yc)).orElse(true))

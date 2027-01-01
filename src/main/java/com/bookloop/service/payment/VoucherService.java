@@ -88,7 +88,7 @@ public class VoucherService {
     @Transactional(readOnly = true)
     public VoucherOptionResponse previewShop(Integer maND, String code, Integer maCH, List<Integer> maCTGioHangs) {
         if (maCH == null) {
-            throw new BusinessException("Vui lòng chọn cửa hàng áp dụng voucher");
+            throw new BusinessException("Bạn chưa chọn cửa hàng áp dụng voucher");
         }
         BigDecimal tienHangCH = subtotalsByStore(selectedItems(maND, maCTGioHangs)).get(maCH);
         if (tienHangCH == null) {
@@ -114,6 +114,15 @@ public class VoucherService {
         return new AppliedVoucher(promotion, giamGia);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public AppliedVoucher lockAndApplyDiscount(String code, Integer maND, BigDecimal tongTienHang) {
+        AppliedVoucher applied = lockAndApply(code, maND, tongTienHang, BigDecimal.ZERO);
+        if (isShipping(applied.promotion())) {
+            throw new BusinessException("Mã này là voucher vận chuyển, bạn chọn ở phần voucher vận chuyển nhé");
+        }
+        return applied;
+    }
+
     @Transactional(readOnly = true)
     public List<VoucherOptionResponse> listShipping(Integer maND, BigDecimal tienHang) {
         return promotionRepository
@@ -128,7 +137,7 @@ public class VoucherService {
     public AppliedVoucher lockAndApplyShipping(String code, Integer maND, BigDecimal tienHang, BigDecimal phiShip) {
         AppliedVoucher applied = lockAndApply(code, maND, tienHang, phiShip);
         if (!isShipping(applied.promotion())) {
-            throw new BusinessException("Túi mù chỉ dùng được voucher giảm phí vận chuyển hoặc freeship");
+            throw new BusinessException("Mã này không phải voucher giảm phí vận chuyển hoặc freeship");
         }
         return applied;
     }
@@ -202,7 +211,7 @@ public class VoucherService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void restoreIfFullyCancelled(Integer maDH) {
         Order order = orderRepository.findById(maDH).orElse(null);
-        if (order == null || order.getKhuyenMaiSan() == null) {
+        if (order == null || (order.getKhuyenMaiSan() == null && order.getKhuyenMaiShip() == null)) {
             return;
         }
 
@@ -213,7 +222,12 @@ public class VoucherService {
             return;
         }
 
-        releaseUsage(order.getKhuyenMaiSan());
+        if (order.getKhuyenMaiSan() != null) {
+            releaseUsage(order.getKhuyenMaiSan());
+        }
+        if (order.getKhuyenMaiShip() != null) {
+            releaseUsage(order.getKhuyenMaiShip());
+        }
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -232,7 +246,7 @@ public class VoucherService {
 
     private Promotion findByCode(String code, VoucherType type) {
         if (code == null || code.isBlank()) {
-            throw new BusinessException("Vui lòng nhập mã voucher");
+            throw new BusinessException("Bạn chưa nhập mã voucher");
         }
         return promotionRepository.findByCodeIgnoreCase(code.trim())
                 .filter(p -> type.name().equals(p.getLoaiVoucher()))
@@ -241,7 +255,7 @@ public class VoucherService {
 
     private Promotion lockByCode(String code, VoucherType type) {
         if (code == null || code.isBlank()) {
-            throw new BusinessException("Vui lòng nhập mã voucher");
+            throw new BusinessException("Bạn chưa nhập mã voucher");
         }
         return promotionRepository.findByCodeForUpdate(code.trim())
                 .filter(p -> type.name().equals(p.getLoaiVoucher()))
@@ -291,6 +305,9 @@ public class VoucherService {
         BigDecimal cap = promotion.getGiaTriGiamToiDa();
         if (cap != null && cap.signum() > 0 && discount.compareTo(cap) > 0) {
             discount = cap.setScale(0, RoundingMode.DOWN);
+        }
+        if (isShipping(promotion)) {
+            return discount.max(BigDecimal.ZERO);
         }
         return discount.min(base).max(BigDecimal.ZERO);
     }

@@ -3,7 +3,7 @@ package com.bookloop.controller.payment;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** Các trang thanh toán. HTML công khai; dữ liệu lấy qua API có phân quyền, và JS kiểm vai trò để hiện thông báo. */
+/** Các trang thanh toán, dữ liệu lấy qua API nên HTML để mở */
 @Controller
 public class PaymentWebController {
 

@@ -1,4 +1,4 @@
-/* Trang "Bài đăng & video" của cửa hàng: đăng, sửa, xóa bài. Mọi bài mới hoặc vừa sửa đều chờ quản lý duyệt. */
+/* Trang đăng bài của cửa hàng. Bài mới hay vừa sửa đều phải chờ duyệt. */
 (function () {
   'use strict';
 
@@ -17,11 +17,13 @@
   var busy = false;
   var page = 0;
   var preview = null;
+  var kind = window.location.hash === '#video' ? 'VIDEO' : 'LAT_THU';
+  var sequence = 0;
 
   function $(id) { return document.getElementById(id); }
   function visible(id, show) { $(id).classList.toggle('d-none', !show); }
   function error(id, text) { $(id).textContent = text || ''; visible(id, !!text); }
-  function type() { return form.elements.loai.value; }
+  function type() { return kind; }
   function failed(err, id) { if (!OB.auth.handleAuthError(err, ROLE)) { error(id, err.message); } }
 
   function syncType() {
@@ -29,12 +31,14 @@
     $('postStyle').innerHTML = STYLES[type()].map(function (s) { return '<option value="' + s + '">' + esc(OB.posts.styles[s]) + '</option>'; }).join('');
     visible('postVideoGroup', video);
     $('postVideo').required = video && !editing;
+    $('postContent').maxLength = video ? 600 : 3000;
+    count();
     $('postContentLabel').textContent = video ? 'Mô tả ngắn' : 'Đoạn lật thử';
     $('postContent').placeholder = video ? 'Video nói về điều gì, vì sao nên đọc cuốn này?' : 'Một tình huống kịch tính, một nút thắt nhỏ hoặc vài dòng tóm tắt khiến người đọc muốn biết tiếp...';
     if (!video) { clearVideo(); }
   }
 
-  function count() { $('postContentCount').textContent = $('postContent').value.length + '/600'; }
+  function count() { $('postContentCount').textContent = $('postContent').value.length.toLocaleString('vi-VN') + '/' + $('postContent').maxLength.toLocaleString('vi-VN'); }
 
   function clearVideo() {
     if (preview) { URL.revokeObjectURL(preview); preview = null; }
@@ -47,20 +51,36 @@
     editing = null;
     form.reset();
     clearVideo();
-    form.querySelectorAll('[name=loai]').forEach(function (r) { r.disabled = false; });
-    $('postFormTitle').textContent = 'Đăng bài mới';
+    $('postFormTitle').textContent = kind === 'VIDEO' ? 'Tạo video' : 'Tạo bài lật thử';
     $('postSubmit').textContent = 'Gửi duyệt';
-    visible('postCancel', false);
     error('postError', '');
     syncType();
     count();
   }
 
+  function closeForm() {
+    resetForm();
+    visible('postForm', false);
+    visible('postCreate', true);
+  }
+
+  function openForm() {
+    visible('postForm', true);
+    visible('postCreate', false);
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    (($('postBook').disabled || editing) ? $('postTitle') : $('postBook')).focus({ preventScroll: true });
+  }
+
+  function syncKind() {
+    var video = kind === 'VIDEO';
+    $('postCreate').querySelector('span').textContent = video ? 'Tạo video' : 'Tạo bài lật thử';
+    $('postListTitle').textContent = video ? 'Video của cửa hàng' : 'Bài lật thử của cửa hàng';
+    $('postPanel').setAttribute('aria-labelledby', video ? 'postTabVideo' : 'postTabPeek');
+  }
+
   function edit(p) {
     resetForm();
     editing = p;
-    form.elements.loai.value = p.loai;
-    form.querySelectorAll('[name=loai]').forEach(function (r) { r.disabled = true; });
     syncType();
     $('postStyle').value = p.kieu;
     $('postBook').value = String(p.maSach);
@@ -68,11 +88,10 @@
     $('postContent').value = p.noiDung;
     var url = p.loai === 'VIDEO' && OB.posts.videoUrl(p.videoUrl);
     if (url) { $('postVideoPreview').src = url; visible('postVideoPreview', true); }
-    $('postFormTitle').textContent = 'Sửa bài';
+    $('postFormTitle').textContent = p.loai === 'VIDEO' ? 'Sửa video' : 'Sửa bài lật thử';
     $('postSubmit').textContent = 'Lưu và gửi duyệt lại';
-    visible('postCancel', true);
     count();
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openForm();
   }
 
   function row(p) {
@@ -81,7 +100,7 @@
       (p.loai === 'VIDEO' ? 'bi-camera-video' : 'bi-journal-text') + '" aria-hidden="true"></i>' + OB.posts.tag(p) + '<span class="badge text-bg-' + status[1] + '">' + esc(status[0]) + '</span></div>' +
       '<span class="small text-muted">' + esc(OB.posts.ago(p.ngayTao)) + '</span></div>' +
       '<div class="fw-semibold text-break mt-2">' + esc(p.tieuDe) + '</div><div class="small text-muted text-break">Sách: ' + esc(p.tenSach) + '</div>' +
-      '<p class="small text-break mt-2 mb-2" style="white-space:pre-wrap">' + esc(p.noiDung) + '</p>' +
+      '<p class="small text-break mt-2 mb-2" style="max-height:14rem;overflow-y:auto;white-space:pre-wrap">' + esc(p.noiDung) + '</p>' +
       (p.lyDoTuChoi ? '<div class="small text-danger mb-2">Lý do: ' + esc(p.lyDoTuChoi) + '</div>' : '') +
       '<div class="d-flex flex-wrap align-items-center gap-2"><span class="small text-muted me-auto"><i class="bi bi-heart me-1" aria-hidden="true"></i>' + Number(p.soTim) + ' tim · <i class="bi bi-chat me-1" aria-hidden="true"></i>' + Number(p.soBinhLuan) + ' bình luận</span>' +
       (p.trangThaiDuyet === 'DA_DUYET' ? '<a class="btn btn-outline-secondary btn-sm" href="' + (p.loai === 'VIDEO' ? '/videos' : '/lat-thu-sach') + '?bai=' + Number(p.maBaiDang) + '">Xem bài</a>' : '') +
@@ -90,11 +109,13 @@
   }
 
   function loadPosts() {
-    return OB.request('GET', BASE + '?page=' + page + '&size=10').then(function (data) {
+    var request = ++sequence;
+    return OB.request('GET', BASE + '?loai=' + kind + '&page=' + page + '&size=10').then(function (data) {
+      if (request !== sequence) { return; }
       if (page > 0 && !data.content.length) { page--; return loadPosts(); }
       posts = data.content;
       error('postsError', '');
-      $('postList').innerHTML = posts.map(row).join('') || '<p class="text-muted text-center py-4 mb-0">Bạn chưa đăng bài nào.</p>';
+      $('postList').innerHTML = posts.map(row).join('') || '<p class="text-muted text-center py-4 mb-0">' + (kind === 'VIDEO' ? 'Bạn chưa đăng video nào.' : 'Bạn chưa đăng bài lật thử nào.') + '</p>';
       visible('postsPagination', data.totalPages > 1);
       $('postsPageLabel').textContent = 'Trang ' + (page + 1) + ' / ' + data.totalPages;
       $('postsPrevious').disabled = page === 0;
@@ -119,13 +140,15 @@
     $('postFields').disabled = on;
     $('postSubmit').disabled = on;
     $('postCancel').disabled = on;
+    $('postCreate').disabled = on;
+    $('postTabs').querySelectorAll('button').forEach(function (b) { b.disabled = on; });
   }
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (busy || !form.reportValidity()) { return; }
     var file = type() === 'VIDEO' ? $('postVideo').files[0] : null;
-    if (file && !/\.(mp4|webm)$/i.test(file.name)) { error('postError', 'Vui lòng chọn video MP4 hoặc WebM.'); return; }
+    if (file && !/\.(mp4|webm)$/i.test(file.name)) { error('postError', 'Chỉ nhận video MP4 hoặc WebM.'); return; }
     if (file && file.size > MAX_VIDEO) { error('postError', 'Video không được vượt quá 50 MB.'); return; }
     var data = new window.FormData();
     data.append('maSach', $('postBook').value);
@@ -139,7 +162,7 @@
     visible('postUploading', !!file);
     OB.request('POST', url, data).then(function () {
       OB.toast('Đã gửi bài. Bài sẽ hiển thị sau khi quản lý duyệt.', 'success');
-      resetForm();
+      closeForm();
       page = 0;
       return loadPosts();
     }).catch(function (err) { failed(err, 'postError'); }).then(function () { lock(false); visible('postUploading', false); });
@@ -155,15 +178,23 @@
       lock(true);
       OB.request('DELETE', BASE + '/' + id).then(function () {
         OB.toast('Đã xóa bài.', 'success');
-        if (editing && editing.maBaiDang === id) { resetForm(); }
+        if (editing && editing.maBaiDang === id) { closeForm(); }
         return loadPosts();
       }).catch(function (err) { failed(err, 'postsError'); }).then(function () { lock(false); });
     });
   });
 
-  form.querySelectorAll('[name=loai]').forEach(function (r) { r.addEventListener('change', syncType); });
+  $('postCreate').addEventListener('click', function () { resetForm(); openForm(); });
+  $('postTabs').addEventListener('tabchange', function (event) {
+    kind = event.detail.getAttribute('data-type');
+    page = 0;
+    syncKind();
+    closeForm();
+    $('postList').innerHTML = '<p class="text-muted text-center py-4 mb-0">Đang tải...</p>';
+    loadPosts();
+  });
   $('postContent').addEventListener('input', count);
-  $('postCancel').addEventListener('click', resetForm);
+  $('postCancel').addEventListener('click', function () { closeForm(); $('postCreate').focus(); });
   $('postVideo').addEventListener('change', function () {
     var file = this.files[0];
     if (preview) { URL.revokeObjectURL(preview); preview = null; }
@@ -176,7 +207,8 @@
   if (!OB.auth.isLoggedIn()) { return; }
   if (!OB.auth.hasRole(ROLE)) { visible('postsDenied', true); return; }
   visible('postsContent', true);
-  resetForm();
+  syncKind();
+  closeForm();
   loadBooks(0, []);
   loadPosts();
   if (OB.notifications) {

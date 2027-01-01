@@ -4,7 +4,7 @@
   var OB = window.BookLoop;
   var grid = document.getElementById('bookGrid');
 
-  // Thẻ sách do book-cards.js vẽ (nạp trong footer, trước file này).
+  // Cần book-cards.js nạp trước (trong footer)
   if (!OB || !OB.bookCards || !grid) { return; }
 
   var NEW_BOOKS_LIMIT = 8;
@@ -48,7 +48,7 @@
     return dateOrder || b.maSach - a.maSach;
   }
 
-  // Đếm theo một trường, trả về [{ name, count }] nhiều nhất trước.
+  // Đếm theo một trường, nhiều nhất lên đầu
   function countBy(books, field) {
     var counts = {};
     var names = [];
@@ -70,7 +70,7 @@
     renderGrid(grid, books.slice().sort(newestFirst).slice(0, NEW_BOOKS_LIMIT));
   }
 
-  // Chip lọc nhanh khối "Sách mới" theo danh mục, lọc ngay trên danh sách đã tải.
+  // Nút lọc nhanh của phần Sách mới, lọc trên danh sách đã tải
   function renderNewBooksFilter() {
     var box = $('newBooksFilter');
     var categories = countBy(allBooks, 'tenDanhMuc').slice(0, FILTER_CHIPS_LIMIT);
@@ -102,7 +102,7 @@
     box.classList.remove('d-none');
   }
 
-  // Số liệu và danh sách cửa hàng đều tính từ sách đang bán, không có con số nào viết sẵn.
+  // Đếm từ sách đang bán thật, không ghi sẵn số nào
   function renderShops() {
     var shops = countBy(allBooks, 'tenCuaHang');
 
@@ -131,6 +131,20 @@
     });
   }
 
+  function loadMemberAd() {
+    var customer = OB.auth.isLoggedIn() && OB.auth.hasRole('KHACH_HANG');
+    if (OB.auth.isLoggedIn() && !customer) { return; }
+    Promise.all([
+      OB.request('GET', '/api/membership/plans'),
+      customer ? OB.request('GET', '/api/membership') : null
+    ]).then(function (result) {
+      var month = result[0].goi.find(function (p) { return p.soThang === 1; }) || result[0].goi[0];
+      if (!month || (result[1] && result[1].dangHoatDong)) { return; }
+      $('memberAdPrice').textContent = OB.formatMoney(month.gia) + (month.soThang === 1 ? '/tháng' : '/' + month.soThang + ' tháng');
+      show('memberAd');
+    }, function () { return null; });
+  }
+
   function renderHome(books) {
     allBooks = books;
 
@@ -148,7 +162,7 @@
     renderNewBooks('');
     renderGrid($('bookSetGrid'), bookSets, 'col-6 col-md-4 col-lg-2');
 
-    // Khối không có sách thì ẩn hẳn, không để lại tiêu đề trống.
+    // Không có sách thì ẩn cả khối
     $('cheapBooksSection').classList.toggle('d-none', cheapBooks.length === 0);
     $('bookSetsSection').classList.toggle('d-none', bookSets.length === 0);
 
@@ -158,6 +172,7 @@
       OB.posts.loadRow($('videoSection'), $('videoRow'), 'loai=VIDEO&size=12', OB.posts.videoCard);
       OB.posts.loadRow($('peekSection'), $('peekRow'), 'loai=LAT_THU&size=10');
     }
+    loadMemberAd();
     show('catalogHomeIntro');
     show('catalogHomeOutro');
   }

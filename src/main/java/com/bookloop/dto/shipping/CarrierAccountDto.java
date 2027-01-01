@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
-/** Tài khoản đăng nhập của một đơn vị vận chuyển. */
+/** Tài khoản đăng nhập của hãng */
 public final class CarrierAccountDto {
 
     private CarrierAccountDto() {

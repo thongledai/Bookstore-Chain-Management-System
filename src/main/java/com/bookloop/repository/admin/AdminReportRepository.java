@@ -10,16 +10,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Truy vấn tổng hợp chỉ đọc cho báo cáo của admin.
- * Đặt riêng ở đây để không phải sửa repository của module order.
- */
+/** Các câu tính báo cáo của admin, để riêng cho đỡ đụng phần đơn hàng */
 public interface AdminReportRepository extends Repository<StoreOrder, Integer> {
 
-    /**
-     * Tổng theo ngày giao của các đơn cửa hàng đang ở một trạng thái, trong khoảng [tuLuc, denLuc).
-     * Ngày không có đơn thì không có dòng.
-     */
+    /** Cộng theo ngày giao, trong khoảng [tuLuc, denLuc). Ngày không có đơn thì không có dòng. */
     @Query("""
             select cast(d.ngayGiao as LocalDate) as ngay,
                    count(d) as soDon,

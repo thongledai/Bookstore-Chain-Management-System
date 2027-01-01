@@ -13,16 +13,13 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Giữ các kết nối WebSocket của cổng đơn vị vận chuyển theo mã hãng và đẩy tin xuống chúng.
- *
- * Nhiều tài khoản có thể cùng làm cho một hãng nên kết nối được gom theo mã hãng;
- * mã hãng lấy từ tài khoản của vé, đã kiểm tra ở bước bắt tay.
- * Kênh chỉ đi một chiều từ máy chủ xuống; bảng kết nối nằm trong bộ nhớ, đủ dùng khi ứng dụng chạy một instance.
+ * Giữ kết nối WebSocket của các hãng vận chuyển.
+ * Một hãng có thể có nhiều tài khoản nên gom theo mã hãng, lấy từ tài khoản của vé. Cũng lưu trong RAM.
  */
 @Component
 public class ShipmentSocketHandler extends TextWebSocketHandler {
 
-    // Tên thuộc tính do bước bắt tay gắn vào phiên sau khi kiểm tra mã hãng.
+    // Lúc bắt tay kiểm mã hãng xong thì gắn vào đây
     public static final String THUOC_TINH_MA_CODE = "maCode";
 
     private static final int TOI_DA_MOI_HANG = 20;
@@ -67,7 +64,7 @@ public class ShipmentSocketHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
-        // Tin giữ kết nối từ trình duyệt: không cần trả lời.
+        // Tin giữ kết nối, khỏi trả lời
     }
 
     public boolean isConnected(String maCode) {
@@ -87,12 +84,11 @@ public class ShipmentSocketHandler extends TextWebSocketHandler {
                     session.sendMessage(message);
                 }
             } catch (Exception ex) {
-                // Kết nối hỏng thì bỏ: trang vẫn đúng sau khi nối lại hoặc tải lại.
+                // Kết nối hỏng thì bỏ, nối lại hoặc tải lại trang là có
                 log.debug("Không đẩy được tin cho hãng {}: {}", maCode, ex.getMessage());
                 try {
                     session.close(CloseStatus.SERVER_ERROR);
                 } catch (Exception ignored) {
-                    // đã đóng sẵn
                 }
             }
         }

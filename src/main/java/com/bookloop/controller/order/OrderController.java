@@ -81,7 +81,7 @@ public class OrderController {
         );
     }
 
-    // ---------------- Trả hàng ----------------
+    // Trả hàng
 
     @PostMapping(value = "/returns/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<AnhDaTai>> uploadReturnImage(@RequestPart("file") MultipartFile file) {

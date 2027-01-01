@@ -11,10 +11,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 
-/**
- * Đẩy thông báo mới qua WebSocket cho người nhận đang mở trang.
- * Chỉ chạy sau khi giao dịch lưu thông báo đã commit, nên không bao giờ báo về một thông báo bị rollback.
- */
+/** Có thông báo mới thì đẩy qua WebSocket. Lưu xong mới đẩy nên không báo nhầm cái bị rollback. */
 @Component
 @RequiredArgsConstructor
 public class NotificationPusher {
@@ -32,7 +29,7 @@ public class NotificationPusher {
         for (NotificationSentEvent.BanGhi banGhi : event.thongBaos()) {
             Integer maTK = banGhi.maTKNhan();
 
-            // Người nhận không mở trang nào thì khỏi truy vấn: họ sẽ thấy thông báo ở lần tải trang sau.
+            // Không mở trang thì khỏi báo, lần sau vào sẽ thấy
             if (!socketHandler.isConnected(maTK)) {
                 continue;
             }
@@ -44,13 +41,13 @@ public class NotificationPusher {
                         "thongBao", banGhi.thongBao(),
                         "chuaDoc", chuaDoc
                 )));
-                // Tin riêng cho các trang đang hiển thị dữ liệu liên quan: chúng tự tải lại theo loại thông báo.
+                // Báo thêm loại thông báo để trang nào liên quan thì tự tải lại
                 socketHandler.gui(maTK, objectMapper.writeValueAsString(Map.of(
                         "type", LOAI_TIN_THAY_DOI,
                         "loai", String.valueOf(banGhi.thongBao().loai())
                 )));
             } catch (RuntimeException ex) {
-                // Đẩy tức thì chỉ là tiện ích thêm; lỗi ở đây không được làm hỏng thao tác chính.
+                // Báo không được thì thôi, đừng làm hỏng việc chính
                 log.warn("Không đẩy được thông báo #{}: {}", banGhi.thongBao().maThongBao(), ex.getMessage());
             }
         }

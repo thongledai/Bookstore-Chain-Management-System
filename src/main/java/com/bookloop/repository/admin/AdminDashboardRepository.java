@@ -6,10 +6,7 @@ import org.springframework.data.repository.Repository;
 
 import java.util.List;
 
-/**
- * Truy vấn tổng hợp chỉ đọc cho dashboard admin.
- * Đặt riêng ở đây để không phải sửa AccountRepository của module identity.
- */
+/** Các câu đếm cho trang chủ admin, để riêng cho đỡ đụng AccountRepository */
 public interface AdminDashboardRepository extends Repository<Account, Integer> {
 
     @Query("""

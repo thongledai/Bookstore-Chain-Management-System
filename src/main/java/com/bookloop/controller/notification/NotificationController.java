@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Thông báo của chính tài khoản đang đăng nhập, dùng được cho mọi vai trò.
- * Mọi thao tác đều lấy mã tài khoản từ JWT, không nhận từ tham số, nên không xem được thông báo của người khác.
+ * Thông báo của người đang đăng nhập, vai trò nào cũng dùng.
+ * Mã tài khoản luôn lấy từ JWT nên không xem trộm của người khác được.
  */
 @RestController
 @RequestMapping("/api/notifications")
@@ -70,7 +70,7 @@ public class NotificationController {
         return ApiResponse.success("Đã đánh dấu tất cả đã đọc");
     }
 
-    // Vé dùng một lần để mở WebSocket /ws/notifications: JWT không được đặt lên URL của socket.
+    // Vé một lần để mở WebSocket, tránh phải để JWT trên URL
     @PostMapping("/ticket")
     public ApiResponse<NotificationTicketResponse> issueSocketTicket() {
 

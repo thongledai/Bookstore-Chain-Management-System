@@ -75,7 +75,7 @@ public class OrderMapper {
                 .toList();
     }
 
-    /** Dành cho chủ cửa hàng: kèm hoa hồng và doanh thu. Phản hồi cho người mua không có hai khoản này. */
+    /** Cho chủ cửa hàng xem nên có hoa hồng và doanh thu. Bản trả cho khách không có hai số này. */
     public StoreOrderResponse toStoreOrderResponse(StoreOrder store, Shipment shipment) {
         return toStoreOrderResponse(
                 store, shipment, shipment == null ? Map.of() : loadHistory(List.of(shipment)),

@@ -21,17 +21,13 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
- * Điểm duy nhất áp dụng trạng thái giao hàng do đơn vị vận chuyển báo về, từ hai nguồn:
- * <ul>
- *   <li>Tra cứu API của hãng (đồng bộ định kỳ / theo yêu cầu) - {@link #applyCarrierUpdate};</li>
- *   <li>Hãng tự cập nhật trên cổng đối tác /shipping/{maCode} - {@link #applyPartnerUpdate}.</li>
- * </ul>
- * Cả hai dùng chung state machine, ghi lịch sử, tự chuyển hoàn hàng và chốt tiền COD.
- * <p>
- * Giao thất bại: hãng báo GIAO_THAT_BAI rồi chuyển lại DANG_GIAO để giao lại. Lần thất bại thứ
- * {@code shipping.max-delivery-attempts} (mặc định 3) thì hệ thống tự chuyển DA_HOAN_TRA và hoàn kho;
- * đơn vị vận chuyển không tự báo hoàn trả được.
- * Xử lý idempotent: kết quả lặp hoặc lạc hậu không làm đơn lùi trạng thái hay chốt tiền hai lần.
+ * Trạng thái giao hàng đổi ở đâu thì cũng về đây:
+ * - hỏi API của hãng: {@link #applyCarrierUpdate}
+ * - hãng tự bấm trên trang: {@link #applyPartnerUpdate}
+ *
+ * Giao hỏng thì hãng chuyển lại DANG_GIAO để giao tiếp. Hỏng đủ {@code shipping.max-delivery-attempts} lần
+ * (mặc định 3) thì tự sang DA_HOAN_TRA và trả kho, hãng không tự báo hoàn trả được.
+ * Gửi trùng hay gửi trễ cũng không làm đơn lùi lại hay tính tiền hai lần.
  */
 @Slf4j
 @Service
@@ -40,7 +36,7 @@ public class ShipmentSyncService {
 
     public static final String SOURCE_POLLING = "POLLING";
     public static final String SOURCE_SYSTEM = "HE_THONG";
-    /** Đơn vị vận chuyển cập nhật trên cổng đối tác /shipping/{maCode}. */
+    /** Hãng cập nhật trên trang /shipping/{maCode} */
     public static final String SOURCE_PARTNER = "DOI_TAC";
 
     public enum SyncResult {
@@ -60,9 +56,7 @@ public class ShipmentSyncService {
     private final BusinessNotificationService businessNotificationService;
     private final OrderRealtimeService orderRealtimeService;
 
-    /**
-     * @param expectedMaCode mã đơn vị vận chuyển phải sở hữu vận đơn; null = không kiểm tra
-     */
+    /** @param expectedMaCode vận đơn phải của hãng này, null là khỏi kiểm */
     @Transactional
     public SyncResult applyCarrierUpdate(String expectedMaCode, CarrierUpdate update) {
         if (update.maVanDon() == null || update.maVanDon().isBlank()) {
@@ -74,7 +68,7 @@ public class ShipmentSyncService {
             return SyncResult.NOT_FOUND;
         }
 
-        // Luôn khóa đơn hàng con trước, rồi mới đọc vận đơn, để các luồng cập nhật song song tuần tự hóa.
+        // Lúc nào cũng khóa đơn trước rồi mới đọc vận đơn
         StoreOrder order = storeOrderRepository.findByIdForUpdate(maDHCH.get()).orElse(null);
         Shipment vanChuyen = order == null ? null
                 : shipmentRepository.findByDonHangCuaHang_MaDHCH(order.getMaDHCH()).orElse(null);
@@ -111,14 +105,13 @@ public class ShipmentSyncService {
     }
 
     /**
-     * Đơn vị vận chuyển cập nhật trên cổng đối tác. Khác với đồng bộ API (bỏ qua kết quả lạ/lạc hậu),
-     * ở đây người dùng thao tác trực tiếp nên bước chuyển sai sẽ báo lỗi rõ ràng.
+     * Hãng tự bấm trên trang. Bên gọi API thì kết quả lạ cứ bỏ qua, còn ở đây có người bấm nên sai bước là báo lỗi.
      *
-     * @param maDHCH đơn hàng con của vận đơn; người gọi đã kiểm tra vận đơn thuộc đúng đơn vị vận chuyển
+     * @param maDHCH đơn của vận đơn, bên gọi đã kiểm đúng hãng rồi
      */
     @Transactional
     public Shipment applyPartnerUpdate(Integer maDHCH, ShipmentStatus next, String ghiChu) {
-        // Khóa đơn hàng con trước, giống applyCarrierUpdate và luồng xác nhận của cửa hàng.
+        // Khóa đơn trước, giống applyCarrierUpdate
         StoreOrder order = storeOrderRepository.findByIdForUpdate(maDHCH)
                 .orElseThrow(() -> new BusinessException("Đơn hàng không tồn tại"));
         Shipment vanChuyen = shipmentRepository.findByDonHangCuaHang_MaDHCH(maDHCH)
@@ -140,12 +133,12 @@ public class ShipmentSyncService {
         return vanChuyen;
     }
 
-    /** Số lần giao thất bại tối đa; đạt tới số này thì tự hoàn hàng. */
+    /** Hỏng đủ số này thì tự hoàn hàng */
     public int getMaxDeliveryAttempts() {
         return Math.max(1, properties.getMaxDeliveryAttempts());
     }
 
-    /** Chuyển trạng thái; giao thất bại đủ số lần cho phép thì tự chuyển hoàn hàng. */
+    /** Đổi trạng thái, hỏng đủ số lần thì chuyển luôn sang hoàn hàng */
     private void transition(
             StoreOrder order, Shipment vanChuyen, ShipmentStatus next,
             String trangThaiGoc, String ghiChu, LocalDateTime thoiGian, String nguon
@@ -153,7 +146,7 @@ public class ShipmentSyncService {
         ShipmentStatus current = ShipmentStatus.fromName(vanChuyen.getTrangThaiVanChuyen());
         int max = getMaxDeliveryAttempts();
 
-        // Giao lại sau một lần thất bại: ghi rõ lần giao thứ mấy nếu hãng không kèm ghi chú.
+        // Giao lại mà hãng không ghi chú thì tự ghi là lần thứ mấy
         String note = ghiChu;
         if (current == ShipmentStatus.GIAO_THAT_BAI && next == ShipmentStatus.DANG_GIAO
                 && (note == null || note.isBlank())) {
@@ -206,7 +199,7 @@ public class ShipmentSyncService {
         }
     }
 
-    /** Tên trạng thái gửi cho khách: ghi rõ lần giao thất bại / giao lại trên tổng số lần cho phép. */
+    /** Tên trạng thái báo cho khách, có kèm lần giao thứ mấy */
     private String notificationStatusName(ShipmentStatus previous, ShipmentStatus next, Shipment vanChuyen) {
         int max = getMaxDeliveryAttempts();
         int fails = nz(vanChuyen.getSoLanGiaoThatBai());

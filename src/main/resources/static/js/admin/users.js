@@ -13,9 +13,6 @@
     var Auth = OB.auth;
 
 
-    // =========================================================
-    // CONSTANTS
-    // =========================================================
 
     var ROLE_LABELS = OB.roleLabels || {
 
@@ -60,9 +57,6 @@
     };
 
 
-    // =========================================================
-    // DOM
-    // =========================================================
 
     var $ = function (id) {
 
@@ -71,9 +65,6 @@
     };
 
 
-    // =========================================================
-    // HELPERS
-    // =========================================================
 
     function escape(value) {
 
@@ -183,9 +174,6 @@
     }
 
 
-    // =========================================================
-    // ACCOUNT -> USER GROUPING
-    // =========================================================
 
     function groupAccountsByUser(
         accounts
@@ -242,13 +230,7 @@
                 );
 
 
-                /*
-                 * Thực tế tất cả account của cùng maND
-                 * phải có cùng email / họ tên / số điện thoại.
-                 *
-                 * Tuy nhiên vẫn cập nhật giá trị nếu
-                 * account hiện tại có dữ liệu đầy đủ hơn.
-                 */
+                /* Các tài khoản của một người thường giống thông tin nhau, cái nào đủ hơn thì lấy */
 
                 if (
                     !user.email &&
@@ -409,13 +391,7 @@
             0
         ) {
 
-            /*
-             * Người dùng có ít nhất một
-             * tài khoản hoạt động thì coi là hoạt động.
-             *
-             * Card sẽ hiển thị thêm số account bị khóa
-             * nếu có.
-             */
+            /* Còn một tài khoản hoạt động thì coi như đang hoạt động, thẻ ghi thêm số bị khóa */
 
             return 'HOAT_DONG';
 
@@ -483,9 +459,6 @@
     }
 
 
-    // =========================================================
-    // STATISTICS
-    // =========================================================
 
     function calculateStats() {
 
@@ -598,9 +571,6 @@
     }
 
 
-    // =========================================================
-    // FILTER
-    // =========================================================
 
     function getFilters() {
 
@@ -806,7 +776,6 @@
                 function (user) {
 
 
-                    // SEARCH
 
                     if (
                         !userMatchesSearch(
@@ -820,7 +789,6 @@
                     }
 
 
-                    // ROLE
 
                     if (
                         filters.role &&
@@ -834,7 +802,6 @@
                     }
 
 
-                    // STATUS
 
                     if (
                         filters.status &&
@@ -853,7 +820,6 @@
                     }
 
 
-                    // ACCOUNT COUNT
 
                     if (
                         filters.accountDensity ===
@@ -879,7 +845,6 @@
                     }
 
 
-                    // CREATED
 
                     if (
                         !matchesCreatedDate(
@@ -893,7 +858,6 @@
                     }
 
 
-                    // STORE OWNER
 
                     if (
                         filters.storeOwner &&
@@ -905,7 +869,6 @@
                     }
 
 
-                    // MULTI ACCOUNT
 
                     if (
                         filters.multiAccount &&
@@ -953,9 +916,6 @@
     }
 
 
-    // =========================================================
-    // QUICK FILTER
-    // =========================================================
 
     function applyQuickFilter(
         type
@@ -1084,9 +1044,6 @@
     }
 
 
-    // =========================================================
-    // CARD RENDERING
-    // =========================================================
 
     function renderUsers() {
 
@@ -1572,19 +1529,14 @@
             );
 
 
-        /*
-         * Người dùng đang có tài khoản bị khóa:
-         * hiển thị nút mở khóa.
-         */
+        /* Có tài khoản bị khóa thì hiện nút mở khóa */
 
         if (
             user.lockedAccounts.length >
             0
         ) {
 
-            /*
-             * Không tự xử lý tài khoản hiện tại.
-             */
+            /* Không đụng tới tài khoản đang dùng */
 
             if (isSelf) {
 
@@ -1637,10 +1589,7 @@
         }
 
 
-        /*
-         * Người dùng bình thường:
-         * thêm nút quản lý tài khoản.
-         */
+        /* Còn lại thì hiện nút quản lý tài khoản */
 
         return (
 
@@ -1667,9 +1616,6 @@
     }
 
 
-    // =========================================================
-    // PAGINATION
-    // =========================================================
 
     function renderPagination() {
 
@@ -1991,9 +1937,6 @@
     }
 
 
-    // =========================================================
-    // LOAD
-    // =========================================================
 
     function loadAccounts() {
 
@@ -2104,9 +2047,6 @@
     }
 
 
-    // =========================================================
-    // SEARCH UI
-    // =========================================================
 
     function updateSearchClearButton() {
 
@@ -2142,9 +2082,6 @@
     }
 
 
-    // =========================================================
-    // UNLOCK
-    // =========================================================
 
     function unlockUser(
         maND
@@ -2268,9 +2205,6 @@
     }
 
 
-    // =========================================================
-    // CSV EXPORT
-    // =========================================================
 
     function exportUsers() {
 
@@ -2444,14 +2378,10 @@
     }
 
 
-    // =========================================================
-    // EVENT HANDLERS
-    // =========================================================
 
     function bindEvents() {
 
 
-        // SEARCH
 
         $('userSearch')
             .addEventListener(
@@ -2470,7 +2400,6 @@
             );
 
 
-        // CLEAR SEARCH
 
         $('btnClearSearch')
             .addEventListener(
@@ -2488,7 +2417,6 @@
             );
 
 
-        // ROLE
 
         $('userRoleFilter')
             .addEventListener(
@@ -2505,7 +2433,6 @@
             );
 
 
-        // STATUS
 
         $('userStatusFilter')
             .addEventListener(
@@ -2522,7 +2449,6 @@
             );
 
 
-        // ACCOUNT COUNT
 
         $('userAccountFilter')
             .addEventListener(
@@ -2539,7 +2465,6 @@
             );
 
 
-        // CREATED DATE
 
         $('createdDateFilter')
             .addEventListener(
@@ -2552,7 +2477,6 @@
             );
 
 
-        // STORE OWNER
 
         $('advancedStoreOwner')
             .addEventListener(
@@ -2565,7 +2489,6 @@
             );
 
 
-        // MULTI ACCOUNT
 
         $('advancedMultiAccount')
             .addEventListener(
@@ -2578,7 +2501,6 @@
             );
 
 
-        // PAGE SIZE
 
         $('pageSizeSelect')
             .addEventListener(
@@ -2599,7 +2521,6 @@
             );
 
 
-        // ADVANCED TOGGLE
 
         $('toggleAdvancedFilters')
             .addEventListener(
@@ -2615,7 +2536,6 @@
             );
 
 
-        // RESET
 
         $('btnResetFilters')
             .addEventListener(
@@ -2636,7 +2556,6 @@
             );
 
 
-        // QUICK FILTERS
 
         document
             .querySelectorAll(
@@ -2662,7 +2581,6 @@
             );
 
 
-        // EXPORT
 
         $('btnExportUsers')
             .addEventListener(
@@ -2671,7 +2589,6 @@
             );
 
 
-        // RETRY
 
         $('btnRetryUsers')
             .addEventListener(
@@ -2680,7 +2597,6 @@
             );
 
 
-        // CARD ACTIONS
 
         $('usersList')
             .addEventListener(
@@ -2710,9 +2626,6 @@
     }
 
 
-    // =========================================================
-    // INIT
-    // =========================================================
 
     function init() {
 

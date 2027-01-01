@@ -29,7 +29,7 @@ public record BookPostResponse(
         BigDecimal giaBia,
         int soLuongTon
 ) {
-    /** @param noiBo true khi trả cho cửa hàng hoặc quản lý: kèm lý do từ chối. */
+    /** @param noiBo true khi trả cho cửa hàng hoặc quản lý, lúc đó mới kèm lý do từ chối */
     public static BookPostResponse from(BookPost p, boolean daThich, boolean noiBo) {
         Book s = p.getSach();
         return new BookPostResponse(p.getMaBaiDang(), p.getLoai().name(), p.getKieu().name(), p.getTieuDe(),

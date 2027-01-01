@@ -54,7 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
 
-            // 1. JWT còn hợp lệ về chữ ký + thời hạn
+            // Chữ ký và hạn dùng
             if (!jwtService.isTokenValid(token)) {
                 filterChain.doFilter(request, response);
                 return;
@@ -70,7 +70,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 2. Token có bị logout hay chưa?
+            // Đã đăng xuất chưa
             String jti = claims.getId();
 
             if (jti == null
@@ -81,7 +81,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 3. Lấy thời điểm tạo token
             if (claims.getIssuedAt() == null) {
                 SecurityContextHolder.clearContext();
                 filterChain.doFilter(request, response);
@@ -91,7 +90,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Instant issuedAt =
                     claims.getIssuedAt().toInstant();
 
-            // 4. Token có bị vô hiệu do khóa tài khoản không?
+            // Tài khoản bị khóa sau khi token được cấp thì không dùng được nữa
             if (accountTokenService.isTokenInvalid(
                     maTK,
                     issuedAt
@@ -102,7 +101,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 5. Tìm tài khoản hiện tại trong DB
             Account taiKhoan =
                     accountRepository.findById(maTK)
                             .orElse(null);
@@ -113,7 +111,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 6. Đảm bảo tài khoản thuộc đúng người dùng
+            // Tài khoản phải đúng của người trong token
             if (taiKhoan.getNguoiDung() == null
                     || !maND.equals(
                     taiKhoan.getNguoiDung().getMaND()
@@ -124,7 +122,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 7. Tài khoản phải đang hoạt động
             if (!AccountStatus.HOAT_DONG.name()
                     .equals(taiKhoan.getTrangThai())) {
 
@@ -133,9 +130,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 8. QUAN TRỌNG:
-            // Không lấy vai trò từ JWT làm nguồn chính.
-            // Lấy vai trò hiện tại từ database.
+            // Vai trò lấy từ database chứ không tin trong JWT,
+            // vì có thể vừa bị đổi
             String vaiTroHienTai =
                     taiKhoan.getVaiTro();
 

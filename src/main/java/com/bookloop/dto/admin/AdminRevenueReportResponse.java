@@ -17,14 +17,14 @@ public class AdminRevenueReportResponse {
 
     private LocalDate denNgay;
 
-    // Tổng của cả kỳ
+    // Tổng cả kỳ
     private long tongSoDon;
 
     private BigDecimal tongGmv;
 
     private BigDecimal tongHoaHong;
 
-    // Đủ mọi ngày trong kỳ theo thứ tự tăng dần; ngày không có đơn mang giá trị 0.
+    // Có đủ mọi ngày, ngày nào không có đơn thì là 0
     private List<Point> points;
 
     public record Point(

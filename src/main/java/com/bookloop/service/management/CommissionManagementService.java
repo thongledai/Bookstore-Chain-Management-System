@@ -28,10 +28,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Quản lý tỷ lệ hoa hồng theo danh mục (bảng cau_hinh_chiet_khau).
- *
- * Tỷ lệ được lấy lúc đơn GIAO THÀNH CÔNG (OrderSettlementService), không phải lúc đặt, nên tỷ lệ mới áp cho
- * các đơn giao thành công sau thời điểm đổi. Mỗi lần đổi đóng bản ghi đang hiệu lực rồi thêm bản ghi mới, giữ nguyên lịch sử.
+ * Hoa hồng theo danh mục (bảng cau_hinh_chiet_khau).
+ * Tính theo mức đang áp dụng lúc giao xong chứ không phải lúc đặt. Đổi mức thì đóng dòng cũ, thêm dòng mới để còn lịch
+ * sử.
  */
 @Service
 @RequiredArgsConstructor
@@ -107,7 +106,7 @@ public class CommissionManagementService {
             throw new BusinessException("Tỷ lệ mới trùng với tỷ lệ đang áp dụng");
         }
 
-        // Đóng mọi bản ghi đang hiệu lực (thường chỉ một) rồi thêm bản ghi mới.
+        // Thường chỉ có một dòng đang áp dụng, nhưng cứ đóng hết cho chắc
         for (CommissionConfig c : cauHinhRepository.findEffective(maDM, HOAT_DONG, now)) {
             c.setNgayKetThuc(now);
             c.setTrangThai(NGUNG);
@@ -129,7 +128,6 @@ public class CommissionManagementService {
         return danhSach().stream().filter(h -> h.maDM().equals(maDM)).findFirst().orElseThrow();
     }
 
-    // ---------------------------------------------------------------
 
     private Category danhMuc(Integer maDM) {
         return categoryRepository.findById(maDM).orElseThrow(() -> new BusinessException("Danh mục không tồn tại"));
@@ -147,7 +145,7 @@ public class CommissionManagementService {
         return accountRepository.findById(maTK).map(t -> t.getNguoiDung().getHoTen()).orElse(null);
     }
 
-    /** Số cửa hàng có sách đang bán trong từng danh mục. */
+    /** Mỗi danh mục có mấy cửa hàng đang bán */
     private Map<Integer, Long> soCuaHangTheoDanhMuc() {
         List<Object[]> rows = em.createQuery("""
                         select s.tuaSach.danhMuc.maDM, count(distinct s.cuaHang.maCH) from Book s

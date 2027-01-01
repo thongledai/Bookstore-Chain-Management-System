@@ -1,5 +1,7 @@
 package com.bookloop.service.catalog;
 
+import com.bookloop.constant.catalog.ApprovalStatus;
+import com.bookloop.constant.catalog.SaleStatus;
 import com.bookloop.constant.auth.Role;
 import com.bookloop.constant.catalog.PostType;
 import com.bookloop.dto.catalog.BookPostCommentResponse;
@@ -31,7 +33,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Phần công khai của bài đăng: xem, thả tim, bình luận. Người xem là null khi chưa đăng nhập. */
+/** Xem bài, thả tim, bình luận. Chưa đăng nhập thì nguoiXem là null. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -69,16 +71,22 @@ public class BookPostService {
                 BookPostResponse.from(p, daThich.contains(p.getMaBaiDang()), false)));
     }
 
+    public PageResponse<BookPostResponse> liked(PostType loai, int page, int size, AuthenticatedUserDetails nguoiXem) {
+        checkPage(page, size, 30);
+        return PageResponse.of(postRepository.findLiked(nguoiXem.maND(), loai, ApprovalStatus.DA_DUYET.name(),
+                SaleStatus.DANG_BAN.name(), PageRequest.of(page, size)).map(p -> BookPostResponse.from(p, true, false)));
+    }
+
     public BookPostResponse get(Integer maBaiDang, AuthenticatedUserDetails nguoiXem) {
         BookPost post = findPublic(maBaiDang);
         return BookPostResponse.from(post, !likedIds(nguoiXem, List.of(post)).isEmpty(), false);
     }
 
-    /** Gọi lặp lại vẫn ra cùng kết quả: thả tim hai lần chỉ tính một. */
+    /** Bấm tim hai lần vẫn chỉ tính một */
     @Transactional
     public BookPostLikeResponse setLike(Integer maBaiDang, boolean thich, AuthenticatedUserDetails nguoiXem) {
         BookPost post = findPublic(maBaiDang);
-        // Khóa người dùng để hai lần bấm cùng lúc của một người không cộng đếm hai lần.
+        // Khóa người dùng lại, lỡ bấm đúp cũng không cộng hai
         User user = entityManager.find(User.class, nguoiXem.maND(), LockModeType.PESSIMISTIC_WRITE);
         if (user == null) {
             throw new BusinessException("Người dùng không tồn tại");
@@ -155,7 +163,7 @@ public class BookPostService {
                 c.getNgayTao(), coTheXoa(c, post, nguoiXem));
     }
 
-    /** Người viết, cửa hàng đăng bài và người kiểm duyệt được xóa bình luận. */
+    /** Người viết, cửa hàng đăng bài và quản lý đều xóa được */
     private static boolean coTheXoa(BookPostComment c, BookPost post, AuthenticatedUserDetails nguoiXem) {
         return nguoiXem != null && (c.getNguoiDung().getMaND().equals(nguoiXem.maND())
                 || laChuBai(post, nguoiXem)

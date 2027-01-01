@@ -40,11 +40,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Vòng đời của một phiên thanh toán chuyển khoản: tạo phiên và giữ hàng, khách hủy, hết hạn.
- * Việc tiền về nằm ở PaymentConfirmationService.
+ * Tạo phiên chuyển khoản và giữ hàng, khách hủy, hết hạn. Tiền về thì xem PaymentConfirmationService.
  *
- * Giữ hàng nghĩa là trừ thẳng vào tồn kho của sách; trả kho là cộng lại đúng số đó.
- * Mọi thay đổi trạng thái đều khóa dòng phiên trước, nên hết hạn, hủy và tiền về không chạy chồng lên nhau.
+ * Giữ hàng là trừ thẳng vào kho, trả thì cộng lại. Đổi trạng thái phải khóa phiên trước để hết hạn, hủy và tiền về
+ * không giẫm nhau.
  */
 @Slf4j
 @Service
@@ -53,7 +52,7 @@ public class PaymentSessionService {
 
     public static final String TIEN_TO_MA = "OB";
     public static final int SO_KY_TU_MA = 8;
-    // Bỏ 0, 1, I, O để khách tự gõ nội dung chuyển khoản cũng khó nhầm.
+    // Bỏ 0, 1, I, O cho khách khỏi gõ nhầm
     public static final String BANG_KY_TU_MA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
     private static final String CHO_THANH_TOAN = PaymentSessionStatus.CHO_THANH_TOAN.name();
@@ -87,13 +86,16 @@ public class PaymentSessionService {
             throw new BusinessException("Sàn chưa bật thanh toán chuyển khoản");
         }
 
-        // Khách bấm thanh toán lại: phiên chờ cũ phải nhả hàng trước, nếu không chính họ sẽ bị báo hết hàng.
+        // Khách bấm thanh toán lại thì nhả phiên cũ trước, không thì chính họ bị báo hết hàng
         for (Integer maPhienCu : paymentSessionRepository.findIdsByNguoiMuaAndTrangThai(maND, CHO_THANH_TOAN)) {
             ketThucNeuDangCho(maPhienCu, PaymentSessionStatus.DA_HUY);
         }
 
         request.setPhuongThucTT(PaymentMethod.CHUYEN_KHOAN.name());
         OrderPreview preview = orderService.previewOrder(maND, request);
+        if (preview.tongThanhToan().signum() <= 0) {
+            throw new BusinessException("Đơn này đã được giảm hết tiền, bạn chọn thanh toán khi nhận hàng nhé");
+        }
 
         for (OrderPreview.Line line : preview.lines()) {
             doiTonKho(line.maSach(), -line.soLuong());
@@ -196,7 +198,7 @@ public class PaymentSessionService {
         return toResponse(phien);
     }
 
-    /** Cộng lại tồn kho cho các sách phiên đang giữ. Gọi nhiều lần cũng chỉ trả một lần. */
+    /** Trả sách đang giữ về kho. Gọi mấy lần cũng chỉ trả một lần. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void releaseStock(PaymentSession phien) {
         if (phien.isDaTraKho()) {
@@ -212,14 +214,14 @@ public class PaymentSessionService {
         paymentSessionRepository.save(phien);
     }
 
-    /** Yêu cầu đặt hàng đã chụp lại lúc tạo phiên. */
+    /** Nội dung đặt hàng lưu lúc tạo phiên */
     public CreateOrderRequest orderRequestOf(PaymentSession phien) {
         return objectMapper.readValue(phien.getYeuCauJson(), CreateOrderRequest.class);
     }
 
     /**
-     * Dọn các phiên quá hạn. Mỗi phiên một giao dịch riêng: một phiên lỗi không chặn các phiên còn lại.
-     * Tiền về sau khi phiên đã hết hạn vẫn được xử lý ở PaymentConfirmationService.
+     * Dọn các phiên hết hạn, mỗi phiên một transaction để một phiên lỗi không kéo theo phiên khác.
+     * Tiền về muộn thì PaymentConfirmationService vẫn xử lý.
      */
     @Scheduled(fixedDelayString = "${payment.expiry-check-ms:30000}")
     public void expireSessions() {
@@ -229,7 +231,7 @@ public class PaymentSessionService {
             try {
                 transactionTemplate.executeWithoutResult(status -> {
                     PaymentSession phien = paymentSessionRepository.findByIdForUpdate(maPhien).orElse(null);
-                    // Kiểm tra lại sau khi khóa: tiền có thể vừa về trong lúc chờ.
+                    // Khóa xong phải xem lại, biết đâu tiền vừa về
                     if (phien != null
                             && CHO_THANH_TOAN.equals(phien.getTrangThai())
                             && phien.getHetHanLuc().isBefore(LocalDateTime.now())) {
@@ -282,10 +284,7 @@ public class PaymentSessionService {
         notifyStatusChanged(phien);
     }
 
-    /**
-     * Báo cho trang quét mã của khách biết phiên vừa đổi trạng thái, để trang cập nhật ngay thay vì đợi hỏi lại.
-     * Phải gọi bên trong giao dịch đang đổi trạng thái: tin chỉ được đẩy đi sau khi giao dịch đó commit.
-     */
+    /** Báo cho trang quét mã biết phiên vừa đổi. Phải gọi trong transaction đang đổi trạng thái, lưu xong mới gửi. */
     public void notifyStatusChanged(PaymentSession phien) {
         accountRepository
                 .findByNguoiDung_MaNDAndVaiTro(phien.getNguoiMua().getMaND(), Role.KHACH_HANG.name())
@@ -301,7 +300,7 @@ public class PaymentSessionService {
         bookRepository.save(sach);
     }
 
-    // Không trả lời khác nhau giữa "không tồn tại" và "của người khác", để không lộ mã phiên của ai.
+    // Không có hay của người khác thì cũng báo như nhau, để khỏi lộ
     private static PaymentSession phienCuaKhach(PaymentSession phien, Integer maND) {
         if (phien == null || !maND.equals(phien.getNguoiMua().getMaND())) {
             throw new BusinessException("Phiên thanh toán không tồn tại");

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** Thanh toán chuyển khoản phía khách hàng: phiên thanh toán và các khoản hoàn tiền của chính họ. */
+/** Phần chuyển khoản của khách: phiên thanh toán và tiền hoàn */
 @RestController
 @RequestMapping("/api/payment")
 @RequiredArgsConstructor
@@ -38,7 +38,7 @@ public class PaymentController {
         return ResponseEntity.ok(ApiResponse.success(paymentSessionService.getConfig()));
     }
 
-    /** Nhận đúng nội dung của yêu cầu đặt hàng; đơn chỉ được tạo khi tiền về. */
+    /** Nhận y như lúc đặt hàng, nhưng tiền về mới tạo đơn */
     @PostMapping("/sessions")
     public ResponseEntity<ApiResponse<PaymentSessionResponse>> createSession(
             @Valid @RequestBody CreateOrderRequest request
@@ -71,13 +71,13 @@ public class PaymentController {
         ));
     }
 
-    /** Hộp thoại hủy đơn: tài khoản hệ thống đã biết (người chuyển) và tài khoản hoàn khách đã chọn. */
+    /** Cho hộp thoại hủy đơn: tài khoản khách đã dùng để chuyển và tài khoản muốn nhận lại */
     @GetMapping("/orders/{maDH}/refund-account")
     public ResponseEntity<ApiResponse<OrderRefundAccountService.ThongTin>> taiKhoanHoanCuaDon(@PathVariable Integer maDH) {
         return ResponseEntity.ok(ApiResponse.success(orderRefundAccountService.thongTin(maNDKhachHang(), maDH)));
     }
 
-    /** Lưu tài khoản hoàn ưu tiên cho đơn chuyển khoản, trước khi gọi API hủy đơn. */
+    /** Lưu tài khoản nhận lại tiền, gọi trước khi hủy đơn */
     @PutMapping("/orders/{maDH}/refund-account")
     public ResponseEntity<ApiResponse<OrderRefundAccountService.ThongTin>> luuTaiKhoanHoanCuaDon(
             @PathVariable Integer maDH,

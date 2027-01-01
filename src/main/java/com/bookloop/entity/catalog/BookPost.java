@@ -9,7 +9,7 @@ import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
-/** Bài cửa hàng đăng về một cuốn sách đang bán: video ngắn hoặc bài "Lật thử sách". */
+/** Bài cửa hàng đăng về sách đang bán: video ngắn hoặc bài lật thử */
 @Entity
 @DynamicUpdate
 @Table(name = "bai_dang")
@@ -42,7 +42,7 @@ public class BookPost {
     private String tieuDe;
 
     @Nationalized
-    @Column(name = "noi_dung", nullable = false, length = 600)
+    @Column(name = "noi_dung", nullable = false, length = 3000)
     private String noiDung;
 
     @Column(name = "video_url", length = 500)
@@ -58,8 +58,8 @@ public class BookPost {
     @Column(name = "ly_do_tu_choi", length = 500)
     private String lyDoTuChoi;
 
-    // Hai bộ đếm chỉ đổi bằng câu lệnh cộng/trừ trong BookPostRepository, không gán từ entity;
-    // @DynamicUpdate giữ cho việc sửa bài không ghi đè số đếm cũ lên.
+    // Hai số này chỉ cộng trừ bằng câu lệnh trong BookPostRepository, đừng set ở đây.
+    // Có @DynamicUpdate nên sửa bài không ghi đè số đếm.
     @Column(name = "so_tim", nullable = false)
     private int soTim;
 

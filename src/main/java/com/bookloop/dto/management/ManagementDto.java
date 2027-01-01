@@ -4,15 +4,15 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Các dạng dữ liệu trả về / nhận vào của API /api/management/**. */
+/** Dữ liệu vào ra của /api/management/** */
 public final class ManagementDto {
 
     private ManagementDto() {
     }
 
-    // ---------------- Tổng quan ----------------
+    // Tổng quan
 
-    /** Số việc đang chờ, dùng cho huy hiệu ở sidebar. */
+    /** Số việc đang chờ, hiện trên sidebar */
     public record HuyHieu(long kiemDuyet, long thanhToan) {
     }
 
@@ -43,7 +43,7 @@ public final class ManagementDto {
     ) {
     }
 
-    // ---------------- Chi trả cho cửa hàng ----------------
+    // Chi tiền cho cửa hàng
 
     public record DonChi(
             Integer maYeuCau,
@@ -100,12 +100,12 @@ public final class ManagementDto {
     public record KetQuaNhac(LocalDateTime daNhacLuc) {
     }
 
-    // ---------------- Giao dịch ngân hàng ----------------
+    // Giao dịch ngân hàng
 
     public record TomTatGiaoDich(long tongSo, BigDecimal tongTienKhop, BigDecimal tongTienLech) {
     }
 
-    /** Một trang giao dịch kèm 3 số tóm tắt tính trên toàn bộ kết quả lọc (không chỉ trang này). */
+    /** Ba số tóm tắt tính trên toàn bộ kết quả lọc, không chỉ trang đang xem */
     public record GiaoDichTrang(
             List<com.bookloop.dto.payment.BankTransactionResponse> content,
             int page,
@@ -116,7 +116,7 @@ public final class ManagementDto {
     ) {
     }
 
-    // ---------------- Hoa hồng ----------------
+    // Hoa hồng
 
     public record HoaHongDanhMuc(
             Integer maDM,

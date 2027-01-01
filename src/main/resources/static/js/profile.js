@@ -78,7 +78,7 @@
             return;
         }
         if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
-            message = 'Vui lòng chọn ảnh JPG, PNG hoặc WebP.';
+            message = 'Chỉ nhận ảnh JPG, PNG hoặc WebP.';
         } else if (!file.size || file.size > maxAvatarSize) {
             message = 'Ảnh phải có dữ liệu và không vượt quá 10 MB.';
         }
@@ -191,7 +191,7 @@
 
     function uploadAvatar() {
         if (!selectedAvatarFile) { return Promise.resolve(currentAvatarUrl || null); }
-        // Reuse the completed upload if saving the profile needs to be retried.
+        // Ảnh tải lên rồi thì dùng lại khi bấm lưu lần nữa
         if (uploadedAvatarUrl) { return Promise.resolve(uploadedAvatarUrl); }
         var data = new FormData();
         data.append('file', selectedAvatarFile, selectedAvatarFile.name);

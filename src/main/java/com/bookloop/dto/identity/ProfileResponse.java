@@ -25,6 +25,6 @@ public class ProfileResponse {
 
     private String tieuSu;
 
-    // Mọi tài khoản (vai trò) của người dùng, để header biết có thể chuyển sang tài khoản nào.
+    // Các tài khoản khác của người này, để header hiện nút chuyển vai trò
     private List<LoginResponse.AccountResponse> taiKhoans;
 }

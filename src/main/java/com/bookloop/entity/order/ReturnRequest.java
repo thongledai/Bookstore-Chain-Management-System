@@ -7,7 +7,7 @@ import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
-/** Yêu cầu trả hàng của khách cho một đơn hàng con đã giao. Mỗi đơn con chỉ được yêu cầu một lần. */
+/** Khách xin trả hàng sau khi đã nhận. Mỗi đơn của cửa hàng chỉ xin được một lần. */
 @Entity
 @Table(name = "yeu_cau_tra_hang")
 @Getter
@@ -34,7 +34,7 @@ public class ReturnRequest {
     @Column(name = "ly_do", nullable = false, length = 1000)
     private String lyDo;
 
-    // Ảnh minh chứng, mỗi dòng một đường dẫn (tối đa 5 ảnh)
+    // Ảnh chụp lỗi, mỗi dòng một link, tối đa 5
     @Column(name = "hinh_anh_urls", length = 2600)
     private String hinhAnhUrls;
 
@@ -57,7 +57,7 @@ public class ReturnRequest {
     @Column(name = "ngay_gui", nullable = false, updatable = false)
     private LocalDateTime ngayGui;
 
-    // Lần đổi trạng thái gần nhất; dùng để tính hạn khiếu nại.
+    // Lần đổi trạng thái gần nhất, dùng để tính hạn khiếu nại
     @Column(name = "ngay_cap_nhat", nullable = false)
     private LocalDateTime ngayCapNhat;
 

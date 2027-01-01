@@ -164,11 +164,7 @@ public class StoreOrderService {
         return true;
     }
 
-    /**
-     * Chủ cửa hàng xác nhận đơn. Sau bước này đơn được chuyển cho đơn vị vận chuyển tiếp nhận;
-     * mọi trạng thái giao hàng về sau do đơn vị vận chuyển cập nhật (đồng bộ qua API),
-     * chủ cửa hàng không tự đổi được.
-     */
+    /** Cửa hàng xác nhận đơn. Từ đây trở đi trạng thái do hãng vận chuyển cập nhật, cửa hàng không tự đổi được. */
     @Transactional
     public SellerOrderResponse confirmOrder(Integer maND, Integer maDHCH) {
         StoreOrder order = loadOwnedOrderForUpdate(maND, maDHCH);
@@ -194,7 +190,7 @@ public class StoreOrderService {
                 donHang.getTenNguoiNhan(),
                 donHang.getSoDienThoaiNhan(),
                 formatAddress(donHang),
-                // Đơn đã chuyển khoản trước thì hãng không thu thêm gì của khách khi giao.
+                // Khách chuyển khoản rồi thì hãng khỏi thu thêm
                 PaymentMethod.isPrepaid(donHang.getPhuongThucTT())
                         ? BigDecimal.ZERO
                         : order.getTongTienShopOrder(),
@@ -275,7 +271,7 @@ public class StoreOrderService {
         boolean orderCancellable = OrderStatus.DA_XAC_NHAN.name().equals(order.getTrangThaiDonHang())
                 || OrderStatus.DANG_LAY_HANG.name().equals(order.getTrangThaiDonHang());
         if (!orderCancellable || !notPickedUp) {
-            throw new BusinessException("Đơn vị vận chuyển đã lấy hàng, không thể hủy. Vui lòng từ chối yêu cầu hủy");
+            throw new BusinessException("Đơn vị vận chuyển đã lấy hàng, không thể hủy. Bạn từ chối yêu cầu hủy nhé");
         }
 
         settlementService.settleCancelled(order, Role.KHACH_HANG.name(), request.getLyDo());
@@ -340,7 +336,7 @@ public class StoreOrderService {
         StoreOrder order = storeOrderRepository.findByIdForUpdate(maDHCH)
                 .orElseThrow(() -> new BusinessException("Đơn hàng không tồn tại"));
 
-        // Trả cùng một thông báo để không lộ đơn của cửa hàng khác.
+        // Đơn của cửa hàng khác cũng báo y như không có
         if (order.getCuaHang() == null
                 || !store.getMaCH().equals(order.getCuaHang().getMaCH())) {
             throw new BusinessException("Đơn hàng không tồn tại");

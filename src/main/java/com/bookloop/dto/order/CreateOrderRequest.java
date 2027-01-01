@@ -22,15 +22,18 @@ public class CreateOrderRequest {
     @NotBlank(message = "Phương thức thanh toán không được để trống")
     private String phuongThucTT;
 
-    // Các dòng giỏ hàng (maCTGioHang) khách đã tích chọn để đặt hàng.
-    @NotEmpty(message = "Vui lòng chọn ít nhất một sản phẩm để đặt hàng")
+    // Những dòng trong giỏ mà khách đã tích
+    @NotEmpty(message = "Bạn chưa chọn cuốn nào để đặt hàng")
     private List<Integer> maCTGioHangs;
 
-    // Mỗi cửa hàng trong giỏ hàng có đơn vị vận chuyển + ghi chú riêng.
-    @NotEmpty(message = "Vui lòng chọn đơn vị vận chuyển cho từng cửa hàng")
+    // Mỗi cửa hàng chọn hãng và ghi chú riêng
+    @NotEmpty(message = "Bạn chưa chọn đơn vị vận chuyển cho từng cửa hàng")
     @Valid
     private List<StoreOrderOptionRequest> storeOrders;
 
     @Size(max = 50, message = "Mã voucher tối đa 50 ký tự")
     private String codeVoucherSan;
+
+    @Size(max = 50, message = "Mã voucher tối đa 50 ký tự")
+    private String codeVoucherShip;
 }

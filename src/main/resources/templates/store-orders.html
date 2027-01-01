@@ -87,9 +87,9 @@
     function money(v) { return OB.formatMoney(v); }
     function esc(v) { return OB.escapeHtml(v); }
 
-    var orders = [];       // SellerOrderResponse[]
+    var orders = [];
     var currentTab = 'ALL';
-    var busy = {};         // maDHCH đang xử lý, tránh bấm đúp
+    var busy = {};         // Đơn đang xử lý, để khỏi bấm đúp
     var pendingSub = 'confirm';
     var filters = { code: '', product: '', review: '' };
     var loadVersion = 0;
@@ -382,8 +382,8 @@
     T.renderTabs($('orderTabs'), currentTab);
     loadProducts();
     load(false);
-    // Khách đặt / hủy / gửi yêu cầu hủy, đơn vị vận chuyển cập nhật: máy chủ báo qua WebSocket nên danh sách đổi ngay.
-    // Đang xử lý một đơn (busy) thì chờ xong mới tải lại để không làm mất trạng thái nút.
+    // Đơn đổi là server báo, danh sách tự cập nhật
+    // Đang xử lý dở một đơn thì chờ xong mới tải lại
     T.liveRefresh(function () { load(true); }, function () { return Object.keys(busy).length === 0; });
 })();
 </script>

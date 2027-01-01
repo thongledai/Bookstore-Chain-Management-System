@@ -1,4 +1,4 @@
-/* Trang cửa hàng: đề xuất tựa sách chưa có trên sàn và theo dõi kết quả duyệt. */
+/* Đề xuất tựa chưa có trên sàn và xem kết quả */
 (function () {
   'use strict';
 
@@ -56,7 +56,7 @@
 
   $('titleProposalsOpen').addEventListener('click', open);
   $('proposeTitleOpen').addEventListener('click', function () {
-    // Bootstrap không hỗ trợ hai hộp thoại chồng nhau: đóng hộp đăng sách rồi mới mở hộp đề xuất.
+    // Bootstrap không mở chồng hai hộp thoại được nên phải đóng cái trước
     var bookModal = $('sellerBookModal');
     var keyword = text('bookTitleSearch');
     bookModal.addEventListener('hidden.bs.modal', function () {
@@ -70,7 +70,7 @@
     event.preventDefault();
     if (busy || !form.reportValidity()) { return; }
     var file = $('proposeImage').files[0];
-    if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) { showError('Vui lòng chọn ảnh JPEG, PNG hoặc WebP.'); return; }
+    if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) { showError('Chỉ nhận ảnh JPEG, PNG hoặc WebP.'); return; }
     if (file.size > MAX_IMAGE) { showError('Ảnh không được vượt quá 10 MB.'); return; }
     var body = {
       maDM: Number($('proposeCategory').value),
@@ -78,11 +78,11 @@
       tacGia: text('proposeAuthor'),
       nhaXuatBan: text('proposePublisher'),
       namXuatBan: Number(text('proposeYear')),
-      giaGoc: Number(text('proposePrice')),
+      giaGoc: OB.money.get($('proposePrice')),
       moTaChiTiet: text('proposeDesc')
     };
     var labels = OB.bookLabels.read(form.querySelector('[data-book-labels]'));
-    if (!labels) { showError('Vui lòng chọn ít nhất một mục đích đọc.'); return; }
+    if (!labels) { showError('Bạn chọn ít nhất một mục đích đọc nhé.'); return; }
     Object.assign(body, labels);
     busy = true;
     showError('');

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 public class ShipmentRequestResponse {
     private Integer maDHCH;
     private Integer maDH;
-    // Đơn vị vận chuyển khách đã chọn cho đơn này
+    // Hãng khách đã chọn
     private Integer maDVVC;
     private String maCode;
     private String tenDonVi;

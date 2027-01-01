@@ -19,7 +19,6 @@ public class Address {
     @Column(name = "ma_dia_chi")
     private Integer maDiaChi;
 
-    // Quan hệ Nhiều-1: Nhiều địa chỉ có thể thuộc về một người dùng
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_nd", referencedColumnName = "ma_nd", nullable = false)
     private User nguoiDung;

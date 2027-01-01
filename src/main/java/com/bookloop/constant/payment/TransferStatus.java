@@ -1,14 +1,14 @@
 package com.bookloop.constant.payment;
 
 public enum TransferStatus {
-    /** Khoản chi cho cửa hàng đang giữ lại tới hết hạn trả hàng của khách. */
+    /** Tiền của cửa hàng, giữ tới khi khách hết hạn trả hàng */
     TAM_GIU,
-    /** Chưa biết chuyển vào tài khoản nào: chờ khách nhập tài khoản nhận hoàn tiền. */
+    /** Chưa biết chuyển vào đâu, chờ khách nhập tài khoản */
     CHO_THONG_TIN,
-    /** Đã đủ thông tin, chờ Quản lý chuyển khoản. */
+    /** Đủ thông tin rồi, chờ Quản lý chuyển */
     CHO_XU_LY,
-    /** Quản lý đã chuyển khoản và xác nhận. */
+    /** Quản lý bấm đã chuyển */
     DA_CHUYEN,
-    /** Khoản chi bị hủy vì khách đã trả hàng. */
+    /** Khách trả hàng nên không chi nữa */
     DA_HUY
 }

@@ -12,12 +12,12 @@ import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 public record CreateReviewRequest(
-        @NotNull(message = "Vui lòng chọn số sao")
+        @NotNull(message = "Bạn chưa chọn số sao")
         @Min(value = 1, message = "Số sao phải từ 1 đến 5")
         @Max(value = 5, message = "Số sao phải từ 1 đến 5")
         @JsonDeserialize(using = StarRatingDeserializer.class)
         Integer soSao,
-        @NotBlank(message = "Vui lòng nhập bình luận")
+        @NotBlank(message = "Bạn chưa nhập bình luận")
         @Size(max = 2000, message = "Bình luận không được vượt quá 2000 ký tự")
         String binhLuan
 ) {

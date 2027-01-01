@@ -66,13 +66,10 @@
 
         <div class="row g-4">
 
-            <!-- ========================= -->
-            <!-- THÔNG TIN ĐẶT HÀNG -->
-            <!-- ========================= -->
 
             <div class="col-lg-7">
 
-                <!-- ĐỊA CHỈ -->
+                <!-- Địa chỉ -->
                 <div class="panel mb-3">
 
                     <h2 class="h5 fw-bold mb-3">
@@ -103,7 +100,7 @@
                 </div>
 
 
-                <!-- VẬN CHUYỂN & GHI CHÚ THEO TỪNG CỬA HÀNG -->
+                <!-- Hãng vận chuyển và ghi chú cho từng cửa hàng -->
                 <div class="panel mb-3">
 
                     <h2 class="h5 fw-bold mb-1">
@@ -125,7 +122,7 @@
                 </div>
 
 
-                <!-- THANH TOÁN -->
+                <!-- Thanh toán -->
                 <div class="panel">
 
                     <h2 class="h5 fw-bold mb-3">
@@ -169,7 +166,7 @@
                     <div class="small text-muted mt-2"
                          id="paymentHint">
 
-                        Hiện hệ thống chỉ hỗ trợ COD.
+                        Hiện sàn chỉ nhận COD.
                         Voucher chưa được áp dụng.
 
                     </div>
@@ -179,9 +176,7 @@
             </div>
 
 
-            <!-- ========================= -->
-            <!-- TÓM TẮT ĐƠN -->
-            <!-- ========================= -->
+            <!-- Tóm tắt đơn -->
 
             <div class="col-lg-5">
 
@@ -216,27 +211,48 @@
                         </div>
 
                         <div id="voucherMessage" class="small mt-2 d-none"></div>
+                        <div class="form-text">Mỗi đơn dùng được một voucher vận chuyển và một voucher giảm giá.</div>
 
-                        <div id="voucherApplied"
-                             class="alert alert-success d-flex justify-content-between align-items-center gap-2 py-2 px-3 mt-2 mb-0 d-none">
-                            <span id="voucherAppliedText"></span>
+                        <div class="mt-3" data-voucher-group="ship">
                             <button type="button"
-                                    id="voucherRemoveBtn"
-                                    class="btn btn-sm btn-outline-danger">
-                                Bỏ voucher
+                                    class="btn btn-outline-brown w-100 d-flex justify-content-between align-items-center"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#voucherCollapse-ship"
+                                    aria-controls="voucherCollapse-ship"
+                                    aria-expanded="false">
+                                <span><i class="bi bi-truck me-2" aria-hidden="true"></i>Voucher vận chuyển <span data-voucher-count></span></span>
+                                <i class="bi bi-chevron-down voucher-chevron"></i>
                             </button>
+                            <div data-voucher-applied
+                                 class="alert alert-success d-flex justify-content-between align-items-center gap-2 py-2 px-3 mt-2 mb-0 d-none">
+                                <span data-voucher-applied-text></span>
+                                <button type="button" data-voucher-remove class="btn btn-sm btn-outline-danger text-nowrap">Bỏ voucher</button>
+                            </div>
+                            <div id="voucherCollapse-ship" class="collapse">
+                                <div data-voucher-list class="list-group mt-2" style="max-height: 260px; overflow-y: auto;"></div>
+                                <p data-voucher-empty class="small text-muted mt-2 mb-0 d-none">Bạn chưa có voucher vận chuyển nào dùng được.</p>
+                            </div>
                         </div>
 
-                        <button type="button"
-                                class="btn btn-outline-brown w-100 d-flex justify-content-between align-items-center mt-2"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#voucherCollapse"
-                                aria-expanded="false">
-                            <span>Voucher có thể dùng <span id="voucherCount"></span></span>
-                            <i class="bi bi-chevron-down voucher-chevron"></i>
-                        </button>
-                        <div id="voucherCollapse" class="collapse">
-                            <div id="voucherList" class="list-group mt-2" style="max-height: 260px; overflow-y: auto;"></div>
+                        <div class="mt-2" data-voucher-group="discount">
+                            <button type="button"
+                                    class="btn btn-outline-brown w-100 d-flex justify-content-between align-items-center"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#voucherCollapse-discount"
+                                    aria-controls="voucherCollapse-discount"
+                                    aria-expanded="false">
+                                <span><i class="bi bi-ticket-perforated me-2" aria-hidden="true"></i>Voucher giảm giá <span data-voucher-count></span></span>
+                                <i class="bi bi-chevron-down voucher-chevron"></i>
+                            </button>
+                            <div data-voucher-applied
+                                 class="alert alert-success d-flex justify-content-between align-items-center gap-2 py-2 px-3 mt-2 mb-0 d-none">
+                                <span data-voucher-applied-text></span>
+                                <button type="button" data-voucher-remove class="btn btn-sm btn-outline-danger text-nowrap">Bỏ voucher</button>
+                            </div>
+                            <div id="voucherCollapse-discount" class="collapse">
+                                <div data-voucher-list class="list-group mt-2" style="max-height: 260px; overflow-y: auto;"></div>
+                                <p data-voucher-empty class="small text-muted mt-2 mb-0 d-none">Bạn chưa có voucher giảm giá nào dùng được.</p>
+                            </div>
                         </div>
 
                     </div>
@@ -278,6 +294,14 @@
                         <span id="checkoutDiscount">
                             0 đ
                         </span>
+
+                    </div>
+
+                    <div id="checkoutShipDiscountRow" class="d-flex justify-content-between mb-2 d-none">
+
+                        <span>Giảm phí vận chuyển</span>
+
+                        <span id="checkoutShipDiscount"></span>
 
                     </div>
 
@@ -324,9 +348,7 @@
 </main>
 
 
-<!-- ================================================= -->
-<!-- MODAL THÊM ĐỊA CHỈ -->
-<!-- ================================================= -->
+<!-- Hộp thoại thêm địa chỉ -->
 
 <div class="modal fade"
      id="addAddressModal"
@@ -338,7 +360,6 @@
 
         <div class="modal-content">
 
-            <!-- HEADER -->
 
             <div class="modal-header">
 
@@ -358,7 +379,6 @@
             </div>
 
 
-            <!-- FORM -->
 
             <form id="addAddressForm">
 
@@ -372,7 +392,6 @@
 
                     <div class="row g-3">
 
-                        <!-- HỌ TÊN -->
 
                         <div class="col-md-6">
 
@@ -394,7 +413,6 @@
                         </div>
 
 
-                        <!-- SĐT -->
 
                         <div class="col-md-6">
 
@@ -418,7 +436,6 @@
                         </div>
 
 
-                        <!-- TỈNH -->
 
                         <div class="col-md-6">
 
@@ -440,7 +457,6 @@
                         </div>
 
 
-                        <!-- PHƯỜNG/XÃ -->
 
                         <div class="col-md-6">
 
@@ -463,7 +479,6 @@
                         </div>
 
 
-                        <!-- ĐỊA CHỈ CHI TIẾT -->
 
                         <div class="col-12">
 
@@ -486,7 +501,6 @@
                         </div>
 
 
-                        <!-- MẶC ĐỊNH -->
 
                         <div class="col-12">
 
@@ -513,7 +527,6 @@
                 </div>
 
 
-                <!-- FOOTER -->
 
                 <div class="modal-footer">
 
@@ -576,7 +589,7 @@
 
     var editingId = null;
 
-    var voucher = null;
+    var vouchers = { ship: null, discount: null };
 
     var voucherOptions = [];
 
@@ -587,9 +600,7 @@
     var SELECTED_KEY = 'ob_checkout_items';
 
 
-    /* ========================= */
-    /* SẢN PHẨM ĐƯỢC CHỌN TỪ GIỎ */
-    /* ========================= */
+    /* Những dòng đã tích trong giỏ */
 
     function getSelectedIds() {
 
@@ -654,9 +665,7 @@
     }
 
 
-    /* ========================= */
-    /* HIỂN THỊ */
-    /* ========================= */
+    /* Ẩn, hiện */
 
     function show(id) {
 
@@ -684,9 +693,7 @@
     }
 
 
-    /* ========================= */
-    /* GROUP SẢN PHẨM THEO SHOP */
-    /* ========================= */
+    /* Gom theo cửa hàng */
 
     function groupItems(items) {
 
@@ -719,9 +726,7 @@
     }
 
 
-    /* ========================= */
-    /* HIỂN THỊ GIỎ HÀNG */
-    /* ========================= */
+    /* Vẽ giỏ hàng */
 
     function renderCart(data) {
 
@@ -828,10 +833,7 @@
     }
 
 
-    /* ========================= */
-    /* VẬN CHUYỂN + GHI CHÚ      */
-    /* THEO TỪNG CỬA HÀNG        */
-    /* ========================= */
+    /* Hãng và ghi chú từng cửa hàng */
 
     function carrierLabel(c) {
 
@@ -1003,10 +1005,8 @@
         Object.keys(shopVouchers).forEach(function (maCH) {
             shopDiscount += Number(shopVouchers[maCH].giamDuKien || 0);
         });
-        var platformDiscount = voucher ? Number(voucher.giamDuKien || 0) : 0;
-        if (voucher && voucher.loaiGiamGia === 'MIEN_PHI_SHIP') {
-            platformDiscount = Math.min(platformDiscount, ship);
-        }
+        var platformDiscount = vouchers.discount ? Number(vouchers.discount.giamDuKien || 0) : 0;
+        var shipDiscount = vouchers.ship ? Math.min(Number(vouchers.ship.giamDuKien || 0), ship) : 0;
         var discount = shopDiscount + Math.min(platformDiscount, subtotal - shopDiscount);
 
         $('checkoutShipping').textContent = OB.formatMoney(ship);
@@ -1014,15 +1014,16 @@
         $('checkoutDiscount').textContent =
             discount ? '- ' + OB.formatMoney(discount) : '0 đ';
 
+        $('checkoutShipDiscountRow').classList.toggle('d-none', !shipDiscount);
+        $('checkoutShipDiscount').textContent = '- ' + OB.formatMoney(shipDiscount);
+
         $('checkoutGrand').textContent =
-            OB.formatMoney(subtotal + ship - discount);
+            OB.formatMoney(subtotal + ship - discount - shipDiscount);
 
     }
 
 
-    /* ========================= */
-    /* VOUCHER SÀN               */
-    /* ========================= */
+    /* Voucher sàn */
 
     function cartItemIds() {
         return cart.items.map(function (it) {
@@ -1067,23 +1068,41 @@
         box.textContent = message;
     }
 
-    function renderVoucherApplied() {
-        if (!voucher) {
-            hide('voucherApplied');
-            return;
-        }
-        $('voucherAppliedText').innerHTML =
-            '<i class="bi bi-ticket-perforated me-1"></i>' +
-            '<strong>' + OB.escapeHtml(voucher.code) + '</strong>' +
-            (voucher.loaiGiamGia === 'MIEN_PHI_SHIP' && Number(voucher.giaTriGiam) >= 1000000 ? ' — miễn phí vận chuyển'
-                : (voucher.loaiGiamGia === 'MIEN_PHI_SHIP' ? ' — giảm phí vận chuyển tối đa ' : ' — giảm ') +
-                    OB.formatMoney(voucher.giamDuKien));
-        show('voucherApplied');
+    function voucherKind(v) {
+        return v.loaiGiamGia === 'MIEN_PHI_SHIP' ? 'ship' : 'discount';
     }
 
-    function renderVoucherOptions() {
-        $('voucherCount').textContent = voucherOptions.length ? '(' + voucherOptions.length + ')' : '';
-        $('voucherList').innerHTML = voucherOptions.map(function (v) {
+    function voucherGroup(kind) {
+        return document.querySelector('[data-voucher-group="' + kind + '"]');
+    }
+
+    function renderVouchers() {
+        renderVoucherGroup('ship');
+        renderVoucherGroup('discount');
+    }
+
+    function renderVoucherApplied(kind) {
+        var voucher = vouchers[kind];
+        var group = voucherGroup(kind);
+        group.querySelector('[data-voucher-applied]').classList.toggle('d-none', !voucher);
+        if (!voucher) {
+            return;
+        }
+        group.querySelector('[data-voucher-applied-text]').innerHTML =
+            '<strong>' + OB.escapeHtml(voucher.code) + '</strong>: ' +
+            (kind === 'discount' ? 'giảm ' + OB.formatMoney(voucher.giamDuKien)
+                : Number(voucher.giaTriGiam) >= 1000000 ? 'miễn phí vận chuyển'
+                    : 'giảm phí vận chuyển tối đa ' + OB.formatMoney(voucher.giamDuKien));
+    }
+
+    function renderVoucherGroup(kind) {
+        var voucher = vouchers[kind];
+        var group = voucherGroup(kind);
+        var options = voucherOptions.filter(function (v) { return voucherKind(v) === kind; });
+        renderVoucherApplied(kind);
+        group.querySelector('[data-voucher-count]').textContent = '(' + options.length + ')';
+        group.querySelector('[data-voucher-empty]').classList.toggle('d-none', options.length > 0);
+        group.querySelector('[data-voucher-list]').innerHTML = options.map(function (v) {
             var selected = voucher && voucher.code === v.code;
             var disabled = !v.daDuDieuKien || (voucher && !selected);
             return (
@@ -1107,7 +1126,7 @@
                               '</div>') +
                     '</div>' +
                     '<button type="button" ' +
-                            'class="btn btn-sm ' +
+                            'class="btn btn-sm text-nowrap ' +
                                 (selected ? 'btn-accent' : 'btn-outline-brown') + '" ' +
                             'data-voucher-code="' + OB.escapeHtml(v.code) + '"' +
                             (disabled ? ' disabled' : '') + '>' +
@@ -1124,7 +1143,7 @@
         })
         .then(function (list) {
             voucherOptions = list || [];
-            renderVoucherOptions();
+            renderVouchers();
         })
         .catch(function (err) {
             Auth.handleAuthError(err, ROLE);
@@ -1139,14 +1158,7 @@
     function applyVoucher(code) {
         code = (code || '').trim().toUpperCase();
         if (!code) {
-            voucherMessage('Vui lòng nhập mã voucher.', 'danger');
-            return;
-        }
-        if (voucher && voucher.code.toUpperCase() !== code) {
-            voucherMessage(
-                'Đơn hàng đã áp dụng 1 Voucher Sàn. Vui lòng bỏ voucher hiện tại trước khi chọn voucher khác.',
-                'danger'
-            );
+            voucherMessage('Bạn chưa nhập mã voucher.', 'danger');
             return;
         }
         setVoucherBusy(true);
@@ -1155,11 +1167,19 @@
             maCTGioHangs: cartItemIds()
         })
         .then(function (result) {
-            voucher = result;
+            var kind = voucherKind(result);
+            if (vouchers[kind] && vouchers[kind].code !== result.code) {
+                voucherMessage(
+                    (kind === 'ship' ? 'Đơn này đang dùng một voucher vận chuyển rồi.' : 'Đơn này đang dùng một voucher giảm giá rồi.') +
+                    ' Muốn dùng mã khác thì bỏ mã này trước nhé.',
+                    'danger'
+                );
+                return;
+            }
+            vouchers[kind] = result;
             $('voucherInput').value = '';
             voucherMessage('', '');
-            renderVoucherApplied();
-            renderVoucherOptions();
+            renderVouchers();
             updateTotals();
         })
         .catch(function (err) {
@@ -1173,11 +1193,10 @@
         });
     }
 
-    function removeVoucher() {
-        voucher = null;
+    function removeVoucher(kind) {
+        vouchers[kind] = null;
         voucherMessage('', '');
-        renderVoucherApplied();
-        renderVoucherOptions();
+        renderVouchers();
         updateTotals();
     }
 
@@ -1192,19 +1211,21 @@
         }
     });
 
-    $('voucherRemoveBtn').addEventListener('click', removeVoucher);
-
-    $('voucherList').addEventListener('click', function (e) {
-        var button = e.target.closest('[data-voucher-code]');
-        if (button && !button.disabled) {
-            applyVoucher(button.getAttribute('data-voucher-code'));
-        }
+    ['ship', 'discount'].forEach(function (kind) {
+        voucherGroup(kind).addEventListener('click', function (e) {
+            if (e.target.closest('[data-voucher-remove]')) {
+                removeVoucher(kind);
+                return;
+            }
+            var button = e.target.closest('[data-voucher-code]');
+            if (button && !button.disabled) {
+                applyVoucher(button.getAttribute('data-voucher-code'));
+            }
+        });
     });
 
 
-    /* ========================= */
-    /* VOUCHER CỬA HÀNG          */
-    /* ========================= */
+    /* Voucher cửa hàng */
 
     function shopEl(attr, maCH) {
         return document.querySelector('[' + attr + '="' + maCH + '"]');
@@ -1269,7 +1290,7 @@
                               '</div>') +
                     '</div>' +
                     '<button type="button" ' +
-                            'class="btn btn-sm ' +
+                            'class="btn btn-sm text-nowrap ' +
                                 (selected ? 'btn-accent' : 'btn-outline-brown') + '" ' +
                             'data-shop-code="' + OB.escapeHtml(v.code) + '" ' +
                             'data-ch="' + maCH + '"' +
@@ -1300,14 +1321,14 @@
     function applyShopVoucher(maCH, code) {
         code = (code || '').trim().toUpperCase();
         if (!code) {
-            shopMessage(maCH, 'Vui lòng nhập mã voucher.');
+            shopMessage(maCH, 'Bạn chưa nhập mã voucher.');
             return;
         }
         var current = shopVouchers[maCH];
         if (current && current.code.toUpperCase() !== code) {
             shopMessage(
                 maCH,
-                'Đơn hàng của cửa hàng này đã áp dụng 1 Voucher Shop. Vui lòng bỏ voucher hiện tại trước khi chọn voucher khác.'
+                'Cửa hàng này đang dùng một voucher rồi. Muốn dùng mã khác thì bỏ mã này trước nhé.'
             );
             return;
         }
@@ -1364,9 +1385,7 @@
     });
 
 
-    /* ========================= */
-    /* HIỂN THỊ ĐỊA CHỈ */
-    /* ========================= */
+    /* Địa chỉ */
 
     function renderAddresses(list, selectedId) {
 
@@ -1511,9 +1530,7 @@
     }
 
 
-    /* ========================= */
-    /* THÔNG BÁO FORM ĐỊA CHỈ */
-    /* ========================= */
+    /* Báo lỗi form địa chỉ */
 
     function showAddressFormAlert(
         message,
@@ -1533,9 +1550,7 @@
     }
 
 
-    /* ========================= */
-    /* TỈNH / PHƯỜNG-XÃ */
-    /* ========================= */
+    /* Tỉnh / phường-xã */
 
     function fillSelect(select, items, idKey, nameKey, placeholder) {
 
@@ -1632,9 +1647,6 @@
     });
 
 
-    /* ========================= */
-    /* RESET FORM ĐỊA CHỈ */
-    /* ========================= */
 
     function resetAddressForm() {
 
@@ -1660,9 +1672,6 @@
     }
 
 
-    /* ========================= */
-    /* LOAD CHECKOUT */
-    /* ========================= */
 
     function load() {
 
@@ -1765,9 +1774,7 @@
     }
 
 
-    /* ========================= */
-    /* SỬA / XÓA ĐỊA CHỈ */
-    /* ========================= */
+    /* Sửa / xóa địa chỉ */
 
     function selectedAddressId() {
 
@@ -1887,9 +1894,7 @@
     });
 
 
-    /* ========================= */
-    /* THÊM ĐỊA CHỈ */
-    /* ========================= */
+    /* Thêm địa chỉ */
 
     $('addAddressForm')
         .addEventListener(
@@ -1919,7 +1924,7 @@
                 ) {
 
                     showAddressFormAlert(
-                        'Vui lòng nhập đầy đủ các thông tin bắt buộc.',
+                        'Bạn điền đủ các ô có dấu * nhé.',
                         'danger'
                     );
 
@@ -2052,7 +2057,6 @@
             }
         );
 
-    // ĐÓNG MODAL
 
     $('addAddressModal')
         .addEventListener(
@@ -2064,7 +2068,7 @@
             }
         );
 
-    //ĐẶT HÀNG
+    // Đặt hàng
 
     $('checkoutForm')
         .addEventListener(
@@ -2083,7 +2087,7 @@
                 if (!selected) {
 
                     alertBox(
-                        'Vui lòng chọn địa chỉ giao hàng.',
+                        'Bạn chưa chọn địa chỉ giao hàng.',
                         'warning'
                     );
 
@@ -2126,7 +2130,7 @@
                 if (missing) {
 
                     alertBox(
-                        'Vui lòng chọn đơn vị vận chuyển cho từng cửa hàng.',
+                        'Bạn chưa chọn đơn vị vận chuyển cho từng cửa hàng.',
                         'warning'
                     );
 
@@ -2154,8 +2158,8 @@
                         : 'Đang đặt hàng...');
 
 
-                // COD: tạo đơn ngay. Chuyển khoản: chỉ tạo phiên thanh toán (giữ hàng + mã QR),
-                // đơn hàng được tạo sau khi tiền về tài khoản của sàn.
+                // COD thì tạo đơn luôn. Chuyển khoản thì mới giữ hàng và hiện mã QR,
+                // tiền về mới có đơn.
                 OB.request(
                     'POST',
                     transfer
@@ -2183,14 +2187,17 @@
                             storeOrders,
 
                         codeVoucherSan:
-                            voucher ? voucher.code : null
+                            vouchers.discount ? vouchers.discount.code : null,
+
+                        codeVoucherShip:
+                            vouchers.ship ? vouchers.ship.code : null
 
                     }
                 )
 
                 .then(function (order) {
 
-                    // Chuyển khoản: chưa có đơn hàng, sách vẫn nằm trong giỏ cho tới khi tiền về.
+                    // Chưa có đơn, sách vẫn nằm trong giỏ tới khi tiền về
                     if (transfer) {
                         window.location.href =
                             '/payment/pay?maPhien=' +
@@ -2238,7 +2245,7 @@
             }
         );
 
-    // Chỉ hiện lựa chọn chuyển khoản khi sàn đã khai tài khoản nhận tiền.
+    // Sàn điền tài khoản rồi mới hiện chuyển khoản
     OB.request('GET', '/api/payment/config')
         .then(function (config) {
             if (!config || !config.chuyenKhoan) {
@@ -2250,7 +2257,7 @@
                 ' phút để bạn quét mã, đơn hàng được tạo khi tiền về.';
         })
         .catch(function () {
-            // Không lấy được cấu hình thì trang vẫn dùng được với COD.
+            // Không lấy được cấu hình thì vẫn đặt COD được
         });
 
     load();

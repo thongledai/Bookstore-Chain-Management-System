@@ -39,7 +39,7 @@ public class CommissionConfig {
     @Column(name = "ngay_ket_thuc")
     private LocalDateTime ngayKetThuc;
 
-    // Tài khoản Quản lý đặt tỷ lệ này; trống với cấu hình có từ trước.
+    // Quản lý nào đặt, trống với cấu hình cũ
     @Column(name = "ma_tk_cap_nhat")
     private Integer maTKCapNhat;
 

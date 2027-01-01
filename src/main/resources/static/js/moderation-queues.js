@@ -1,4 +1,4 @@
-/* Trang Kiểm duyệt: các hàng đợi ngắn (đổi thông tin cửa hàng, tựa sách đề xuất, bài đăng, khiếu nại trả hàng). */
+/* Trang Kiểm duyệt: đổi thông tin cửa hàng, tựa đề xuất, bài đăng, khiếu nại */
 (function () {
   'use strict';
 
@@ -61,7 +61,7 @@
         return card(esc(p.tieuDe), esc(p.tenCuaHang) + ' · ' + esc(date(p.ngayTao)),
           '<div class="small mt-1">' + (waiting ? '<span class="badge text-bg-warning">Chờ duyệt</span> ' : '<span class="badge text-bg-success">Đang hiển thị</span> ') +
           (p.loai === 'VIDEO' ? (p.kieu === 'QUANG_CAO' ? 'Video quảng cáo' : 'Video giới thiệu') : 'Lật thử sách') + ' · Sách: ' + esc(p.tenSach) + '</div>' + video +
-          '<p class="text-break mt-2 mb-0" style="white-space:pre-wrap">' + esc(p.noiDung) + '</p>',
+          '<p class="text-break mt-2 mb-0" style="max-height:20rem;overflow-y:auto;white-space:pre-wrap">' + esc(p.noiDung) + '</p>',
           (waiting ? button('postReview', 'approve', p.maBaiDang, 'Duyệt bài', 'btn-accent') : '') +
           button('postReview', 'reject', p.maBaiDang, waiting ? 'Từ chối' : 'Gỡ bài', 'btn-outline-danger'));
       }
@@ -117,7 +117,7 @@
     var name = btn.getAttribute('data-queue');
     var action = btn.getAttribute('data-action');
     var id = btn.getAttribute('data-id');
-    // Từ chối và phân xử khiếu nại luôn cần lý do; các việc còn lại chỉ hỏi lại một lần.
+    // Từ chối và khiếu nại thì phải ghi lý do, còn lại chỉ hỏi lại một lần
     if (action === 'reject' || action === 'accept') {
       pendingAction = { name: name, id: id, action: action };
       $('queueReasonTitle').textContent = btn.textContent;
@@ -141,7 +141,7 @@
     event.preventDefault();
     if (busy || !pendingAction || !this.reportValidity()) { return; }
     var reason = $('queueReasonText').value.trim();
-    if (reason.length < 10) { toggleError('queueReasonError', 'Vui lòng nhập ít nhất 10 ký tự.'); return; }
+    if (reason.length < 10) { toggleError('queueReasonError', 'Bạn viết ít nhất 10 ký tự.'); return; }
     var target = pendingAction;
     var body = {};
     body[QUEUES[target.name].reasonKey] = reason;
@@ -154,7 +154,7 @@
     }).then(function () { busy = false; $('queueReasonSubmit').disabled = false; });
   });
 
-  // Thông báo và trang Tổng quan dẫn thẳng tới từng thẻ bằng ?tab=...
+  // Vào thẳng từng tab bằng ?tab=...
   var TABS = { books: 'bookReviewTab', changes: 'changeReviewTab', titles: 'titleReviewTab', posts: 'postReviewTab', returns: 'returnReviewTab' };
   var wanted = TABS[new URLSearchParams(window.location.search).get('tab')];
   var trigger = wanted && document.querySelector('[data-bs-target="#' + wanted + '"]');

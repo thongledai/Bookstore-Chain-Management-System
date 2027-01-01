@@ -4,12 +4,12 @@
 
 <th:block th:fragment="header">
 
-  <!-- Đặt theme lên thẻ <html> trước khi nội dung trang được vẽ -->
+  <!-- Đặt theme trước khi vẽ trang để khỏi chớp -->
   <script th:src="@{/js/theme.js}"></script>
 
   <div id="roleHeaderSlot"></div>
 
-  <!-- Khách hàng (và khách vãng lai) -->
+  <!-- Khách hàng, kể cả chưa đăng nhập -->
   <template data-header-role="KHACH_HANG">
     <div th:replace="~{fragments/header :: header}"></div>
   </template>
@@ -19,8 +19,10 @@
     <div th:replace="~{fragments/store/header :: header}"></div>
   </template>
 
-  <!-- Quản lý: các trang quản lý dùng khung riêng (fragments/manager/layout); ở trang chung thì dùng header
-       của khách, trong menu tài khoản có lối "Về cổng quản lý". -->
+  <!--
+      Quản lý có khung riêng (fragments/manager/layout). Ở trang chung thì dùng header của khách, muốn về thì bấm "Về
+      cổng quản lý".
+  -->
   <template data-header-role="QUAN_LY">
     <div th:replace="~{fragments/header :: header}"></div>
   </template>

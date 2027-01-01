@@ -22,8 +22,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Đăng ký kênh WebSocket /ws/shipping?ticket=... cho cổng đơn vị vận chuyển.
- * Vé lấy từ POST /api/notifications/ticket như kênh thông báo; hãng được xác định theo tài khoản của vé.
+ * Kênh /ws/shipping?ticket=... cho trang của hãng vận chuyển. Vé xin như bên thông báo, hãng nào thì xem theo tài
+ * khoản của vé.
  */
 @Configuration
 @RequiredArgsConstructor
@@ -88,7 +88,6 @@ public class ShipmentSocketConfig implements WebSocketConfigurer {
                 WebSocketHandler wsHandler,
                 Exception exception
         ) {
-            // không cần làm gì
         }
 
         private boolean isSameHost(ServerHttpRequest request) {

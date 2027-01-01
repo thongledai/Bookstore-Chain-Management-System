@@ -20,12 +20,12 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             Pageable pageable
     );
 
-    // Lần nhắc gần nhất cùng loại cho một người (mọi tài khoản của người đó), để giới hạn tần suất nhắc.
+    // Lần nhắc gần nhất, để khỏi nhắc dồn dập
     Optional<Notification> findFirstByLoaiAndTaiKhoanNhan_NguoiDung_MaNDOrderByNgayTaoDesc(String loai, Integer maND);
 
     long countByTaiKhoanNhan_MaTKAndDaDocFalse(Integer maTK);
 
-    // Tìm kèm mã tài khoản nhận để không ai đọc hay sửa được thông báo của người khác.
+    // Luôn kèm mã tài khoản để không đọc hay sửa của người khác
     Optional<Notification> findByMaThongBaoAndTaiKhoanNhan_MaTK(
             Integer maThongBao,
             Integer maTK
@@ -43,7 +43,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             @Param("luc") LocalDateTime luc
     );
 
-    // Danh sách người nhận theo vai trò. Đặt ở đây để không phải sửa AccountRepository của module identity.
+    // Lấy người nhận theo vai trò, để ở đây cho đỡ đụng AccountRepository
     @Query("""
             select t
             from Account t

@@ -30,6 +30,11 @@
                 </div>
                 <input id="smKeyword" type="search" class="form-control w-auto" placeholder="Tìm tên sách" aria-label="Tìm tên sách">
             </div>
+            <div id="smFilter" class="filter-chips" role="group" aria-label="Lọc sách">
+                <button type="button" class="filter-chip active" data-filter="" aria-pressed="true">Tất cả <span class="ms-1"></span></button>
+                <button type="button" class="filter-chip" data-filter="in" aria-pressed="false">Đã đưa vào túi <span class="ms-1"></span></button>
+                <button type="button" class="filter-chip" data-filter="out" aria-pressed="false">Chưa đưa vào túi <span class="ms-1"></span></button>
+            </div>
             <ul id="smBooks" class="mu-shelf-list"></ul>
         </section>
     </div>

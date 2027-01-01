@@ -1,5 +1,5 @@
-// Trang quét mã VietQR. Trang chỉ hiển thị và hỏi trạng thái khi máy chủ báo phiên đổi (WebSocket);
-// việc xác nhận tiền về do máy chủ quyết định.
+// Trang quét mã. Chỉ hiện và chờ server báo,
+// tiền về hay chưa là do server quyết
 (function () {
   'use strict';
 
@@ -102,7 +102,7 @@
     if (session.trangThai === 'DA_THANH_TOAN' && session.maDH) {
       finished = true;
       stopTimers();
-      // Các dòng đã mua không còn trong giỏ, nên bỏ luôn lựa chọn đã lưu của trang thanh toán.
+      // Mua xong rồi thì bỏ mấy dòng đã tích
       try { window.sessionStorage.removeItem(SELECTED_KEY); } catch (e) { }
       window.location.href = '/order-success?maDH=' + encodeURIComponent(session.maDH);
       return;
@@ -141,7 +141,7 @@
   function poll() {
     if (finished) { return; }
     OB.request('GET', API + encodeURIComponent(maPhien)).then(apply, function () {
-      // Mất mạng thoáng qua thì lần hỏi sau thử lại; không đổi màn hình vì một lần lỗi.
+      // Rớt mạng một lần thì chưa đổi màn hình, lần sau hỏi lại
     });
   }
 
@@ -176,7 +176,7 @@
   }
 
   function init() {
-    // Chưa đăng nhập: auth.js đang chuyển về trang đăng nhập (body có data-page-requires-login).
+    // Chưa đăng nhập thì auth.js đang chuyển trang rồi
     if (!Auth.isLoggedIn()) { return; }
     if (!maPhien) {
       message('bi-question-circle', 'Không tìm thấy mã thanh toán', 'Hãy quay lại giỏ hàng và bấm thanh toán lại.');
@@ -188,8 +188,8 @@
     });
     $('payCancel').addEventListener('click', cancel);
 
-    // Tiền chuyển sát giờ có thể về muộn và đơn vẫn được tạo, nên trang vẫn nghe tin sau khi mã hết hạn.
-    // Nối lại sau khi rớt kết nối (resync) cũng hỏi lại, vì có thể đã lỡ tin.
+    // Chuyển sát giờ thì tiền có thể về muộn và vẫn có đơn, nên hết hạn rồi vẫn nghe tiếp.
+    // Vừa nối lại cũng hỏi lại, có thể đã lỡ tin.
     if (OB.notifications && OB.notifications.onChange) {
       OB.notifications.onChange(function (tin) {
         if (tin.resync || (tin.type === CHANGE_TYPE && String(tin.maPhien) === String(maPhien))) { poll(); }

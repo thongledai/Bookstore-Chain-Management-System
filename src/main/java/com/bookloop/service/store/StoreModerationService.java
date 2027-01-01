@@ -124,15 +124,15 @@ public class StoreModerationService {
         requirePending(store.getTrangThaiDuyet(), "Cửa hàng");
         store.setTrangThaiDuyet(ApprovalStatus.TU_CHOI.name());
         storeRepository.save(store);
-        // Cửa hàng chưa có cột lý do; nhật ký lưu lý do trong cùng giao dịch.
+        // Bảng cửa hàng chưa có cột lý do nên lưu vào nhật ký
         audit(actor, "TU_CHOI_CUA_HANG", "CUA_HANG", maCH, lyDo);
         businessNotificationService.storeRejected(store, lyDo);
         return StoreResponse.from(store).withLyDoTuChoi(lyDo);
     }
 
-    // ---------------- Tạm khóa / mở khóa ----------------
+    // Tạm khóa / mở khóa
 
-    /** Ẩn mọi sách của cửa hàng và chặn đơn mới. Đơn đã đặt vẫn được xử lý, tiền của đơn đã giao vẫn được chi. */
+    /** Ẩn hết sách và chặn đơn mới. Đơn đã đặt vẫn giao, tiền đã bán vẫn trả. */
     @Transactional
     public StoreResponse lockStoreSelling(Integer maCH, RejectRequest request) {
         AuthenticatedUserDetails actor = storeAccess.requireModerator();
@@ -164,7 +164,7 @@ public class StoreModerationService {
         return StoreResponse.from(store);
     }
 
-    // ---------------- Thay đổi thông tin của cửa hàng đang bán ----------------
+    // Cửa hàng đang bán xin đổi thông tin
 
     public List<StoreChangeResponse> pendingChanges() {
         storeAccess.requireModerator();
@@ -261,16 +261,16 @@ public class StoreModerationService {
             throw new BusinessException("Sách không thuộc cửa hàng hợp lệ");
         }
         Integer maCH = current.getCuaHang().getMaCH();
-        // Thứ tự khóa thống nhất với quản lý sách/tồn kho: cửa hàng trước, sách sau.
+        // Khóa theo đúng thứ tự cửa hàng trước, sách sau
         Store store = lockStore(maCH);
         Book locked = bookRepository.findByIdForUpdate(maSach)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy sách"));
-        // Lần đọc tìm cửa hàng có thể đã đưa sách vào persistence context trước khi chờ khóa.
+        // Sách có thể đã nằm sẵn trong persistence context từ trước khi chờ khóa
         entityManager.refresh(locked);
         if (locked.getCuaHang() == null || !maCH.equals(locked.getCuaHang().getMaCH())) {
             throw new BusinessException("Cửa hàng của sách đã thay đổi, vui lòng thử lại");
         }
-        // Dùng chính trạng thái của cửa hàng đã được khóa để kiểm tra điều kiện duyệt.
+        // Xét duyệt theo trạng thái của cửa hàng vừa khóa
         locked.setCuaHang(store);
         return locked;
     }

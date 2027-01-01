@@ -17,10 +17,10 @@ public class LoginResponse {
 
     private String vaiTro;
 
-    // JWT chính thức sau khi đăng nhập/chọn vai trò
+    // JWT dùng chính thức
     private String token;
 
-    // JWT tạm dùng để chọn vai trò
+    // JWT tạm, chỉ để chọn vai trò
     private String roleSelectionToken;
 
     private boolean canChonVaiTro;

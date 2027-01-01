@@ -1,6 +1,6 @@
 /*
- * Phần dùng chung của bài đăng (video và "Lật thử sách"): vẽ thẻ, thả tim, ngăn bình luận.
- * Trang nào cần chỉ gọi OB.posts.*; nút có [data-post-like] / [data-post-comments] tự hoạt động ở mọi nơi.
+ * Phần chung của video và lật thử: thẻ, tim, bình luận.
+ * Nút có [data-post-like] hay [data-post-comments] thì tự chạy, khỏi gắn sự kiện.
  */
 (function () {
   'use strict';
@@ -52,7 +52,7 @@
     return '<span class="post-tag' + (p.kieu === 'QUANG_CAO' ? ' is-ad' : '') + '">' + esc(STYLES[p.kieu] || p.kieu) + '</span>';
   }
 
-  // Dải sách gắn dưới bài: bấm vào sách để xem, nút bên phải để thêm vào giỏ.
+  // Dải sách dưới bài, bấm vào để xem hoặc thêm giỏ
   function bookStrip(p) {
     var image = imageUrl(p.hinhAnhUrl);
     return '<div class="post-book"><a class="post-book-link" href="/books/' + Number(p.maSach) + '">' +
@@ -63,7 +63,7 @@
         : '<span class="small text-muted">Hết hàng</span>') + '</div>';
   }
 
-  // Thẻ nhỏ ở hàng "Lật thử sách" trên trang chủ và trang chi tiết sách.
+  // Thẻ nhỏ ở trang chủ và trang sách
   function peekCard(p) {
     var video = p.loai === 'VIDEO';
     var href = (video ? '/videos?bai=' : '/lat-thu-sach?bai=') + Number(p.maBaiDang);
@@ -84,7 +84,7 @@
       '<a class="video-card-book" href="/books/' + Number(p.maSach) + '"><span>' + esc(p.tenSach) + '</span><strong>' + esc(OB.formatMoney(p.giaBan)) + '</strong></a></article>';
   }
 
-  // Bài đầy đủ ở trang "Lật thử sách".
+  // Bài đầy đủ ở trang Lật thử sách
   function feedCard(p) {
     return '<article class="panel feed-card" id="bai-' + Number(p.maBaiDang) + '"><header class="feed-card-head"><span class="post-avatar" aria-hidden="true">' + initial(p.tenCuaHang) + '</span>' +
       '<div class="flex-grow-1"><a class="fw-semibold" href="/books/search?maCH=' + Number(p.maCH) + '">' + esc(p.tenCuaHang) + '</a>' +
@@ -107,7 +107,7 @@
     document.dispatchEvent(new window.CustomEvent('ob:post', { detail: { maBaiDang: Number(id), daThich: liked, soTim: count } }));
   }
 
-  // Đổi giao diện ngay khi bấm; máy chủ báo lỗi thì trả về trạng thái cũ.
+  // Đổi tim ngay cho nhanh, server báo lỗi thì trả lại như cũ
   function toggleLike(btn) {
     if (!Auth.isLoggedIn()) { askLogin(); return; }
     if (btn.disabled) { return; }
@@ -125,7 +125,7 @@
     }).then(function () { all.forEach(function (b) { b.disabled = false; }); });
   }
 
-  /* ---------- Ngăn bình luận ---------- */
+  /* Bình luận */
 
   function commentHtml(c) {
     var avatar = imageUrl(c.avatarUrl);
@@ -267,7 +267,7 @@
     if (comments) { (OB.posts.onComments || openComments)(comments); }
   });
 
-  // Hàng bài cuộn ngang; không có bài hoặc lỗi thì ẩn cả khối để trang không có tiêu đề trống.
+  // Không có bài hoặc lỗi thì ẩn cả khối
   function loadRow(section, list, query, card) {
     return OB.request('GET', '/api/posts?' + query).then(function (data) {
       list.innerHTML = data.content.map(card || peekCard).join('');

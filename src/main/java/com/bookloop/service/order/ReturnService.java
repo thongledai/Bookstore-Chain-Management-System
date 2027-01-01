@@ -25,8 +25,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Trả hàng sau khi nhận. Mọi thao tác khóa đơn hàng con trước, nên khách, cửa hàng, quản lý và tiến trình nhả tiền
- * không thể cùng lúc xử lý một đơn theo hai hướng khác nhau.
+ * Trả hàng sau khi nhận. Việc gì cũng khóa đơn trước, để khách, cửa hàng, quản lý
+ * và phần tự chi tiền không xử lý một đơn theo hai hướng.
  */
 @Service
 @RequiredArgsConstructor
@@ -42,7 +42,7 @@ public class ReturnService {
     private final MysteryBagRepository mysteryBagRepository;
     private final ApplicationEventPublisher eventPublisher;
 
-    // ---------------- Khách hàng ----------------
+    // Khách hàng
 
     @Transactional
     public TomTat request(Integer maND, Integer maDHCH, TaoYeuCau body) {
@@ -99,7 +99,7 @@ public class ReturnService {
         return toSummary(yc);
     }
 
-    // ---------------- Cửa hàng ----------------
+    // Cửa hàng
 
     @Transactional
     public void storeAccept(Integer maND, Integer maDHCH) {
@@ -122,13 +122,13 @@ public class ReturnService {
         notifyAll(order);
     }
 
-    /** Cửa hàng đã nhận lại sách: hoàn tiền cho khách, hủy khoản chi, cộng lại tồn kho. */
+    /** Cửa hàng nhận lại sách rồi thì hoàn tiền khách, hủy tiền chi, cộng lại kho */
     @Transactional
     public void storeReceived(Integer maND, Integer maDHCH) {
         complete(lockStoreOrder(maND, maDHCH));
     }
 
-    // ---------------- Quản lý ----------------
+    // Quản lý
 
     @Transactional(readOnly = true)
     public List<ChoQuanLy> forManager() {
@@ -160,13 +160,12 @@ public class ReturnService {
         notifyAll(order);
     }
 
-    /** Dùng khi khách đã gửi trả nhưng cửa hàng không bấm xác nhận. */
+    /** Khách gửi trả rồi mà cửa hàng cứ im thì Quản lý bấm giùm */
     @Transactional
     public void managerComplete(Integer maDHCH) {
         complete(lockOrder(maDHCH));
     }
 
-    // ---------------------------------------------------------------
 
     private void complete(StoreOrder order) {
         ReturnRequest yc = find(order.getMaDHCH());
@@ -208,7 +207,7 @@ public class ReturnService {
                 .orElseThrow(() -> new BusinessException("Đơn hàng không tồn tại"));
     }
 
-    // Trả cùng một thông báo khi đơn không thuộc về người gọi, để không lộ đơn của người khác.
+    // Đơn của người khác cũng báo y như không có, để khỏi lộ
     private StoreOrder lockCustomerOrder(Integer maND, Integer maDHCH) {
         StoreOrder order = lockOrder(maDHCH);
         if (order.getDonHang().getNguoiMua() == null

@@ -35,11 +35,10 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Thống kê vận hành, chỉ đọc. Quản lý xem để hành động (ai chậm, ai lỗi, việc gì đang tồn);
- * Admin dùng cùng service này để xem tổng và xuất CSV, nên các con số luôn khớp nhau.
+ * Số liệu vận hành, chỉ đọc. Quản lý và Admin lấy chung ở đây nên số luôn khớp.
  *
- * Quy tắc tiền (khớp AdminReportService): hoa hồng là commissionTien của đơn DA_GIAO, mốc là ngày giao.
- * Các tỉ lệ theo cửa hàng và theo hãng vận chuyển tính trên các đơn ĐẶT trong kỳ.
+ * Hoa hồng là commissionTien của đơn DA_GIAO, theo ngày giao. Tỉ lệ của cửa hàng và hãng thì tính trên đơn đặt trong
+ * kỳ.
  */
 @Service
 @RequiredArgsConstructor
@@ -85,7 +84,7 @@ public class OperationsStatsService {
                 kiemDuyet());
     }
 
-    /** Dòng tiền sàn, dùng riêng cho Admin. */
+    /** Chỉ admin xem */
     @Transactional(readOnly = true)
     public DongTienSan dongTien(LocalDate tuNgay, LocalDate denNgay) {
         LocalDate den = denNgay != null ? denNgay : LocalDate.now();
@@ -94,7 +93,7 @@ public class OperationsStatsService {
         return dongTien(tu.atStartOfDay(), den.plusDays(1).atStartOfDay());
     }
 
-    /** Doanh thu và hoa hồng theo danh mục, dùng riêng cho Admin. */
+    /** Chỉ admin xem */
     @Transactional(readOnly = true)
     public List<DanhMucThongKe> danhMuc(LocalDate tuNgay, LocalDate denNgay) {
         LocalDate den = denNgay != null ? denNgay : LocalDate.now();
@@ -103,7 +102,7 @@ public class OperationsStatsService {
         return danhMuc(tu.atStartOfDay(), den.plusDays(1).atStartOfDay());
     }
 
-    /** Nhắc cửa hàng xác nhận các đơn đang chờ quá 48 giờ. Mỗi cửa hàng nhắc tối đa một lần mỗi giờ. */
+    /** Nhắc cửa hàng có đơn để quá 48 giờ, mỗi giờ nhắc nhiều nhất một lần */
     @Transactional
     public KetQuaNhac nhacXacNhan(Integer maCH) {
         Store ch = storeRepository.findById(maCH).orElseThrow(() -> new BusinessException("Cửa hàng không tồn tại"));
@@ -123,7 +122,6 @@ public class OperationsStatsService {
         return new KetQuaNhac(LocalDateTime.now());
     }
 
-    // ---------------------------------------------------------------
 
     private DongTienSan dongTien(LocalDateTime tu, LocalDateTime den) {
         BigDecimal vao = tong("""
@@ -157,8 +155,8 @@ public class OperationsStatsService {
     }
 
     /**
-     * Các đơn cửa hàng đặt trong kỳ. Cột: 0 maDHCH, 1 maCH, 2 tenCuaHang, 3 trạng thái, 4 huyBoi, 5 ngày đặt,
-     * 6 ngày xác nhận, 7 ngày giao, 8 maDVVC (có thể null), 9 tên đơn vị vận chuyển.
+     * Đơn đặt trong kỳ. Cột: 0 maDHCH, 1 maCH, 2 tenCuaHang, 3 trạng thái, 4 huyBoi, 5 ngày đặt,
+     * 6 ngày xác nhận, 7 ngày giao, 8 maDVVC (có thể null), 9 tên hãng.
      */
     @SuppressWarnings("unchecked")
     private List<Object[]> donDatTrongKy(LocalDateTime tu, LocalDateTime den) {
@@ -173,7 +171,7 @@ public class OperationsStatsService {
 
     private List<CuaHangThongKe> cuaHang(List<Object[]> don, LocalDateTime tu, LocalDateTime den) {
         Map<Integer, String> ten = new LinkedHashMap<>();
-        Map<Integer, long[]> dem = new LinkedHashMap<>();            // 0 tổng, 1 hoàn tất, 2 hủy bởi shop, 3 số đơn đã xác nhận
+        Map<Integer, long[]> dem = new LinkedHashMap<>();            // 0 tổng, 1 xong, 2 shop hủy, 3 đã xác nhận
         Map<Integer, Double> gioXacNhan = new LinkedHashMap<>();    // tổng giờ
         for (Object[] r : don) {
             Integer maCH = (Integer) r[1];
@@ -222,7 +220,7 @@ public class OperationsStatsService {
         return ds;
     }
 
-    /** Đơn đang CHO_XU_LY mà khách đặt đã quá 48 giờ. */
+    /** Khách đặt quá 48 giờ mà cửa hàng chưa đụng tới */
     private List<DonQuaHan> donQuaHan() {
         LocalDateTime now = LocalDateTime.now();
         List<Object[]> rows = em.createQuery("""
@@ -237,12 +235,12 @@ public class OperationsStatsService {
 
     private List<VanChuyenThongKe> vanChuyen(List<Object[]> don) {
         Map<Integer, String> ten = new LinkedHashMap<>();
-        Map<Integer, long[]> dem = new LinkedHashMap<>();           // 0 kết thúc, 1 giao thành công, 2 hoàn trả, 3 số đơn có thời gian giao
+        Map<Integer, long[]> dem = new LinkedHashMap<>();           // 0 kết thúc, 1 giao được, 2 hoàn trả, 3 số đơn có thời gian giao
         Map<Integer, Double> gioGiao = new LinkedHashMap<>();
         for (Object[] r : don) {
             if (r[8] == null) { continue; }
             Integer ma = (Integer) r[8];
-            // Khách nhận rồi mới trả (có ngày giao) thì hãng vẫn giao thành công, không tính là hoàn do giao hỏng.
+            // Có ngày giao nghĩa là khách nhận rồi mới trả, không tính lỗi cho hãng
             boolean giao = DA_GIAO.equals(r[3]) || (DA_HOAN_TRA.equals(r[3]) && r[7] != null);
             boolean hoan = DA_HOAN_TRA.equals(r[3]) && r[7] == null;
             if (!giao && !hoan) { continue; }
@@ -275,7 +273,7 @@ public class OperationsStatsService {
                 .setParameter("tt", DA_HUY).setParameter("tu", tu).setParameter("den", den).getResultList().stream()
                 .map(r -> new HuyTheoBen((String) r[0], ((Number) r[1]).longValue())).toList();
 
-        // Tiền hoàn theo tuần (tuần bắt đầu thứ Hai), gom ở Java để không phụ thuộc hàm ngày của từng DBMS.
+        // Gom theo tuần bằng Java, khỏi lo mỗi database một kiểu hàm ngày
         Map<LocalDate, BigDecimal[]> tuan = new TreeMap<>();
         List<Object[]> hoan = em.createQuery("""
                         select y.soTien, y.ngayXuLy, y.ngayTao from TransferRequest y
@@ -334,7 +332,6 @@ public class OperationsStatsService {
         return new KiemDuyetThongKe(cuaHangCho, sachCho, daXuLy == 0 ? null : phanTram(tuChoiSo, daXuLy));
     }
 
-    // ---------------------------------------------------------------
 
     private void kiemTraKy(LocalDate tu, LocalDate den) {
         if (tu.isAfter(den)) {

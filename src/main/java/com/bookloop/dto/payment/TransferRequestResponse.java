@@ -8,7 +8,7 @@ public record TransferRequestResponse(
         String loai,
         String trangThai,
         BigDecimal soTien,
-        // Nội dung Quản lý ghi khi chuyển khoản, ví dụ HT15.
+        // Nội dung chuyển khoản, ví dụ HT15
         String noiDungChuyenKhoan,
         Integer maDH,
         Integer maDHCH,
@@ -20,11 +20,11 @@ public record TransferRequestResponse(
         String maNganHang,
         String soTaiKhoan,
         String tenChuTaiKhoan,
-        // Mã VietQR tới tài khoản người nhận; trống khi chưa có đủ thông tin tài khoản.
+        // Ảnh QR để chuyển tiền, trống khi chưa đủ thông tin
         String qrUrl,
         LocalDateTime ngayTao,
         LocalDateTime ngayXuLy,
-        // Bên hủy đơn (KHACH_HANG, CUA_HANG, HE_THONG) và lý do hủy; trống với khoản không do hủy đơn.
+        // Ai hủy (KHACH_HANG, CUA_HANG, HE_THONG) và vì sao, trống nếu không phải do hủy đơn
         String huyBoi,
         String lyDoHuy,
         String maDotChi

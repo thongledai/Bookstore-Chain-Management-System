@@ -17,9 +17,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Chủ động kéo trạng thái từ API của đơn vị vận chuyển (định kỳ hoặc theo yêu cầu).
- * Cố ý không dùng transaction: cuộc gọi mạng không giữ khóa CSDL; phần ghi nằm trong
- * {@link ShipmentSyncService#applyCarrierUpdate}.
+ * Tự gọi API của hãng để lấy trạng thái.
+ * Cố ý không mở transaction, gọi mạng lâu mà giữ khóa database thì kẹt. Ghi dữ liệu thì để {@link
+ * ShipmentSyncService#applyCarrierUpdate}.
  */
 @Slf4j
 @Service
@@ -36,7 +36,6 @@ public class ShipmentTrackingService {
     private final ShipmentSyncService syncService;
     private final ShippingProperties properties;
 
-    /** Đồng bộ một đơn hàng con theo yêu cầu. */
     public SyncResult pullLatest(Integer maDHCH) {
         Shipment vanChuyen = shipmentRepository.findWithCarrierByMaDHCH(maDHCH)
                 .orElseThrow(() -> new BusinessException(
@@ -44,7 +43,7 @@ public class ShipmentTrackingService {
         return pull(vanChuyen);
     }
 
-    /** Đồng bộ mọi vận đơn chưa kết thúc. Trả về số vận đơn có thay đổi. */
+    /** Trả về số vận đơn có thay đổi */
     public int pollActiveShipments() {
         int batchSize = Math.max(1, properties.getSync().getBatchSize());
         int changed = 0;
@@ -63,7 +62,7 @@ public class ShipmentTrackingService {
                         changed++;
                     }
                 } catch (RuntimeException ex) {
-                    // Một vận đơn lỗi không được chặn các vận đơn còn lại.
+                    // Một vận đơn lỗi thì bỏ qua, làm tiếp cái khác
                     log.warn("Không đồng bộ được vận đơn {}: {}", vanChuyen.getMaVanDon(), ex.getMessage());
                 }
             }

@@ -14,7 +14,6 @@
   var opener = null;
 
   function part(name) { return viewer.querySelector('[data-part="' + name + '"]'); }
-  function poster(url) { return url.replace(/\.[a-z0-9]+$/i, '.jpg'); }
 
   function load(type, draw) {
     OB.request('GET', '/api/posts?loai=' + type + '&maSach=' + encodeURIComponent(page.getAttribute('data-viewed-book-id')) + '&size=12')
@@ -25,12 +24,9 @@
   }
 
   function drawVideos(list) {
-    var playable = list.filter(function (p) { return OB.posts.videoUrl(p.videoUrl); });
-    videos.querySelector('.book-video-row').innerHTML = playable.map(function (p) {
-      return '<a class="book-video-thumb" href="/videos?bai=' + Number(p.maBaiDang) + '" title="' + esc(p.tieuDe) + '" aria-label="Mở video: ' + esc(p.tieuDe) + '">'
-        + '<img src="' + esc(poster(OB.posts.videoUrl(p.videoUrl))) + '" alt="" loading="lazy"><i class="bi bi-play-fill" aria-hidden="true"></i></a>';
-    }).join('');
-    videos.classList.toggle('d-none', !playable.length);
+    var row = videos.querySelector('.book-video-row');
+    row.innerHTML = list.map(OB.posts.videoCard).join('');
+    videos.classList.toggle('d-none', !row.children.length);
   }
 
   function drawPeeks(list) {

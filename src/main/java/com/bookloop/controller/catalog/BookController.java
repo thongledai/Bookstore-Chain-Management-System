@@ -45,7 +45,7 @@ public class BookController {
         return ApiResponse.success(bookService.search(request));
     }
 
-    /** Tìm sách theo nhu cầu. Câu khách bỏ qua thì không gửi tham số đó. */
+    /** Câu nào khách bỏ qua thì khỏi gửi tham số đó */
     @GetMapping("/recommend")
     public ApiResponse<List<BookMatchResponse>> recommend(@Valid @ModelAttribute BookNeedRequest request) {
         return ApiResponse.success(bookRecommendService.recommend(request));

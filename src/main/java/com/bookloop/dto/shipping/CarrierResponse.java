@@ -20,7 +20,7 @@ public class CarrierResponse {
     private String thongTinTichHop;
     private LocalDate ngayTao;
 
-    // Sinh tự động từ maCode: không lưu DB, thêm hãng mới là có ngay trang và API riêng.
+    // Ghép từ maCode nên không cần lưu, thêm hãng là có link luôn
     private String duongDanTrang;
     private String duongDanApi;
 

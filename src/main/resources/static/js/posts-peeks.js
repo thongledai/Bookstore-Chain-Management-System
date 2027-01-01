@@ -1,4 +1,4 @@
-/* Trang "Lật thử sách": dòng bài viết ngắn của các cửa hàng. */
+/* Trang Lật thử sách */
 (function () {
   'use strict';
 
@@ -18,7 +18,7 @@
     var request = ++sequence;
     $('peekMore').classList.add('d-none');
     state('Đang tải bài viết...');
-    // Mở từ một bài cụ thể: bài đó đứng đầu, sau đó mới tới danh sách chung.
+    // Mở từ một bài cụ thể thì bài đó lên đầu
     var pinned = page === 0 && first
       ? OB.request('GET', '/api/posts/' + first).catch(function (err) { first = null; OB.toast(err.message, 'warning'); return null; })
       : Promise.resolve(null);

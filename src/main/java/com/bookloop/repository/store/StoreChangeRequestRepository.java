@@ -12,7 +12,7 @@ public interface StoreChangeRequestRepository extends JpaRepository<StoreChangeR
 
     List<StoreChangeRequest> findAllByTrangThaiOrderByNgayGuiAsc(String trangThai);
 
-    /** Tên đang được một cửa hàng khác xin đổi sang. */
+    /** Tên này đang có cửa hàng khác xin đổi sang chưa */
     boolean existsByTenCuaHangIgnoreCaseAndTrangThaiAndCuaHang_MaCHNot(String tenCuaHang, String trangThai, Integer maCH);
 
     boolean existsByTenCuaHangIgnoreCaseAndTrangThai(String tenCuaHang, String trangThai);

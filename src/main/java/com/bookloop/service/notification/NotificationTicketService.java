@@ -12,11 +12,10 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Vé dùng một lần để mở kết nối WebSocket nhận thông báo.
+ * Vé một lần để mở WebSocket.
  *
- * Trình duyệt không gắn được header Authorization vào lúc bắt tay WebSocket, còn đặt JWT lên URL thì lộ
- * trong nhật ký máy chủ. Vì vậy trình duyệt xin vé qua REST (đã qua bộ lọc JWT như mọi API khác),
- * rồi mở socket kèm vé. Vé chỉ sống vài chục giây và dùng xong là hủy.
+ * Lúc mở socket trình duyệt không gắn được header, mà để JWT trên URL thì lộ trong log.
+ * Nên phải xin vé qua REST trước rồi mở socket kèm vé. Vé sống vài chục giây, dùng xong là hủy.
  */
 @Service
 public class NotificationTicketService {
@@ -38,7 +37,7 @@ public class NotificationTicketService {
     public String issue(Integer maTK) {
         Instant now = clock.instant();
 
-        // Vé không được dùng thì tự hết hạn; dọn luôn ở đây để bảng không phình ra.
+        // Vé không ai dùng thì dọn luôn ở đây
         veDangCho.values().removeIf(ve -> !ve.hetHan().isAfter(now));
 
         byte[] bytes = new byte[32];
@@ -49,7 +48,7 @@ public class NotificationTicketService {
         return ma;
     }
 
-    /** Trả về mã tài khoản của vé nếu vé còn hạn. Dù kết quả thế nào, vé cũng không dùng lại được. */
+    /** Trả về tài khoản nếu vé còn hạn. Đúng hay sai thì vé cũng hết dùng. */
     public Optional<Integer> consume(String ma) {
         if (ma == null || ma.isBlank()) {
             return Optional.empty();

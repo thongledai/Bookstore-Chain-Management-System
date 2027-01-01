@@ -12,12 +12,12 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "shipping")
 public class ShippingProperties {
 
-    /** Số lần giao thất bại tối đa; lần thất bại thứ N này thì hệ thống tự chuyển hoàn hàng. */
+    /** Giao hỏng tới lần thứ mấy thì tự chuyển hoàn hàng */
     private int maxDeliveryAttempts = 3;
 
     private Sync sync = new Sync();
 
-    /** Khóa là mã đơn vị vận chuyển (ShippingCarrier.maCode), không phân biệt hoa thường. */
+    /** Khóa là mã hãng (ShippingCarrier.maCode), viết hoa hay thường đều được */
     private Map<String, Carrier> carriers = new HashMap<>();
 
     public Carrier carrier(String maCode) {
@@ -36,10 +36,10 @@ public class ShippingProperties {
     @Setter
     public static class Sync {
         /**
-         * portal: hãng tự cập nhật trên cổng đối tác /shipping/{maCode}.
-         * simulator: giả lập tự đẩy trạng thái (dev/demo, không dùng cùng cổng đối tác).
-         * rest: gọi API thật theo cấu hình từng đơn vị.
-         * Giá trị thực tế đặt trong application.properties; mặc định ở đây giữ simulator cho test/cấu hình cũ.
+         * portal: hãng tự cập nhật ở /shipping/{maCode}
+         * simulator: tự chạy trạng thái để demo, đừng bật chung với portal
+         * rest: gọi API thật của hãng
+         * Giá trị đang dùng nằm trong application.properties, simulator ở đây chỉ là mặc định.
          */
         private String provider = "simulator";
         private boolean pollingEnabled = true;
@@ -52,19 +52,19 @@ public class ShippingProperties {
     public static class Carrier {
         private String baseUrl;
         private String apiToken;
-        /** Tên header chứa token khi gọi API của đơn vị vận chuyển. */
+        /** Tên header chứa token của hãng */
         private String tokenHeader = "Token";
 
         private String createPath = "/orders";
-        /** Có thể dùng {maVanDon}. */
+        /** Chỗ cần mã vận đơn thì viết {maVanDon} */
         private String trackPath = "/orders/{maVanDon}";
-        /** JSON pointer tới mã vận đơn trong phản hồi tạo đơn. */
+        /** Mã vận đơn nằm ở đâu trong JSON trả về khi tạo đơn */
         private String trackingCodePointer = "/data/order_code";
-        /** JSON pointer tới trạng thái / ghi chú trong phản hồi tra cứu. */
+        /** Trạng thái và ghi chú nằm ở đâu trong JSON tra cứu */
         private String statusPointer = "/data/status";
         private String notePointer = "/data/note";
 
-        /** Ánh xạ riêng trạng thái gốc -> ShipmentStatus (ghi đè bảng mặc định). */
+        /** Hãng nào đặt tên trạng thái khác thì khai thêm ở đây */
         private Map<String, String> statusMap = new HashMap<>();
     }
 }

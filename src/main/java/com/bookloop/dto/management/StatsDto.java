@@ -5,15 +5,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Số liệu thống kê vận hành. Quản lý xem để hành động; Admin dùng cùng số liệu để xem tổng và xuất CSV. */
+/** Số liệu vận hành. Quản lý xem để xử lý việc, Admin xem tổng và xuất CSV. */
 public final class StatsDto {
 
     private StatsDto() {
     }
 
-    /**
-     * @param sanDangGiu khách đã trả vào - đã hoàn - đã chi cửa hàng - hoa hồng - phí ship của đơn đã giao
-     */
+    /** @param sanDangGiu khách trả vào - đã hoàn - đã chi cửa hàng - hoa hồng - phí ship đơn đã giao */
     public record DongTienSan(
             BigDecimal khachDaTra,
             BigDecimal daHoan,
@@ -32,11 +30,11 @@ public final class StatsDto {
             long soDonHoanTat,
             long tongDon,
             long soDonHuyBoiShop,
-            // % đơn bị chính cửa hàng hủy trên tổng đơn đặt trong kỳ
+            // % đơn do chính cửa hàng hủy
             BigDecimal tyLeHuyBoiShop,
-            // Số giờ trung bình từ lúc khách đặt đến lúc cửa hàng xác nhận; null nếu chưa có đơn nào được xác nhận
+            // Trung bình mấy giờ thì cửa hàng xác nhận đơn, null nếu chưa xác nhận đơn nào
             BigDecimal gioXacNhanTrungBinh,
-            // Trung bình số sao các đánh giá sách của cửa hàng; null nếu chưa có đánh giá
+            // Số sao trung bình, null nếu chưa ai đánh giá
             BigDecimal diemDanhGia,
             long soDanhGia
     ) {

@@ -19,12 +19,12 @@ public interface TransferRequestRepository extends JpaRepository<TransferRequest
     @Query("select y from TransferRequest y where y.maYeuCau = :maYeuCau")
     Optional<TransferRequest> findByIdForUpdate(@Param("maYeuCau") Integer maYeuCau);
 
-    // Mỗi đơn hàng con chỉ có một khoản hoàn và một khoản chi.
+    // Mỗi đơn chỉ có một khoản hoàn và một khoản chi
     boolean existsByLoaiAndDonHangCuaHang_MaDHCH(String loai, Integer maDHCH);
 
     Optional<TransferRequest> findFirstByLoaiAndDonHangCuaHang_MaDHCH(String loai, Integer maDHCH);
 
-    /** Mã đơn con của các khoản chi đã hết thời gian tạm giữ. */
+    /** Những đơn đã hết thời gian giữ tiền */
     @Query("""
             select y.donHangCuaHang.maDHCH from TransferRequest y
             where y.trangThai = 'TAM_GIU' and y.giuDen <= :now
@@ -44,7 +44,7 @@ public interface TransferRequestRepository extends JpaRepository<TransferRequest
     Page<TransferRequest> timTheoLoai(
             @Param("loai") String loai, @Param("trangThai") String trangThai, Pageable pageable);
 
-    /** Như timTheoLoai, thêm lọc từ khóa: mã đơn, tên / SĐT / email người nhận. tuKhoa rỗng thì không lọc. */
+    /** Giống timTheoLoai, thêm tìm theo mã đơn, tên, SĐT, email. tuKhoa rỗng là không lọc. */
     @Query("""
             select y from TransferRequest y
               join y.nguoiNhan n
@@ -60,7 +60,7 @@ public interface TransferRequestRepository extends JpaRepository<TransferRequest
             @Param("loai") String loai, @Param("trangThai") String trangThai,
             @Param("tuKhoa") String tuKhoa, @Param("mau") String mau, Pageable pageable);
 
-    /** Mọi khoản chi cho cửa hàng ở một trạng thái, kèm đơn con và cửa hàng để gom nhóm. */
+    /** Tiền chi cho cửa hàng theo trạng thái, lấy kèm đơn và cửa hàng để gom nhóm */
     @Query("""
             select y from TransferRequest y
               join fetch y.donHangCuaHang d

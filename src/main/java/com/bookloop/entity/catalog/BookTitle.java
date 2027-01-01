@@ -47,8 +47,8 @@ public class BookTitle {
     @Column(name = "gia_goc", nullable = false, precision = 15, scale = 2)
     private BigDecimal giaGoc;
 
-    // Ba nhãn dùng cho "Tìm sách theo nhu cầu"; trống ở dữ liệu cũ chưa được gắn nhãn.
-    // Mục đích lưu dạng "HOC_TAP,CONG_VIEC".
+    // Ba nhãn cho phần tìm theo nhu cầu, sách cũ có thể chưa có
+    // Lưu kiểu "HOC_TAP,CONG_VIEC"
     @Column(name = "nhan_muc_dich", length = 100)
     private String nhanMucDich;
 
@@ -70,8 +70,8 @@ public class BookTitle {
             columnDefinition = "VARCHAR(20) DEFAULT 'DANG_BAN'")
     private String trangThaiBan = SaleStatus.DANG_BAN.name();
 
-    // Trống (dữ liệu cũ) hoặc DA_DUYET: dùng được. CHO_DUYET / TU_CHOI: tựa do người bán đề xuất, chưa dùng được
-    // và luôn ở trạng thái NGUNG_BAN cho tới khi được duyệt.
+    // Trống hoặc DA_DUYET là dùng được. CHO_DUYET, TU_CHOI là tựa người bán đề xuất,
+    // lúc đó luôn để NGUNG_BAN tới khi duyệt
     @Column(name = "trang_thai_duyet", length = 20)
     private String trangThaiDuyet;
 

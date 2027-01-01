@@ -21,7 +21,6 @@ public class Shipment {
     @Column(name = "ma_van_chuyen")
     private Integer maVanChuyen;
 
-    // Quan hệ 1-1: Mỗi đơn hàng của shop chỉ có 1 mã vận đơn tương ứng
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_dhch", referencedColumnName = "ma_dhch", unique = true, nullable = false)
     private StoreOrder donHangCuaHang;

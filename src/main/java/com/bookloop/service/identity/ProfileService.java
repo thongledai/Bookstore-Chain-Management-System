@@ -25,7 +25,6 @@ public class ProfileService {
             UpdateProfileRequest request
     ) {
 
-        // 1. Tìm người dùng từ JWT
         User nguoiDung = userRepository.findById(maND)
                 .orElseThrow(() ->
                         new BusinessException(
@@ -33,7 +32,6 @@ public class ProfileService {
                         )
                 );
 
-        // 2. Chuẩn hóa họ tên
         String hoTen = request.getHoTen().trim();
 
         if (hoTen.isEmpty()) {
@@ -42,12 +40,11 @@ public class ProfileService {
             );
         }
 
-        // 3. Chuẩn hóa số điện thoại
         String soDienThoai = normalizePhone(
                 request.getSoDienThoai()
         );
 
-        // 4. Kiểm tra số điện thoại có thuộc người khác không
+        // Số này có ai khác dùng chưa
         if (soDienThoai != null
                 && userRepository.existsBySoDienThoaiAndMaNDNot(
                 soDienThoai,
@@ -59,7 +56,6 @@ public class ProfileService {
             );
         }
 
-        // 5. Cập nhật thông tin
         nguoiDung.setHoTen(hoTen);
         nguoiDung.setSoDienThoai(soDienThoai);
 
@@ -75,7 +71,6 @@ public class ProfileService {
 
         nguoiDung.setAvatarUrl(avatarUrl);
 
-        // 6. Chuẩn hóa tiểu sử
         String tieuSu = request.getTieuSu();
 
         if (tieuSu != null) {
@@ -88,10 +83,8 @@ public class ProfileService {
 
         nguoiDung.setTieuSu(tieuSu);
 
-        // 7. Lưu
         userRepository.save(nguoiDung);
 
-        // 8. Trả dữ liệu sau khi cập nhật
         return toProfileResponse(nguoiDung);
     }
 

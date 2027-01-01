@@ -22,7 +22,7 @@
     } catch (e) { return null; }
   }
 
-  // Phần trăm giảm so với giá bìa; 0 khi không có giá bìa hoặc giá bán không thấp hơn.
+  // Giảm bao nhiêu % so với giá bìa, không giảm thì là 0
   function discountPercent(book) {
     var cover = Number(book.giaBia);
     var price = Number(book.giaBan);
@@ -31,8 +31,8 @@
   }
 
   /*
-   * Thẻ sách dùng chung cho trang chủ, danh sách, yêu thích và đã xem gần đây.
-   * options.columns: lớp cột Bootstrap bọc ngoài thẻ. options.showWishlist = false để bỏ nút tim.
+   * Thẻ sách dùng ở trang chủ, tìm kiếm, yêu thích và đã xem.
+   * options.columns là lớp cột Bootstrap, options.showWishlist = false thì bỏ nút tim.
    */
   function render(book, options) {
     options = options || {};

@@ -13,9 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Đẩy tin "đơn hàng vừa thay đổi" qua cùng kênh WebSocket /ws/notifications cho khách và chủ cửa hàng đang mở trang.
- * Tin chỉ báo mã đơn, không mang dữ liệu: trang nhận được sẽ tự gọi lại REST để lấy danh sách đúng quyền.
- * Chỉ chạy sau khi giao dịch sửa đơn đã commit.
+ * Báo cho khách và chủ cửa hàng biết đơn vừa đổi. Chỉ gửi mã đơn, trang tự gọi API lấy lại danh sách.
+ * Lưu xong mới báo.
  */
 @Component
 @RequiredArgsConstructor
@@ -33,7 +32,7 @@ public class OrderChangedPusher {
         String noiDung = null;
 
         for (Integer maTK : event.maTKNhan()) {
-            // Không ai mở trang thì khỏi soạn tin: họ sẽ thấy đơn mới ở lần tải trang sau.
+            // Không ai mở trang thì khỏi báo, lần sau vào sẽ thấy
             if (!socketHandler.isConnected(maTK)) {
                 continue;
             }
@@ -48,7 +47,7 @@ public class OrderChangedPusher {
                 }
                 socketHandler.gui(maTK, noiDung);
             } catch (RuntimeException ex) {
-                // Đẩy tức thì chỉ là tiện ích thêm; lỗi ở đây không được làm hỏng thao tác chính.
+                // Báo không được thì thôi, đừng làm hỏng việc chính
                 log.warn("Không đẩy được cập nhật đơn #{}: {}", event.maDHCH(), ex.getMessage());
             }
         }

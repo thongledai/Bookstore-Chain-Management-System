@@ -10,7 +10,7 @@
   var HINTS = {
     FREESHIP: 'Giảm phí vận chuyển của đơn, không vượt quá giá trị tối đa.',
     VOUCHER: 'Giảm thẳng vào tiền hàng của đơn đạt mức tối thiểu.',
-    TUI_MU: 'Khi mở túi, hệ thống chọn ngẫu nhiên một cuốn đang bán không quá giá trị tối đa và tặng voucher bằng giá cuốn đó.'
+    TUI_MU: 'Khi mở túi, BookLoop chọn ngẫu nhiên một cuốn đang bán không quá giá trị tối đa và tặng voucher bằng giá cuốn đó.'
   };
   var data = null;
   var editing = null;
@@ -74,14 +74,17 @@
     var kind = valueKind();
     var list = { DANH_MUC: data.danhMuc, TRINH_DO: data.trinhDo, MUC_DICH: data.mucDich }[kind];
     show('bgValueBox', kind !== 'KHONG');
-    show('bgTaskNumber', kind === 'SO');
+    var price = /^GIA_/.test($('bgTaskType').value);
+    show('bgTaskNumberBox', kind === 'SO');
+    show('bgTaskUnit', price);
+    OB.money.toggle($('bgTaskNumber'), price);
     show('bgTaskChoice', !!list);
     $('bgValueLabel').setAttribute('for', list ? 'bgTaskChoice' : 'bgTaskNumber');
     if (list) {
       $('bgTaskChoice').innerHTML = options(list);
       if (value) { $('bgTaskChoice').value = value; }
     } else {
-      $('bgTaskNumber').value = value || '';
+      OB.money.set($('bgTaskNumber'), value || '');
     }
   }
 
@@ -112,15 +115,17 @@
     $('bgRewardName').value = reward ? reward.ten : '';
     $('bgRewardHard').value = reward ? reward.soOKho : 0;
     $('bgRewardDays').value = reward ? reward.soNgayHan : 30;
-    $('bgRewardValue').value = reward ? reward.giaTri : '';
-    $('bgRewardMin').value = reward ? reward.donToiThieu : 0;
+    OB.money.set($('bgRewardValue'), reward ? reward.giaTri : '');
+    OB.money.set($('bgRewardMin'), reward ? reward.donToiThieu : 0);
     $('bgRewardActive').checked = reward ? reward.dangDung : true;
     renderRewardType();
     show('bgRewardError', false);
     modal('bgRewardModal').show();
   }
 
-  function number(id) { return $(id).value === '' ? null : Number($(id).value); }
+  function number(id) { return OB.money.get($(id)); }
+
+  function blankToEmpty(value) { return value === null ? '' : value; }
 
   function save(kind, path, body) {
     if (busy) { return; }
@@ -160,7 +165,7 @@
       var kind = valueKind();
       save('Task', '/tasks', {
         tieuDe: $('bgTaskName').value, loai: $('bgTaskType').value, cap: $('bgTaskLevel').value, dangDung: $('bgTaskActive').checked,
-        giaTri: kind === 'KHONG' ? '' : kind === 'SO' ? $('bgTaskNumber').value : $('bgTaskChoice').value
+        giaTri: kind === 'KHONG' ? '' : kind === 'SO' ? String(blankToEmpty(number('bgTaskNumber'))) : $('bgTaskChoice').value
       });
     });
     $('bgRewardForm').addEventListener('submit', function (event) {

@@ -18,10 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Lưu và đọc thông báo. Lớp này không biết sự kiện nào thì cần báo cho ai:
- * quy tắc đó thuộc về từng khu vực (ví dụ AdminNotificationService cho quản trị viên).
- */
+/** Chỉ lưu và đọc thông báo. Báo cho ai, báo gì thì từng phần tự quyết (ví dụ AdminNotificationService). */
 @Service
 @RequiredArgsConstructor
 public class NotificationService {
@@ -43,9 +40,8 @@ public class NotificationService {
     }
 
     /**
-     * Gửi cùng một thông báo cho mọi tài khoản đang hoạt động của một vai trò.
-     * Nếu người thực hiện cũng thuộc vai trò đó, họ vẫn có một bản để tra lại,
-     * nhưng bản đó được lưu ở trạng thái đã đọc: không ai cần được báo về việc chính mình vừa làm.
+     * Gửi cho mọi tài khoản của một vai trò. Người vừa làm việc đó cũng có một bản để xem lại,
+     * nhưng đánh dấu đọc sẵn vì họ biết rồi.
      */
     @Transactional
     public void sendToRole(Role vaiTroNhan, Integer maTKThucHien, NotificationContent noiDung) {
@@ -58,9 +54,7 @@ public class NotificationService {
         persist(nguoiNhan, maTKThucHien, noiDung);
     }
 
-    /**
-     * Gửi cho đúng một tài khoản, ví dụ báo cho chủ cửa hàng rằng cửa hàng của họ đã được duyệt.
-     */
+    /** Gửi cho đúng một tài khoản */
     @Transactional
     public void sendToAccount(Account taiKhoanNhan, NotificationContent noiDung) {
         persist(List.of(taiKhoanNhan), null, noiDung);
@@ -89,7 +83,7 @@ public class NotificationService {
 
         List<Notification> daLuu = notificationRepository.saveAll(thongBaos);
 
-        // Kênh đẩy (NotificationPusher) nghe sự kiện này sau khi giao dịch commit.
+        // NotificationPusher nghe cái này sau khi lưu xong
         eventPublisher.publishEvent(new NotificationSentEvent(
                 daLuu.stream()
                         .filter(thongBao -> !thongBao.isDaDoc())

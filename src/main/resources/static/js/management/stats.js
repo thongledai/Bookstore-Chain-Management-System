@@ -1,4 +1,4 @@
-// Trang Thống kê vận hành của Quản lý: xem để hành động. Không có nút xuất CSV (xuất là việc của Admin).
+// Trang Thống kê của Quản lý. Xuất CSV thì bên Admin.
 (function () {
   'use strict';
 
@@ -25,7 +25,7 @@
     return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
   }
 
-  // Ngày bắt đầu và kết thúc (yyyy-MM-dd) theo lựa chọn kỳ.
+  // Ngày đầu và cuối của kỳ đang chọn
   function periodOf(name) {
     var today = new Date();
     var from = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -61,7 +61,7 @@
     }).join('');
     $('stStoresEmpty').classList.toggle('d-none', d.cuaHang.length > 0);
 
-    // Gom đơn quá hạn theo cửa hàng để mỗi cửa hàng chỉ có một nút nhắc.
+    // Gom theo cửa hàng, mỗi cửa hàng một nút nhắc
     var byStore = {};
     d.donQuaHan.forEach(function (o) {
       (byStore[o.maCH] = byStore[o.maCH] || { ten: o.tenCuaHang, don: [] }).don.push(o);
@@ -133,7 +133,7 @@
   function init() {
     if (!Auth.isLoggedIn()) { return; }
     var user = Auth.getUser();
-    if (!user || user.vaiTro !== 'QUAN_LY') { $('stDenied').classList.remove('d-none'); return; }
+    if (!user || (user.vaiTro !== 'QUAN_LY' && user.vaiTro !== 'QUAN_TRI_VIEN')) { $('stDenied').classList.remove('d-none'); return; }
     $('stContent').classList.remove('d-none');
 
     var today = new Date();

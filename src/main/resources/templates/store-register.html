@@ -16,7 +16,7 @@
 <main class="container auth-page">
     <div class="auth-layout">
 
-        <!-- Cột trái: ba bước để bắt đầu bán -->
+        <!-- Bên trái: ba bước để bắt đầu bán -->
         <section class="auth-showcase">
             <div class="auth-showcase-overlay"></div>
             <div class="auth-showcase-content">
@@ -52,7 +52,7 @@
             </div>
         </section>
 
-        <!-- Cột phải: form, hoặc lời nhắn khi tài khoản không cần / không được đăng ký -->
+        <!-- Bên phải: form, hoặc lời nhắn nếu không đăng ký được -->
         <section class="auth-card auth-card-modern">
 
             <div id="registerLoading" class="text-center text-muted py-5" role="status">
@@ -78,7 +78,7 @@
                                    aria-describedby="registerStoreNameHint">
                         </div>
                         <div class="invalid-feedback d-block" data-error-for="registerStoreName"></div>
-                        <div id="registerStoreNameHint" class="form-text">Tên hiển thị cho người mua, không trùng với cửa hàng khác.</div>
+                        <div id="registerStoreNameHint" class="form-text">Khách sẽ thấy tên này, không được trùng cửa hàng khác.</div>
                     </div>
 
                     <div class="mb-3">
@@ -90,7 +90,7 @@
                                    aria-describedby="registerStorePhoneHint">
                         </div>
                         <div class="invalid-feedback d-block" data-error-for="registerStorePhone"></div>
-                        <div id="registerStorePhoneHint" class="form-text">Số để người mua và đơn vị vận chuyển liên hệ.</div>
+                        <div id="registerStorePhoneHint" class="form-text">Khách và bên giao hàng sẽ gọi số này.</div>
                     </div>
 
                     <div class="row g-3 mb-3">
@@ -115,12 +115,12 @@
                                    aria-describedby="registerStoreAddressHint">
                         </div>
                         <div class="invalid-feedback d-block" data-error-for="registerStoreAddress"></div>
-                        <div id="registerStoreAddressHint" class="form-text">Nơi đơn vị vận chuyển tới nhận sách của cửa hàng.</div>
+                        <div id="registerStoreAddressHint" class="form-text">Bên giao hàng sẽ tới đây lấy sách.</div>
                     </div>
 
                     <fieldset class="mb-3">
                         <legend class="form-label mb-1">Tài khoản nhận tiền <span class="text-danger">*</span></legend>
-                        <div class="form-text mt-0 mb-2">Với đơn khách chuyển khoản trước, sàn chuyển tiền bán sách (đã trừ hoa hồng) vào tài khoản này sau khi giao thành công.</div>
+                        <div class="form-text mt-0 mb-2">Với đơn khách chuyển khoản trước, sàn trả tiền bán sách (đã trừ hoa hồng) vào tài khoản này khi đơn giao xong và hết hạn trả hàng.</div>
                         <div class="row g-2">
                             <div class="col-md-5">
                                 <label for="registerBank" class="visually-hidden">Ngân hàng</label>
@@ -162,7 +162,7 @@
                 </form>
             </div>
 
-            <!-- Đã có tài khoản chủ cửa hàng -->
+            <!-- Có cửa hàng rồi -->
             <div id="alreadySellerPanel" class="text-center d-none">
                 <div class="otp-icon"><i class="bi bi-shop"></i></div>
                 <div class="auth-heading">
@@ -175,7 +175,7 @@
                 <a th:href="@{/}" class="btn btn-link w-100 mt-2">Về trang chủ</a>
             </div>
 
-            <!-- Đang dùng vai trò khác khách hàng -->
+            <!-- Đang dùng vai trò khác -->
             <div id="wrongRolePanel" class="text-center d-none">
                 <div class="otp-icon"><i class="bi bi-person-lock"></i></div>
                 <div class="auth-heading">

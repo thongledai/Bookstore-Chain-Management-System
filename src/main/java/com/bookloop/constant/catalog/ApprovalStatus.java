@@ -4,6 +4,6 @@ public enum ApprovalStatus {
     CHO_DUYET,
     DA_DUYET,
     TU_CHOI,
-    /** Chỉ dùng cho cửa hàng: quản lý tạm khóa, sách bị ẩn và không nhận đơn mới; đơn đang có vẫn xử lý bình thường. */
+    /** Chỉ cửa hàng mới có: quản lý tạm khóa thì sách bị ẩn, không nhận đơn mới, đơn cũ vẫn chạy tiếp */
     TAM_KHOA
 }

@@ -141,14 +141,12 @@ public class AdminAccountService {
                 request.getVaiTro()
         );
 
-        // Email không được trùng
         if (userRepository.existsByEmail(email)) {
             throw new BusinessException(
                     "Email đã được sử dụng"
             );
         }
 
-        // Số điện thoại nếu có nhập không được trùng
         if (soDienThoai != null
                 && userRepository
                 .existsBySoDienThoai(soDienThoai)) {
@@ -221,7 +219,7 @@ public class AdminAccountService {
             String ip
     ) {
 
-        // Không được tự khóa
+        // Không tự khóa chính mình
         if (maTKTarget.equals(maTKAdmin)) {
             throw new BusinessException(
                     "Hệ thống không cho phép Quản trị viên tự khóa tài khoản của chính mình"
@@ -245,7 +243,7 @@ public class AdminAccountService {
 
         accountRepository.save(taiKhoan);
 
-        // Vô hiệu mọi JWT đang tồn tại
+        // Đăng xuất người đó ở mọi nơi
         accountTokenService.invalidateAllTokens(
                 maTKTarget
         );
@@ -291,8 +289,8 @@ public class AdminAccountService {
 
         accountRepository.save(taiKhoan);
 
-        // Không xóa invalidBefore.
-        // Token cũ vẫn không được phép sống lại.
+        // Giữ nguyên invalidBefore,
+        // không thì token cũ lại dùng được
         writeSystemLog(
                 maTKAdmin,
                 "MO_KHOA_TAI_KHOAN",
@@ -309,9 +307,8 @@ public class AdminAccountService {
     }
 
     /**
-     * Thêm một vai trò cho người dùng sở hữu tài khoản maTKTarget.
-     * Mỗi vai trò là một tài khoản riêng của cùng người dùng, nên tài khoản đang có được giữ nguyên:
-     * giỏ hàng, đơn hàng hay cửa hàng gắn với nó không bị ảnh hưởng.
+     * Thêm vai trò cho người đang giữ tài khoản maTKTarget. Mỗi vai trò là một tài khoản riêng,
+     * nên giỏ hàng, đơn hàng, cửa hàng của tài khoản cũ không bị đụng tới.
      */
     @Transactional
     public AdminAccountResponse addRole(
@@ -327,8 +324,8 @@ public class AdminAccountService {
         Role vaiTroMoi =
                 parseRole(request.getVaiTro());
 
-        // Chưa xác thực email thì chưa được có tài khoản hoạt động nào:
-        // nếu không, thêm vai trò sẽ thành đường vòng bỏ qua bước xác thực.
+        // Chưa xác thực email thì không cho thêm vai trò,
+        // không thì thành đường tắt né bước xác thực
         if (AccountStatus.CHO_XAC_THUC.name()
                 .equals(taiKhoanGoc.getTrangThai())) {
 
@@ -411,7 +408,7 @@ public class AdminAccountService {
             );
         }
 
-        // Tài khoản vận chuyển phải gắn với một hãng nên được cấp ở trang quản lý đơn vị vận chuyển.
+        // Tài khoản vận chuyển phải gắn với hãng nên tạo bên trang đơn vị vận chuyển
         if (role == Role.DON_VI_VAN_CHUYEN) {
             throw new BusinessException(
                     "Tài khoản đơn vị vận chuyển được cấp ở mục quản lý đơn vị vận chuyển, vì phải gắn với một hãng cụ thể."

@@ -15,6 +15,7 @@
     <i class="bi bi-truck display-4 text-muted"></i>
     <h1 class="h4 fw-bold mt-3">Cổng đơn vị vận chuyển</h1>
     <p id="shippingEntryMessage" class="text-muted mb-0" role="status">Đang mở trang làm việc...</p>
+    <button type="button" id="shippingEntryLogin" class="btn btn-accent mt-3 d-none">Đăng nhập tài khoản khác</button>
   </div>
 </main>
 
@@ -23,12 +24,15 @@
 (function () {
   var OB = window.BookLoop;
   var box = document.getElementById('shippingEntryMessage');
+  var login = document.getElementById('shippingEntryLogin');
+  function stop(message) { box.textContent = message; login.classList.remove('d-none'); }
+  login.addEventListener('click', function () { OB.auth.clear(); OB.auth.redirectToLogin('/shipping'); });
   if (!OB.auth.isLoggedIn()) { OB.auth.redirectToLogin('/shipping'); return; }
-  if (!OB.auth.hasRole('DON_VI_VAN_CHUYEN')) { box.textContent = 'Trang này dành cho tài khoản đơn vị vận chuyển.'; return; }
+  if (!OB.auth.hasRole('DON_VI_VAN_CHUYEN')) { stop('Trang này chỉ dành cho tài khoản của hãng vận chuyển.'); return; }
   OB.request('GET', '/api/shipping-profile').then(function (carrier) {
     window.location.replace('/shipping/' + encodeURIComponent(carrier.maCode));
   }).catch(function (err) {
-    if (!OB.auth.handleAuthError(err)) { box.textContent = err.message; }
+    if (!OB.auth.handleAuthError(err)) { stop(err.message); }
   });
 })();
 </script>

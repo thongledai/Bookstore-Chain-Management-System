@@ -1,4 +1,4 @@
-<!-- Hộp thoại dùng chung, điều khiển bằng AdminUI.openModal / AdminUI.confirm (js/admin/layout.js) -->
+<!-- Hộp thoại chung, gọi AdminUI.openModal / AdminUI.confirm -->
 <div
         th:fragment="modal"
         id="adminModal"
@@ -20,7 +20,6 @@
                shadow-xl
                border border-line-border">
 
-        <!-- HEADER -->
         <div
                 class="flex items-center
                    justify-between
@@ -58,7 +57,6 @@
         </div>
 
 
-        <!-- BODY -->
         <div
                 id="adminModalBody"
                 class="p-5
@@ -69,7 +67,6 @@
         </div>
 
 
-        <!-- FOOTER -->
         <div
                 id="adminModalFooter"
                 class="px-5 py-4

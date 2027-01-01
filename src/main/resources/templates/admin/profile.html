@@ -154,8 +154,13 @@
                                     <p id="editPhoneError" class="mt-1 hidden text-xs text-error"></p>
                                 </div>
                                 <div>
-                                    <label for="editAvatarUrl" class="mb-1.5 block text-sm font-semibold text-primary">URL ảnh đại diện</label>
-                                    <input id="editAvatarUrl" maxlength="500" class="w-full rounded-lg border border-line-border bg-surface-white px-3 py-2.5 text-sm outline-none focus:border-secondary" type="url">
+                                    <label for="editAvatarFile" class="mb-1.5 block text-sm font-semibold text-primary">Ảnh đại diện</label>
+                                    <div class="flex items-center gap-2">
+                                        <input id="editAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="editAvatarHelp editAvatarError" class="w-full min-w-0 rounded-lg border border-line-border bg-surface-white px-3 py-2.5 text-sm outline-none focus:border-secondary">
+                                        <button id="editAvatarRemove" type="button" class="shrink-0 rounded-lg bg-surface-cream px-4 py-2.5 text-sm font-semibold text-primary">Xóa ảnh</button>
+                                    </div>
+                                    <p id="editAvatarHelp" class="mt-1 text-xs text-text-muted">JPG, PNG hoặc WebP, tối đa 10 MB. Bấm lưu thì ảnh mới được đổi.</p>
+                                    <p id="editAvatarError" class="mt-1 hidden text-xs text-error"></p>
                                 </div>
                                 <div>
                                     <label for="editTieuSu" class="mb-1.5 block text-sm font-semibold text-primary">Tiểu sử</label>

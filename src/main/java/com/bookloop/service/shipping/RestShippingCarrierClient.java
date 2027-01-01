@@ -17,9 +17,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Gọi API REST của đơn vị vận chuyển ({@code shipping.sync.provider=rest}).
- * Địa chỉ, token, đường dẫn và vị trí các trường trong JSON được cấu hình cho từng đơn vị
- * trong {@code shipping.carriers.<MA>.*}; xem {@link ShippingProperties.Carrier}.
+ * Gọi API thật của hãng ({@code shipping.sync.provider=rest}).
+ * Địa chỉ, token và vị trí các trường khai trong {@code shipping.carriers.<MA>.*}, xem {@link
+ * ShippingProperties.Carrier}.
  */
 @Slf4j
 @Component
@@ -57,7 +57,7 @@ public class RestShippingCarrierClient implements ShippingCarrierClient {
         } catch (RestClientException ex) {
             log.warn("Tạo vận đơn thất bại tại {}: {}", request.maCode(), ex.getMessage());
             throw new BusinessException(
-                    "Không thể chuyển đơn sang đơn vị vận chuyển lúc này. Vui lòng thử lại sau");
+                    "Không thể chuyển đơn sang đơn vị vận chuyển lúc này. Bạn thử lại sau nhé");
         }
     }
 

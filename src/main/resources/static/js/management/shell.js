@@ -1,12 +1,11 @@
 /*
- * Chuyển mục trong cổng Quản lý mà không tải lại cả trang (điều hướng phía trình duyệt kiểu PJAX).
+ * Chuyển mục trong trang Quản lý mà không tải lại cả trang.
  *
- * Link có data-shell-link: tải HTML của trang đích, chỉ lấy <main id="managerMain"> và <title>, thay vào trang hiện tại
- * rồi đổi địa chỉ bằng History API. Script riêng của từng trang nằm trong <main> dưới dạng
- * <script type="text/x-page-script" src="..."> và được tạo lại thành thẻ chạy thật ở đây (cả lần tải đầu tiên).
+ * Link có data-shell-link thì tải HTML trang kia, lấy <main id="managerMain"> và <title> thay vào rồi đổi địa chỉ.
+ * Script từng trang viết <script type="text/x-page-script" src="..."> trong <main>, file này tự chạy.
  *
- * Trước khi thay nội dung, phát sự kiện "manager:leave" trên document để trang cũ dọn hẹn giờ, đăng ký realtime.
- * Lỗi mạng, hoặc trang đích không có #managerMain (ví dụ bị chuyển sang trang đăng nhập): tải lại bình thường.
+ * Trước khi thay thì phát "manager:leave" để trang cũ dọn dẹp. Lỗi mạng hoặc bị đẩy về đăng nhập thì tải lại bình
+ * thường.
  */
 (function () {
   'use strict';
@@ -20,7 +19,7 @@
 
   function main() { return document.getElementById(MAIN_ID); }
 
-  // ---------- thanh tiến trình ----------
+  // Thanh chạy
   function progress(state) {
     var bar = document.getElementById('mgProgress');
     if (!bar) { return; }
@@ -38,8 +37,8 @@
     }
   }
 
-  // ---------- script của trang ----------
-  // Chạy lần lượt từng script theo thứ tự trong <main>, vì script sau có thể dựa vào script trước.
+  // Script của trang
+  // Chạy lần lượt, script sau có thể cần script trước
   function activateScripts(root) {
     var nodes = Array.prototype.slice.call(root.querySelectorAll('script[data-page-script]'));
     return nodes.reduce(function (chain, old) {
@@ -55,10 +54,10 @@
     }, Promise.resolve());
   }
 
-  // ---------- dọn trang cũ ----------
+  // Dọn trang cũ
   function leave() {
     document.dispatchEvent(new CustomEvent('manager:leave'));
-    // Modal của trang cũ nằm trong <main> nên sẽ bị xóa; gỡ luôn lớp nền và khóa cuộn của Bootstrap.
+    // Modal cũ bị xóa theo <main> nên gỡ luôn nền mờ của Bootstrap
     document.querySelectorAll('.modal-backdrop').forEach(function (n) { n.remove(); });
     document.body.classList.remove('modal-open');
     document.body.style.removeProperty('overflow');
@@ -100,21 +99,21 @@
     window.scrollTo(0, 0);
     closeOffcanvas();
 
-    // auth.js điền tên người dùng, ẩn/hiện theo vai trò cho phần tử mới.
+    // Để auth.js điền tên và ẩn hiện theo vai trò
     if (OB.renderHeader) { OB.renderHeader(); }
     return activateScripts(cur);
   }
 
   function hardLoad(url) { window.location.href = url; }
 
-  // push = true: link được bấm (thêm vào lịch sử); false: Back/Forward.
+  // push = true là bấm link, false là Back/Forward
   function navigate(url, push) {
     var id = ++navId;
     progress('start');
 
     return window.fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'manager-shell' } })
       .then(function (res) {
-        // Bị chuyển sang miền/đường dẫn khác (ví dụ trang đăng nhập) hoặc lỗi máy chủ: tải lại bình thường.
+        // Bị đẩy sang trang khác hoặc server lỗi thì tải lại bình thường
         if (!res.ok || new URL(res.url).origin !== window.location.origin) { throw new Error('hard'); }
         return res.text();
       })
@@ -122,7 +121,7 @@
         if (id !== navId) { return; }
         var doc = new DOMParser().parseFromString(html, 'text/html');
         if (!doc.getElementById(MAIN_ID)) { throw new Error('hard'); }
-        // Trang đánh dấu data-full-reload (danh mục, voucher) phải tải lại cả trang.
+        // Trang có data-full-reload phải tải lại cả trang
         if (doc.getElementById(MAIN_ID).querySelector('[data-full-reload]')) { throw new Error('hard'); }
 
         leave();
@@ -139,7 +138,7 @@
       });
   }
 
-  // ---------- sự kiện ----------
+  // Sự kiện
   document.addEventListener('click', function (event) {
     var link = event.target.closest ? event.target.closest('a[data-shell-link]') : null;
     if (!link) { return; }
@@ -149,7 +148,7 @@
     var url = new URL(link.href, window.location.href);
     if (url.origin !== window.location.origin) { return; }
 
-    // Đang ở trang tải lại cả trang (danh mục, voucher): để trình duyệt điều hướng bình thường.
+    // Trang này tải lại cả trang nên để trình duyệt tự đi
     if (main() && main().querySelector('[data-full-reload]')) { return; }
 
     event.preventDefault();
@@ -175,7 +174,7 @@
 
   OB.managerShell = {
     navigate: function (url) { return navigate(url, true); },
-    // Trang gọi sau mỗi lần tải dữ liệu xong để ghi dòng "Cập nhật lúc".
+    // Trang gọi khi tải xong để ghi "Cập nhật lúc"
     touch: function () {
       var node = document.getElementById('mgUpdated');
       if (!node) { return; }
@@ -183,7 +182,7 @@
       node.textContent = 'Cập nhật lúc ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
       document.querySelectorAll('[data-mg-updated]').forEach(function (el) { el.textContent = node.textContent; });
     },
-    // Đổi query ?tab= mà không thêm/tải gì (dùng cho thẻ con).
+    // Chỉ đổi ?tab= trên URL
     setQuery: function (name, value) {
       var url = new URL(window.location.href);
       url.searchParams.set(name, value);
@@ -191,7 +190,7 @@
     }
   };
 
-  // Lần tải đầu: chạy script của trang. Script thường chạy khi chưa đăng nhập sẽ tự thoát (auth.js chuyển về /login).
+  // Lần đầu vào thì chạy script của trang
   var first = main();
   if (first) {
     window.history.replaceState({ managerShell: true }, '', window.location.pathname + window.location.search);

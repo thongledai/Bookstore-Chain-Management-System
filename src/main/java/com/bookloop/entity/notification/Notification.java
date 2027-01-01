@@ -21,10 +21,7 @@ import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
-/**
- * Một thông báo gửi cho một tài khoản. Cùng một sự kiện gửi cho nhiều người thì mỗi người một dòng,
- * nên trạng thái đã đọc là của riêng từng tài khoản.
- */
+/** Mỗi người nhận một dòng riêng nên ai đọc thì chỉ người đó hết chấm đỏ */
 @Entity
 @Table(
         name = "thong_bao",
@@ -48,7 +45,7 @@ public class Notification {
     @JoinColumn(name = "ma_tk_nhan", referencedColumnName = "ma_tk", nullable = false)
     private Account taiKhoanNhan;
 
-    // Mã loại sự kiện, ví dụ KHOA_TAI_KHOAN. Giao diện dùng để chọn biểu tượng.
+    // Ví dụ KHOA_TAI_KHOAN, giao diện dựa vào đây chọn biểu tượng
     @Column(name = "loai", nullable = false, length = 100)
     private String loai;
 
@@ -60,12 +57,12 @@ public class Notification {
     @Column(name = "tieu_de", nullable = false, length = 255)
     private String tieuDe;
 
-    // Không dùng kiểu TEXT: SQL Server không cho dùng lower() hay so sánh trên cột TEXT.
+    // Đừng đổi sang TEXT, SQL Server không cho lower() hay so sánh trên cột TEXT
     @Nationalized
     @Column(name = "noi_dung", length = 1000)
     private String noiDung;
 
-    // Trang cần mở để xử lý, ví dụ /admin/accounts?tuKhoa=...
+    // Bấm vào thì mở trang nào, ví dụ /admin/accounts?tuKhoa=...
     @Column(name = "duong_dan", length = 500)
     private String duongDan;
 

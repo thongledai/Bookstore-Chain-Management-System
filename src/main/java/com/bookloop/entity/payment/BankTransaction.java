@@ -7,10 +7,7 @@ import org.hibernate.annotations.Nationalized;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Một giao dịch trên tài khoản ngân hàng của sàn do Casso báo về. Bảng này là sổ đối soát:
- * giao dịch nào cũng được ghi lại, kể cả khi không khớp phiên thanh toán nào.
- */
+/** Sổ giao dịch ngân hàng do Casso báo về. Cái nào cũng ghi lại, kể cả không khớp đơn nào. */
 @Entity
 @Table(name = "giao_dich_ngan_hang")
 @Getter
@@ -25,14 +22,14 @@ public class BankTransaction {
     @Column(name = "ma_giao_dich")
     private Integer maGiaoDich;
 
-    // Mã do Casso cấp. Duy nhất, nên Casso gửi lại cùng một giao dịch cũng chỉ được xử lý một lần.
+    // Mã của Casso, không trùng nên có gửi lại cũng chỉ xử lý một lần
     @Column(name = "ma_giao_dich_cong", nullable = false, unique = true, length = 100)
     private String maGiaoDichCong;
 
     @Column(name = "ma_tham_chieu", length = 100)
     private String maThamChieu;
 
-    // Dương là tiền vào, âm là tiền ra.
+    // Dương là tiền vào, âm là tiền ra
     @Column(name = "so_tien", nullable = false, precision = 15, scale = 2)
     private BigDecimal soTien;
 
@@ -46,7 +43,7 @@ public class BankTransaction {
     @Column(name = "so_tai_khoan_nhan", length = 50)
     private String soTaiKhoanNhan;
 
-    // Tài khoản của người chuyển, nếu ngân hàng có gửi kèm. Dùng để điền sẵn khi phải hoàn tiền.
+    // Tài khoản người chuyển (có ngân hàng không gửi), để điền sẵn khi cần hoàn tiền
     @Nationalized
     @Column(name = "ten_nguoi_chuyen", length = 255)
     private String tenNguoiChuyen;

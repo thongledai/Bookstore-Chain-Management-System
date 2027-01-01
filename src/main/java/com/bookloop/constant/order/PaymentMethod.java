@@ -1,10 +1,10 @@
 package com.bookloop.constant.order;
 
-/** Phương thức thanh toán của đơn tổng (cột phuong_thuc_tt). */
+/** Cách trả tiền của cả đơn (cột phuong_thuc_tt) */
 public enum PaymentMethod {
-    /** Đơn vị vận chuyển thu tiền của khách khi giao hàng. */
+    /** Hãng thu tiền lúc giao */
     COD,
-    /** Khách chuyển khoản vào tài khoản của sàn; đơn chỉ được tạo sau khi tiền về. */
+    /** Khách chuyển vào tài khoản sàn, tiền về rồi mới có đơn */
     CHUYEN_KHOAN;
 
     public static boolean isPrepaid(String phuongThuc) {

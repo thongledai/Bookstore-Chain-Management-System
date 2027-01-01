@@ -5,7 +5,7 @@ import com.bookloop.entity.catalog.StoreChangeRequest;
 
 import java.time.LocalDateTime;
 
-/** Thay đổi thông tin cửa hàng đang chờ duyệt hoặc vừa bị từ chối, kèm thông tin hiện tại để đối chiếu. */
+/** Thông tin cửa hàng xin đổi, kèm thông tin đang dùng để so */
 public record StoreChangeResponse(
         Integer maCH,
         String tenHienTai,

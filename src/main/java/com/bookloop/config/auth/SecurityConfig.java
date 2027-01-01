@@ -37,18 +37,18 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(authorize -> authorize
 
-                        // HTML shells load JWT from the browser; their API requests remain protected below.
+                        // Mấy trang HTML này để mở vì JWT nằm trong trình duyệt, còn API thì vẫn chặn ở dưới
                         .requestMatchers(
                                 "/",
                                 "/books/**",
                                 "/orders",
 
-                                // Trang đơn vị vận chuyển: HTML công khai, dữ liệu lấy qua /api/shipping/** (có phân quyền)
+                                // Trang của hãng vận chuyển: ai cũng mở được, dữ liệu thì phải qua /api/shipping/**
                                 "/shipping",
                                 "/shipping/**",
-                                // Trang quản lý đối tác: HTML công khai, dữ liệu lấy qua /api/management/** (có phân quyền)
+                                // Trang quản lý đối tác: dữ liệu lấy qua /api/management/**
                                 "/management/**",
-                                // Trang quét mã và trang hoàn tiền: HTML công khai, dữ liệu lấy qua /api/payment/**
+                                // Trang quét mã và hoàn tiền: dữ liệu lấy qua /api/payment/**
                                 "/payment/**",
                                 "/cart",
                                 "/wishlist",
@@ -91,7 +91,7 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**",
 
-                                // Bắt tay WebSocket thông báo: xác thực bằng vé dùng một lần, không bằng JWT.
+                                // WebSocket không gắn được JWT nên dùng vé một lần
                                 "/ws/**"
                         ).permitAll()
 
@@ -115,7 +115,7 @@ public class SecurityConfig {
                                 "/api/locations/**"
                         ).permitAll()
 
-                        // Casso gọi vào không kèm JWT; controller tự kiểm chữ ký X-Casso-Signature.
+                        // Casso không có JWT, controller tự kiểm chữ ký
                         .requestMatchers(HttpMethod.POST, "/api/payment/casso/webhook")
                         .permitAll()
 
@@ -125,19 +125,18 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**")
                         .hasRole("QUAN_TRI_VIEN")
 
-                        // API đơn vị vận chuyển theo mã: /api/shipping/{maCode}/...
-                        // CarrierAccess kiểm tiếp tài khoản thuộc đúng hãng maCode.
+                        // API riêng từng hãng: /api/shipping/{maCode}/...
+                        // CarrierAccess kiểm thêm tài khoản có đúng là của hãng đó không
                         .requestMatchers("/api/shipping/**", "/api/shipping-profile")
                         .hasRole("DON_VI_VAN_CHUYEN")
 
-                        // Quản lý thêm/sửa đối tác vận chuyển
                         .requestMatchers("/api/management/**")
                         .hasAnyRole("QUAN_LY", "QUAN_TRI_VIEN")
 
                         .requestMatchers("/api/store/moderation/**")
                         .hasAnyRole("QUAN_LY", "QUAN_TRI_VIEN")
 
-                        // Khách hàng tự đăng ký gian hàng: phải đứng trước luật /api/store/** của chủ cửa hàng.
+                        // Phải đặt trước luật /api/store/** vì lúc đăng ký thì người ta vẫn là khách hàng
                         .requestMatchers(HttpMethod.POST, "/api/store/register")
                         .hasRole("KHACH_HANG")
 
@@ -173,7 +172,7 @@ public class SecurityConfig {
                                 writeError(
                                         response,
                                         HttpServletResponse.SC_UNAUTHORIZED,
-                                        "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại."
+                                        "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Bạn đăng nhập lại nhé."
                                 )
                         )
                         .accessDeniedHandler((request, response, accessDeniedException) -> {

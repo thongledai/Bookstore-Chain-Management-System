@@ -61,6 +61,44 @@
     return Number(value || 0).toLocaleString('en-US') + ' đ';
   }
 
+  function moneyHint(input) {
+    var box = input.closest('.input-group') || input;
+    var hint = box.nextElementSibling;
+    if (!hint || !hint.hasAttribute('data-money-hint')) {
+      hint = document.createElement('div');
+      hint.className = 'form-text';
+      hint.setAttribute('data-money-hint', '');
+      box.insertAdjacentElement('afterend', hint);
+    }
+    var value = input.hasAttribute('data-money') ? money.get(input) : null;
+    hint.textContent = value ? '= ' + formatMoney(value) : '';
+    hint.classList.toggle('d-none', !value);
+  }
+
+  var money = {
+    get: function (input) {
+      if (input.value.trim() === '') { return null; }
+      var value = Number(input.value);
+      return input.hasAttribute('data-money') ? Math.round(value * 1000) : value;
+    },
+    set: function (input, value) {
+      var empty = value === null || value === undefined || value === '';
+      input.value = empty ? '' : input.hasAttribute('data-money') ? Number(value) / 1000 : value;
+      moneyHint(input);
+    },
+    toggle: function (input, on) {
+      input.toggleAttribute('data-money', on);
+      moneyHint(input);
+    }
+  };
+
+  document.addEventListener('input', function (event) {
+    if (event.target.matches && event.target.matches('[data-money]')) { moneyHint(event.target); }
+  });
+  document.addEventListener('reset', function (event) {
+    window.setTimeout(function () { event.target.querySelectorAll('[data-money]').forEach(moneyHint); }, 0);
+  });
+
   function safeRedirect(target, fallback) {
     if (typeof target === 'string'
         && target.charAt(0) === '/'
@@ -71,7 +109,6 @@
     return fallback || '/';
   }
 
-  // Tìm tài khoản theo vai trò trong danh sách tài khoản của người đang đăng nhập.
   function findAccount(accounts, role, activeOnly) {
     for (var i = 0; i < accounts.length; i++) {
       if (accounts[i].vaiTro === role && (!activeOnly || accounts[i].trangThai === ACCOUNT_ACTIVE)) {
@@ -90,9 +127,9 @@
   ApiError.prototype.constructor = ApiError;
 
   function defaultMessage(status) {
-    if (status === 401) { return 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.'; }
+    if (status === 401) { return 'Phiên đăng nhập không hợp lệ. Bạn đăng nhập lại nhé.'; }
     if (status === 403) { return 'Bạn không có quyền thực hiện thao tác này.'; }
-    if (status >= 500) { return 'Máy chủ gặp lỗi. Vui lòng thử lại sau.'; }
+    if (status >= 500) { return 'Máy chủ gặp lỗi. Bạn thử lại sau nhé.'; }
     return 'Yêu cầu không hợp lệ.';
   }
 
@@ -133,8 +170,8 @@
       return !!user && user.vaiTro === role;
     },
 
-    // Mọi tài khoản (mỗi vai trò một tài khoản) của người đang đăng nhập, lấy từ /api/profile.
-    // Trả null khi chưa tải xong, để phân biệt với "đã tải và chỉ có một tài khoản".
+    // Các tài khoản của người đang đăng nhập, lấy từ /api/profile.
+    // null là chưa tải xong, khác với chỉ có một tài khoản.
     getAccounts: function () {
       if (!Auth.getToken()) { return null; }
       try {
@@ -300,7 +337,7 @@
       return request('POST', '/api/auth/select-role', { maTK: maTK }, { token: roleSelectionToken });
     },
 
-    // Chuyển sang một tài khoản khác của chính mình (ví dụ Khách hàng sang Chủ cửa hàng) mà không đăng nhập lại.
+    // Chuyển vai trò, khỏi đăng nhập lại
     switchAccount: function (maTK) {
       return request('POST', '/api/auth/switch-account', { maTK: maTK }).then(function (loginData) {
         Auth.saveSession(loginData);
@@ -360,7 +397,7 @@
 
     return window.fetch(url, init)
       .catch(function () {
-        throw new ApiError(0, 'Không kết nối được máy chủ. Vui lòng thử lại.');
+        throw new ApiError(0, 'Không kết nối được máy chủ. Bạn thử lại nhé.');
       })
       .then(function (res) {
         return res.text().then(function (text) {
@@ -416,7 +453,7 @@
     }, options.duration || 3500);
   }
 
-  /* Hộp xác nhận hiển thị trên màn hình (thay cho window.confirm của trình duyệt). Trả về Promise<boolean>. */
+  /* Hộp xác nhận thay cho window.confirm, trả về true hoặc false */
   function confirmBox(message, options) {
     options = options || {};
     return new Promise(function (resolve) {
@@ -510,14 +547,14 @@
       links[i].hidden = !visible;
     }
 
-    // Phần tử chỉ dành cho một vai trò nhất định (ví dụ liên kết quản lý đơn của chủ cửa hàng)
+    // Phần chỉ hiện cho một vai trò
     var roleOnly = document.querySelectorAll('[data-role]');
     for (var r = 0; r < roleOnly.length; r++) {
       var allowed = loggedIn && !!user && user.vaiTro === roleOnly[r].getAttribute('data-role');
       roleOnly[r].classList.toggle('d-none', !allowed);
     }
 
-    // "Chuyển sang <vai trò>": hiện cho mỗi tài khoản khác đang hoạt động của cùng người dùng.
+    // Mỗi tài khoản khác đang hoạt động thì có một dòng "Chuyển sang ..."
     var loadedAccounts = user ? Auth.getAccounts() : null;
     var accounts = loadedAccounts || [];
     var switches = document.querySelectorAll('[data-switch-to]');
@@ -528,8 +565,8 @@
       switches[s].hidden = !canSwitch;
     }
 
-    // Lời mời đăng ký gian hàng: khách vãng lai, hoặc khách hàng chưa có tài khoản chủ cửa hàng nào.
-    // Khi chưa tải xong danh sách tài khoản thì chưa mời, tránh mời nhầm người đã có gian hàng.
+    // Mời mở cửa hàng: khách chưa đăng nhập, hoặc chưa có tài khoản chủ cửa hàng.
+    // Chưa tải xong danh sách thì khoan mời, lỡ người ta có cửa hàng rồi.
     var canRegisterStore = !user
       || (user.vaiTro === ROLE_CUSTOMER && loadedAccounts !== null && !findAccount(accounts, ROLE_SELLER, false));
     var sellerCtas = document.querySelectorAll('[data-seller-cta]');
@@ -623,6 +660,7 @@
     renderHeader: renderHeader,
     escapeHtml: escapeHtml,
     formatMoney: formatMoney,
+    money: money,
     roleLabels: ROLE_LABELS,
     ROLE_CUSTOMER: ROLE_CUSTOMER,
     ROLE_SELLER: ROLE_SELLER

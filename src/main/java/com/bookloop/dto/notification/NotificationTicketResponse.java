@@ -1,5 +1,5 @@
 package com.bookloop.dto.notification;
 
-// Vé dùng một lần để mở kết nối WebSocket /ws/notifications.
+// Vé một lần để mở /ws/notifications
 public record NotificationTicketResponse(String ticket) {
 }

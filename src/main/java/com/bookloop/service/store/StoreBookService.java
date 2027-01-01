@@ -100,9 +100,9 @@ public class StoreBookService {
         return PageResponse.of(bookTitleRepository.findAll(spec, pageable).map(BookTitleResponse::from));
     }
 
-    // ---------------- Đề xuất tựa sách mới ----------------
+    // Đề xuất tựa mới
 
-    /** Tựa chưa có trên sàn: người bán gửi thông tin, quản lý duyệt xong thì mọi cửa hàng đều chọn được. */
+    /** Tựa chưa có trên sàn thì người bán gửi lên, duyệt xong cửa hàng nào cũng chọn được */
     @Transactional
     public BookTitleResponse proposeTitle(BookTitleRequest request) {
         Integer maND = storeAccess.requireOwner();
@@ -202,7 +202,7 @@ public class StoreBookService {
     }
 
     private Store getApprovedStoreForUpdate(Integer maND) {
-        // All seller and moderation mutations lock the store before locking its book.
+        // Luôn khóa cửa hàng trước rồi mới khóa sách
         Store store = getMyStore(maND, true);
         if (!ApprovalStatus.DA_DUYET.name().equals(store.getTrangThaiDuyet())) {
             throw new BusinessException(ApprovalStatus.TAM_KHOA.name().equals(store.getTrangThaiDuyet())

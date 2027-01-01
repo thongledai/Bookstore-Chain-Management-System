@@ -27,7 +27,7 @@ public class ShippingCarrier {
     @Column(name = "ten_don_vi", length = 255)
     private String tenDonVi;
 
-    // Phí vận chuyển áp dụng cho mỗi đơn hàng con khi chọn đơn vị này
+    // Phí tính cho mỗi đơn của cửa hàng
     @Column(name = "phi_van_chuyen", precision = 15, scale = 2)
     private BigDecimal phiVanChuyen;
 

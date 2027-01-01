@@ -11,14 +11,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Dữ liệu gửi lên / trả về của chức năng trả hàng. */
+/** Dữ liệu vào ra của phần trả hàng */
 public final class ReturnRequestDto {
 
     private ReturnRequestDto() {
     }
 
     public record TaoYeuCau(
-            @NotBlank(message = "Vui lòng nhập lý do trả hàng")
+            @NotBlank(message = "Bạn chưa nhập lý do trả hàng")
             @Size(min = 20, max = 1000, message = "Lý do phải từ 20 đến 1000 ký tự") String lyDo,
             @Size(max = 5, message = "Tối đa 5 ảnh") List<@NotBlank @Size(max = 500) String> hinhAnhUrls,
             BagIssue loaiLoi
@@ -26,7 +26,7 @@ public final class ReturnRequestDto {
     }
 
     public record NoiDung(
-            @NotBlank(message = "Vui lòng nhập nội dung")
+            @NotBlank(message = "Bạn chưa nhập nội dung")
             @Size(min = 10, max = 1000, message = "Nội dung phải từ 10 đến 1000 ký tự") String noiDung
     ) {
     }
@@ -34,7 +34,7 @@ public final class ReturnRequestDto {
     public record AnhDaTai(String url) {
     }
 
-    /** Phần hiển thị trong đơn hàng, cho cả khách và cửa hàng. */
+    /** Hiện trong đơn hàng, khách và cửa hàng đều thấy */
     public record TomTat(
             Integer maYeuCau,
             String trangThai,
@@ -56,7 +56,7 @@ public final class ReturnRequestDto {
         }
     }
 
-    /** Một dòng trong hàng đợi khiếu nại của Quản lý. */
+    /** Một khiếu nại đang chờ Quản lý */
     public record ChoQuanLy(
             Integer maDHCH,
             String tenCuaHang,

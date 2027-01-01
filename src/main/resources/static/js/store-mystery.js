@@ -11,6 +11,7 @@
   var money = OB.formatMoney;
   var data = null;
   var busy = false;
+  var filter = '';
 
   function $(id) { return document.getElementById(id); }
   function show(id, visible) { $(id).classList.toggle('d-none', !visible); }
@@ -33,9 +34,21 @@
     $('smJoin').innerHTML = html + '</div></div>';
   }
 
+  function matches(b, name) { return !name || (b.soLuongTuiMu > 0) === (name === 'in'); }
+
+  function renderFilter() {
+    $('smFilter').querySelectorAll('[data-filter]').forEach(function (chip) {
+      var name = chip.getAttribute('data-filter');
+      chip.classList.toggle('active', name === filter);
+      chip.setAttribute('aria-pressed', String(name === filter));
+      chip.querySelector('span').textContent = '(' + data.sach.filter(function (b) { return matches(b, name); }).length + ')';
+    });
+  }
+
   function renderBooks() {
+    renderFilter();
     var keyword = $('smKeyword').value.trim().toLocaleLowerCase('vi');
-    var list = data.sach.filter(function (b) { return !keyword || b.tenSach.toLocaleLowerCase('vi').indexOf(keyword) !== -1; });
+    var list = data.sach.filter(function (b) { return matches(b, filter) && (!keyword || b.tenSach.toLocaleLowerCase('vi').indexOf(keyword) !== -1); });
     var total = data.sach.reduce(function (sum, b) { return sum + Math.min(b.soLuongTuiMu, b.soLuongTon); }, 0);
     $('smShelfText').textContent = !data.dangThamGia ? 'Đồng ý điều kiện ở trên để bắt đầu chọn sách.'
       : total ? total + ' cuốn đang chờ được ghép túi.' + (data.dangBat ? '' : ' Sàn đang tạm ngừng bán túi mù.') : 'Chưa có cuốn nào. Nhập số lượng rồi bấm Lưu.';
@@ -45,7 +58,7 @@
         + (b.ghepDuoc ? '' : '<small>Giá cao hơn mức tối đa của túi nên không ghép được.</small>') + '</div>'
         + '<form class="mu-qty" data-book="' + b.maSach + '" novalidate><input type="number" class="form-control" min="0" max="' + b.soLuongTon + '" value="' + b.soLuongTuiMu
         + '" aria-label="Số cuốn đưa vào túi mù của ' + esc(b.tenSach) + '"' + (off ? ' disabled' : '') + '><button type="submit" class="btn btn-outline-brown"' + (off ? ' disabled' : '') + '>Lưu</button></form></li>';
-    }).join('') || '<li class="d-block text-muted">' + (keyword ? 'Không tìm thấy sách nào.' : 'Cửa hàng chưa có sách nào đang bán.') + '</li>';
+    }).join('') || '<li class="d-block text-muted">' + (keyword ? 'Không tìm thấy sách nào.' : filter === 'in' ? 'Chưa có cuốn nào trong túi mù.' : filter === 'out' && data.sach.length ? 'Mọi cuốn đều đã đưa vào túi mù.' : 'Cửa hàng chưa có sách nào đang bán.') + '</li>';
   }
 
   function render() { renderJoin(); renderBooks(); }
@@ -84,6 +97,12 @@
     var value = event.target.querySelector('input').value;
     if (!/^\d+$/.test(value)) { OB.toast('Nhập số lượng từ 0 trở lên.', 'warning'); return; }
     run('PUT', '/books/' + event.target.getAttribute('data-book'), { soLuong: Number(value) }, 'Đã lưu số lượng.');
+  });
+  $('smFilter').addEventListener('click', function (event) {
+    var chip = event.target.closest('[data-filter]');
+    if (!chip || !data) { return; }
+    filter = chip.getAttribute('data-filter');
+    renderBooks();
   });
   $('smKeyword').addEventListener('input', function () { if (data) { renderBooks(); } });
 

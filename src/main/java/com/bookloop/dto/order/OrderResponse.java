@@ -19,6 +19,8 @@ public class OrderResponse {
     private BigDecimal tongGiamGia;
     private String codeVoucherSan;
     private BigDecimal giamGiaSan;
+    private String codeVoucherShip;
+    private BigDecimal giamGiaShip;
     private BigDecimal tongThanhToan;
     private String phuongThucTT;
     private String trangThaiThanhToan;

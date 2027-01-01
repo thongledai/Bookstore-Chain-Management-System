@@ -23,13 +23,13 @@ import java.util.Map;
 @Slf4j
 public class ImageUploadService {
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private static final String INVALID_IMAGE = "Vui lòng chọn ảnh JPG, PNG hoặc WebP hợp lệ";
+    private static final String INVALID_IMAGE = "Chỉ nhận ảnh JPG, PNG hoặc WebP hợp lệ";
 
     private final Cloudinary cloudinary;
 
     public String upload(MultipartFile file, String folder) {
         if (file == null || file.isEmpty()) {
-            throw new BusinessException("Vui lòng chọn ảnh từ máy tính");
+            throw new BusinessException("Bạn chưa chọn ảnh từ máy tính");
         }
         if (file.getSize() > MAX_FILE_SIZE) {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Ảnh không được vượt quá 10 MB");
@@ -44,7 +44,7 @@ public class ImageUploadService {
         if (cloudinary.config == null || blank(cloudinary.config.cloudName)
                 || blank(cloudinary.config.apiKey) || blank(cloudinary.config.apiSecret)) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Dịch vụ tải ảnh chưa được cấu hình. Vui lòng liên hệ quản trị viên");
+                    "Dịch vụ tải ảnh chưa được cấu hình. Bạn liên hệ quản trị viên nhé");
         }
         Map<?, ?> result;
         try {
@@ -69,7 +69,7 @@ public class ImageUploadService {
     public static void validateImage(byte[] content, String contentType) throws IOException {
         String format;
         if (isWebp(content)) {
-            // The JDK has no WebP reader; Cloudinary validates the complete image on upload.
+            // Java không đọc được WebP, để Cloudinary tự kiểm tra lúc tải lên
             format = "webp";
         } else {
             try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(content))) {
@@ -134,7 +134,7 @@ public class ImageUploadService {
 
     private ResponseStatusException uploadFailed() {
         return new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                "Không tải được ảnh lên Cloudinary. Vui lòng thử lại");
+                "Không tải được ảnh lên Cloudinary. Bạn thử lại nhé");
     }
 
     private String safeDiagnostic(Throwable exception) {

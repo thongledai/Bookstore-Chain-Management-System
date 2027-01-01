@@ -1,4 +1,4 @@
-// Trang "Hoàn tiền của tôi": khách xem các khoản sàn phải hoàn và nhập tài khoản nhận.
+// Trang tiền hoàn của khách, nhập tài khoản nhận ở đây.
 (function () {
   'use strict';
 
@@ -33,7 +33,7 @@
       : 'Chưa có';
     var action = '';
     if (refund.trangThai === 'CHO_THONG_TIN') {
-      // Tài khoản điền sẵn (nếu có) lấy từ lần chuyển tiền, nên vẫn cần khách xác nhận.
+      // Tài khoản điền sẵn lấy từ lần chuyển trước nên khách phải xem lại.
       action = '<button type="button" class="btn btn-accent btn-sm" data-refund="' + refund.maYeuCau + '">'
         + (refund.soTaiKhoan ? 'Xác nhận tài khoản nhận' : 'Nhập tài khoản nhận') + '</button>';
     } else if (refund.trangThai === 'CHO_XU_LY') {
@@ -114,7 +114,7 @@
   }
 
   function init() {
-    // Chưa đăng nhập: auth.js đang chuyển về trang đăng nhập (body có data-page-requires-login).
+    // Chưa đăng nhập thì auth.js đang chuyển trang rồi
     if (!Auth.isLoggedIn()) { return; }
     $('refundsList').addEventListener('click', function (event) {
       var button = event.target.closest('[data-refund]');

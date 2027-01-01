@@ -1,13 +1,13 @@
 package com.bookloop.constant.payment;
 
-/** Kết quả đối chiếu một giao dịch ngân hàng với các phiên thanh toán. */
+/** Kết quả so giao dịch ngân hàng với phiên thanh toán */
 public enum ReconciliationResult {
-    /** Vừa nhận, chưa đối chiếu xong. */
+    /** Mới nhận, chưa so xong */
     DANG_XU_LY,
-    /** Khớp một phiên và đã tạo được đơn hàng. */
+    /** Khớp và đã có đơn */
     KHOP,
-    /** Không tìm thấy mã thanh toán nào trong nội dung, hoặc không phải tiền vào. */
+    /** Nội dung không có mã thanh toán, hoặc không phải tiền vào */
     KHONG_KHOP,
-    /** Khớp một phiên nhưng không tạo được đơn; đã lập yêu cầu hoàn tiền. */
+    /** Khớp nhưng không tạo được đơn, đã ghi nợ hoàn tiền */
     CAN_HOAN_TIEN
 }

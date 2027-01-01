@@ -16,14 +16,14 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Kiểm chữ ký của Casso Webhook V2, làm theo mã mẫu Java của Casso
+ * Kiểm chữ ký Casso Webhook V2, làm theo code mẫu của họ
  * (github.com/CassoHQ/casso-webhook-v2-verify-signature):
  *
- *   header   X-Casso-Signature: t=<thời gian>,v1=<chữ ký dạng hex>
- *   chuỗi ký t + "." + JSON của nội dung, sau khi sắp các khóa theo thứ tự chữ cái (kể cả đối tượng lồng)
- *   chữ ký   HMAC-SHA512(chuỗi ký, khóa bảo mật của tích hợp)
+ *   header     X-Casso-Signature: t=<thời gian>,v1=<chữ ký hex>
+ *   chuỗi ký   t + "." + JSON đã sắp khóa theo ABC (cả đối tượng lồng bên trong)
+ *   chữ ký     HMAC-SHA512(chuỗi ký, khóa bảo mật)
  *
- * Webhook mở cho mọi nguồn, nên đây là thứ duy nhất chứng minh yêu cầu đến từ Casso.
+ * Ai cũng gọi được webhook này nên phải đúng chữ ký mới tin.
  */
 @Component
 @RequiredArgsConstructor
@@ -31,8 +31,8 @@ public class CassoSignatureVerifier {
 
     private static final String THUAT_TOAN = "HmacSHA512";
 
-    // Mapper riêng với cấu hình mặc định: chuỗi JSON dựng lại phải giống hệt chuỗi Casso đã ký.
-    // Giữ số thực ở dạng BigDecimal để "1500.50" không bị viết lại thành "1500.5".
+    // Dùng mapper riêng vì chuỗi JSON dựng lại phải giống hệt chuỗi Casso đã ký.
+    // BigDecimal để "1500.50" không bị biến thành "1500.5".
     private static final JsonMapper MAPPER = JsonMapper.builder()
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
             .build();
@@ -62,14 +62,14 @@ public class CassoSignatureVerifier {
         try {
             byte[] mongDoi = computeSignature(khoa, thoiGian, noiDung).getBytes(StandardCharsets.UTF_8);
             byte[] nhanDuoc = chuKy.trim().toLowerCase().getBytes(StandardCharsets.UTF_8);
-            // So sánh thời gian cố định, không để lộ chữ ký đúng qua thời gian phản hồi.
+            // So sánh kiểu này thì không đoán được chữ ký qua thời gian phản hồi
             return MessageDigest.isEqual(mongDoi, nhanDuoc);
         } catch (RuntimeException | GeneralSecurityException ex) {
             return false;
         }
     }
 
-    /** Chữ ký hex chữ thường của một nội dung. Công khai để script giả lập và test tạo được yêu cầu hợp lệ. */
+    /** Để public cho script giả lập và test dùng */
     public static String computeSignature(String khoa, String thoiGian, String noiDung) throws GeneralSecurityException {
         Object duLieu = sapXep(MAPPER.readValue(noiDung, Object.class));
         String chuoiKy = thoiGian + "." + MAPPER.writeValueAsString(duLieu);
@@ -79,7 +79,7 @@ public class CassoSignatureVerifier {
         return HexFormat.of().formatHex(mac.doFinal(chuoiKy.getBytes(StandardCharsets.UTF_8)));
     }
 
-    // Giống mã mẫu của Casso: chỉ sắp khóa của đối tượng, không đụng tới thứ tự phần tử trong mảng.
+    // Giống code mẫu: chỉ sắp khóa của object, mảng thì để nguyên thứ tự
     private static Object sapXep(Object giaTri) {
         if (!(giaTri instanceof Map<?, ?> map)) {
             return giaTri;

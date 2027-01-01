@@ -12,14 +12,12 @@
                antialiased">
 
 
-<!-- SIDEBAR -->
 
 <div
         th:replace="~{fragments/admin/sidebar :: sidebar}">
 </div>
 
 
-<!-- MAIN -->
 
 <div
         class="pl-64
@@ -28,7 +26,6 @@
                bg-background">
 
 
-    <!-- HEADER -->
 
     <div
             th:replace="~{fragments/admin/header :: header}">
@@ -50,9 +47,6 @@
                        gap-space-lg">
 
 
-            <!-- =================================================
-                 TITLE
-                 ================================================= -->
 
             <section
                     class="flex flex-col
@@ -187,9 +181,6 @@
             </section>
 
 
-            <!-- =================================================
-                 KPI
-                 ================================================= -->
 
             <section
                     class="grid
@@ -198,7 +189,6 @@
                            gap-space-md">
 
 
-                <!-- ACTIONS -->
 
                 <div
                         class="p-space-md
@@ -271,7 +261,6 @@
                 </div>
 
 
-                <!-- LOCK -->
 
                 <div
                         class="p-space-md
@@ -344,7 +333,6 @@
                 </div>
 
 
-                <!-- ROLE -->
 
                 <div
                         class="p-space-md
@@ -417,7 +405,6 @@
                 </div>
 
 
-                <!-- IP -->
 
                 <div
                         class="p-space-md
@@ -492,9 +479,6 @@
             </section>
 
 
-            <!-- =================================================
-                 FILTER
-                 ================================================= -->
 
             <section
                     class="p-space-md
@@ -514,7 +498,6 @@
                                lg:items-center">
 
 
-                    <!-- SEARCH -->
 
                     <div
                             class="flex-1
@@ -554,7 +537,6 @@
                     </div>
 
 
-                    <!-- ACTOR -->
 
                     <div
                             class="w-full
@@ -620,7 +602,6 @@
                     </div>
 
 
-                    <!-- ACTION -->
 
                     <div
                             class="w-full
@@ -661,7 +642,7 @@
                                     THEM_VAI_TRO
                                 </option>
 
-                                <!-- Hành động cũ, còn trong nhật ký trước khi chuyển sang thêm vai trò -->
+                                <!-- Hành động cũ, nhật ký trước đây vẫn còn -->
                                 <option value="THAY_DOI_VAI_TRO">
                                     THAY_DOI_VAI_TRO
                                 </option>
@@ -703,7 +684,6 @@
                     </div>
 
 
-                    <!-- IP -->
 
                     <div
                             class="w-full
@@ -729,7 +709,6 @@
                 </div>
 
 
-                <!-- DATE -->
 
                 <div
                         class="flex flex-col
@@ -897,7 +876,6 @@
                     </div>
 
 
-                    <!-- BUTTONS -->
 
                     <div
                             class="flex items-center
@@ -957,9 +935,6 @@
             </section>
 
 
-            <!-- =================================================
-                 LOADING
-                 ================================================= -->
 
             <div
                     id="auditLoading"
@@ -988,9 +963,6 @@
             </div>
 
 
-            <!-- =================================================
-                 ERROR
-                 ================================================= -->
 
             <div
                     id="auditError"
@@ -1058,9 +1030,6 @@
             </div>
 
 
-            <!-- =================================================
-                 TABLE
-                 ================================================= -->
 
             <section
                     id="auditTableSection"
@@ -1245,7 +1214,6 @@
                 </div>
 
 
-                <!-- FOOTER -->
 
                 <div
                         class="p-space-md
@@ -1323,7 +1291,6 @@
             </section>
 
 
-            <!-- EMPTY -->
 
             <div
                     id="auditEmpty"
@@ -1375,9 +1342,6 @@
             </div>
 
 
-            <!-- =================================================
-                 INTEGRITY NOTE
-                 ================================================= -->
 
             <section
                     class="p-space-lg
@@ -1472,7 +1436,6 @@
     </main>
 
 
-    <!-- FOOTER -->
 
     <div
             th:replace="~{fragments/admin/footer :: footer}">
@@ -1481,9 +1444,6 @@
 </div>
 
 
-<!-- =========================================================
-     AUDIT DETAIL MODAL
-     ========================================================= -->
 
 <div
         id="auditModal"
@@ -1508,7 +1468,6 @@
                    max-h-[90vh]">
 
 
-        <!-- HEADER -->
 
         <div
                 class="p-space-lg
@@ -1647,7 +1606,6 @@
         </div>
 
 
-        <!-- BODY -->
 
         <div
                 class="p-space-lg
@@ -1663,7 +1621,6 @@
                            gap-space-md">
 
 
-                <!-- ACTOR -->
 
                 <div
                         class="p-space-md
@@ -1746,7 +1703,6 @@
                 </div>
 
 
-                <!-- IP -->
 
                 <div
                         class="p-space-md
@@ -1798,7 +1754,6 @@
                 </div>
 
 
-                <!-- TIME -->
 
                 <div
                         class="p-space-md
@@ -1851,7 +1806,6 @@
                 </div>
 
 
-                <!-- OBJECT -->
 
                 <div
                         class="p-space-md
@@ -1906,7 +1860,6 @@
             </div>
 
 
-            <!-- DESCRIPTION -->
 
             <div
                     class="flex flex-col
@@ -1961,7 +1914,6 @@
             </div>
 
 
-            <!-- DATA METADATA -->
 
             <div
                     class="flex flex-col
@@ -2086,7 +2038,6 @@
             </div>
 
 
-            <!-- UNSUPPORTED DESIGN DATA -->
 
             <div
                     class="p-space-md
@@ -2147,7 +2098,6 @@
         </div>
 
 
-        <!-- FOOTER -->
 
         <div
                 class="p-space-md
@@ -2210,7 +2160,6 @@
 </div>
 
 
-<!-- FRAGMENTS -->
 
 <div
         th:replace="~{fragments/admin/notification :: notification}">
@@ -2222,7 +2171,6 @@
 </div>
 
 
-<!-- JS -->
 
 <script th:src="@{/js/auth.js}"></script>
 <script th:src="@{/js/admin/layout.js}"></script>

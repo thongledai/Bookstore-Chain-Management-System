@@ -77,7 +77,7 @@ public class MembershipAdminService {
                 });
         String tenQua = clean(request.tenQua());
         if (tenQua == null && request.soLuongTon() > 0) {
-            throw new BusinessException("Vui lòng nhập tên quà trước khi nhập số lượng");
+            throw new BusinessException("Bạn nhập tên quà trước rồi mới nhập số lượng");
         }
         GiftMilestone moc = maMoc == null ? new GiftMilestone() : milestoneRepository.findById(maMoc)
                 .orElseThrow(() -> new BusinessException("Mốc quà không tồn tại"));

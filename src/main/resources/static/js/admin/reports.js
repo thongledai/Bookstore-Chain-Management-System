@@ -11,7 +11,7 @@
 
     var API = '/api/admin/reports/revenue';
 
-    // Kỳ dài hơn số ngày này thì biểu đồ gộp theo tháng cho dễ nhìn; bảng và file xuất vẫn theo ngày.
+    // Kỳ dài hơn số ngày này thì biểu đồ gộp theo tháng, bảng và CSV vẫn theo ngày
     var MAX_DAILY_BARS = 92;
     var MAX_LABELLED_BARS = 12;
 
@@ -25,13 +25,11 @@
 
     var loading = false;
     var report = null;
-    // Mỗi phần tử là một cột trên biểu đồ: một ngày, hoặc một tháng khi kỳ dài.
+    // Mỗi phần tử là một cột: một ngày hoặc một tháng
     var buckets = [];
     var activeBucket = -1;
 
-    // =========================================================
-    // ĐỊNH DẠNG
-    // =========================================================
+    // Định dạng
 
     function formatNumber(value) {
         return Number(value || 0).toLocaleString('vi-VN');
@@ -41,12 +39,12 @@
         return Number(value || 0).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + ' đ';
     }
 
-    // Dạng rút gọn cho nhãn trục: 200 N, 1,5 Tr
+    // Viết gọn cho trục: 200 N, 1,5 Tr
     function formatCompact(value) {
         return Number(value || 0).toLocaleString('vi-VN', { notation: 'compact', maximumFractionDigits: 1 });
     }
 
-    // Ngày từ API có dạng yyyy-MM-dd; tách chuỗi để không bị lệch múi giờ như khi dùng new Date().
+    // Tách chuỗi yyyy-MM-dd chứ không dùng new Date(), dễ bị lệch múi giờ
     function formatDay(isoDate, withYear) {
         var parts = String(isoDate || '').split('-');
         if (parts.length !== 3) {
@@ -59,14 +57,12 @@
         return (value < 10 ? '0' : '') + value;
     }
 
-    // Ngày theo giờ máy người dùng, dạng yyyy-MM-dd (toISOString dùng giờ UTC nên có thể lệch một ngày).
+    // Lấy theo giờ máy, toISOString là giờ UTC nên có khi lệch một ngày
     function isoDate(date) {
         return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
     }
 
-    // =========================================================
-    // BỘ LỌC KỲ
-    // =========================================================
+    // Bộ lọc kỳ
 
     function presetRange(preset) {
         var today = new Date();
@@ -86,7 +82,7 @@
         return { from: isoDate(from), to: isoDate(to) };
     }
 
-    // preset rỗng nghĩa là người dùng tự nhập ngày: không nút kỳ nhanh nào được chọn.
+    // Trống là tự chọn ngày, không sáng nút nào
     function markPreset(preset) {
         var buttons = $('reportPresets').querySelectorAll('[data-preset]');
         for (var i = 0; i < buttons.length; i++) {
@@ -102,9 +98,7 @@
         loadReport();
     }
 
-    // =========================================================
-    // BIỂU ĐỒ
-    // =========================================================
+    // Biểu đồ
 
     function toBuckets(points) {
         if (points.length <= MAX_DAILY_BARS) {
@@ -135,7 +129,7 @@
         return months;
     }
 
-    // Đỉnh trục "tròn": 2, 4 hoặc 10 nhân lũy thừa của 10, để vạch giữa cũng là số tròn.
+    // Làm tròn đỉnh trục lên 2, 4 hoặc 10 để vạch giữa cũng ra số đẹp
     function niceMax(value) {
         if (!(value > 0)) {
             return 2;
@@ -162,7 +156,7 @@
             '<div class="absolute inset-x-0 top-1/2 border-t border-surface-container"></div>' +
             '<div class="absolute inset-x-0 bottom-0 border-t border-line-border"></div>';
 
-        // Mỗi cột chiếm trọn chiều cao để dễ rê chuột; cột dữ liệu tối đa 24px, hai cột cách nhau 2px.
+        // Cột bắt chuột cao hết biểu đồ cho dễ rê, phần tô tối đa 24px
         var bars = values.map(function (value, index) {
             var height = value > 0 ? Math.max(value / max * 100, 1.5) : 0;
             return '<div class="flex h-full flex-1 items-end justify-center px-px" data-bucket="' + index + '">' +
@@ -170,7 +164,7 @@
                 '</div>';
         }).join('');
 
-        // Ít cột thì ghi nhãn dưới từng cột; nhiều cột thì chỉ ghi đầu, giữa và cuối cho khỏi chồng chữ.
+        // Ít cột thì ghi chữ dưới từng cột, nhiều thì chỉ ghi đầu, giữa, cuối
         var labelEvery = values.length <= MAX_LABELLED_BARS;
         var axis = labelEvery
             ? buckets.map(function (bucket) {
@@ -200,7 +194,7 @@
         paintActiveBucket();
     }
 
-    // Tô đậm cùng một cột trên cả ba biểu đồ.
+    // Cả ba biểu đồ cùng sáng một cột
     function paintActiveBucket() {
         var slots = $('reportCharts').querySelectorAll('[data-bucket]');
         for (var i = 0; i < slots.length; i++) {
@@ -238,7 +232,7 @@
         });
     }
 
-    // slot: cột [data-bucket] đang được rê chuột hoặc chọn bằng bàn phím.
+    // Cột đang rê chuột hoặc chọn bằng bàn phím
     function showBucket(slot) {
         var index = Number(slot.getAttribute('data-bucket'));
         var bucket = buckets[index];
@@ -256,7 +250,7 @@
         var card = $('reportCharts');
         tip.classList.remove('hidden');
 
-        // Đặt ô chú giải ngay trên đỉnh cột, không để tràn ra ngoài khung biểu đồ.
+        // Ô chú thích nằm trên đỉnh cột, đừng để tràn ra ngoài
         var cardBox = card.getBoundingClientRect();
         var slotBox = slot.getBoundingClientRect();
         var barBox = slot.querySelector('[data-bar]').getBoundingClientRect();
@@ -291,9 +285,7 @@
         showBucket(plot.querySelector('[data-bucket="' + next + '"]'));
     }
 
-    // =========================================================
-    // HIỂN THỊ BÁO CÁO
-    // =========================================================
+    // Hiển thị báo cáo
 
     function renderTable(data) {
         var cell = '<td class="py-1.5 text-right tabular-nums">';
@@ -346,13 +338,13 @@
     function setLoading(value) {
         loading = value;
 
-        // Khi bị từ chối quyền, layout đã thay toàn bộ <main> nên các phần tử này có thể không còn.
+        // Có thể trang đã bị thay bằng màn hình từ chối
         var submit = $('reportSubmit');
         if (!submit) {
             return;
         }
         submit.disabled = value;
-        // Giữ nguyên báo cáo cũ (làm mờ) trong lúc tải, không để khung nhảy.
+        // Đang tải thì làm mờ báo cáo cũ, để khung khỏi nhảy
         $('reportBody').classList.toggle('opacity-50', value);
     }
 
@@ -391,17 +383,15 @@
                 if (UI.handleApiError(err) || !$('reportSubmit')) {
                     return;
                 }
-                // Báo cáo cũ vẫn giữ nguyên trên màn hình, kèm kỳ của nó ở tiêu đề bảng.
-                showError((err && err.message) || 'Vui lòng thử lại sau.');
+                // Báo cáo cũ vẫn để đó, tiêu đề bảng ghi rõ kỳ nào
+                showError((err && err.message) || 'Bạn thử lại sau nhé.');
             })
             .then(function () {
                 setLoading(false);
             });
     }
 
-    // =========================================================
-    // XUẤT CSV
-    // =========================================================
+    // Xuất CSV
 
     function csvRow(cells) {
         return cells.map(function (cell) {
@@ -409,7 +399,7 @@
         }).join(',');
     }
 
-    // Xuất đúng báo cáo đang hiển thị. Ngày dạng yyyy-MM-dd và số không có dấu phân cách để Excel hiểu đúng.
+    // Xuất đúng cái đang xem. Số không có dấu phân cách để Excel hiểu.
     function exportCsv() {
         if (!report) {
             return;
@@ -460,7 +450,7 @@
             }
         });
         charts.addEventListener('pointerleave', clearActiveBucket);
-        // Bàn phím: vào biểu đồ thì chọn cột mới nhất, mũi tên để đổi cột.
+        // Dùng bàn phím thì vào là chọn cột mới nhất, mũi tên để đổi cột
         charts.addEventListener('focusin', function (event) {
             var plot = event.target.closest('[data-plot]');
             if (plot && buckets.length) {

@@ -1,5 +1,6 @@
 package com.bookloop.repository.catalog;
 
+import com.bookloop.constant.catalog.PostType;
 import com.bookloop.entity.catalog.BookPost;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,25 @@ public interface BookPostRepository extends JpaRepository<BookPost, Integer>, Jp
     @Override
     @EntityGraph(attributePaths = {"sach", "sach.cuaHang", "sach.tuaSach"})
     Optional<BookPost> findOne(Specification<BookPost> specification);
+
+    @Query(value = """
+            select p from BookPost p
+            join BookPostLike l on l.id.maBaiDang = p.maBaiDang
+            join fetch p.sach s join fetch s.cuaHang c join fetch s.tuaSach t join t.danhMuc d
+            where l.id.maND = :maND and p.loai = :loai and p.trangThaiDuyet = :duyet
+              and s.trangThaiDuyet = :duyet and s.trangThaiBan = :ban and c.trangThaiDuyet = :duyet
+              and t.trangThaiBan = :ban and d.trangThaiBan = :ban
+            order by l.ngayTao desc, p.maBaiDang desc
+            """, countQuery = """
+            select count(p) from BookPost p
+            join BookPostLike l on l.id.maBaiDang = p.maBaiDang
+            join p.sach s join s.cuaHang c join s.tuaSach t join t.danhMuc d
+            where l.id.maND = :maND and p.loai = :loai and p.trangThaiDuyet = :duyet
+              and s.trangThaiDuyet = :duyet and s.trangThaiBan = :ban and c.trangThaiDuyet = :duyet
+              and t.trangThaiBan = :ban and d.trangThaiBan = :ban
+            """)
+    Page<BookPost> findLiked(@Param("maND") Integer maND, @Param("loai") PostType loai,
+                             @Param("duyet") String duyet, @Param("ban") String ban, Pageable pageable);
 
     @Modifying(flushAutomatically = true)
     @Query("update BookPost p set p.soTim = p.soTim + :delta where p.maBaiDang = :ma")

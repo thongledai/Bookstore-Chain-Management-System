@@ -14,10 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Tài khoản nhận hoàn tiền khách chọn lúc hủy đơn chuyển khoản.
+ * Khách hủy đơn chuyển khoản thì muốn nhận lại tiền vào đâu.
  *
- * Lưu ở phiên thanh toán của đơn (không đụng tới yêu cầu hủy đơn), nên dùng được cho cả "Hủy đơn" (hủy ngay) lẫn
- * "Gửi yêu cầu hủy" (lúc đó chưa có yêu cầu hoàn tiền). Khi lập khoản hoàn, TransferService đọc lại các cột này.
+ * Lưu ở phiên thanh toán nên hủy ngay hay gửi yêu cầu hủy đều dùng được. Lúc hoàn tiền TransferService sẽ đọc lại.
  */
 @Service
 @RequiredArgsConstructor
@@ -27,14 +26,14 @@ public class OrderRefundAccountService {
     private final PaymentSessionRepository paymentSessionRepository;
     private final BankTransactionRepository bankTransactionRepository;
 
-    /** Thông tin cho hộp thoại hủy đơn: tài khoản hệ thống đã biết và tài khoản hoàn khách đã chọn (nếu có). */
+    /** Cho hộp thoại hủy đơn: tài khoản khách đã chuyển và tài khoản đã chọn nhận lại (nếu có) */
     public record ThongTin(
             boolean chuyenKhoan,
-            // Tài khoản người chuyển trong giao dịch ngân hàng, số tài khoản đã che.
+            // Tài khoản khách đã chuyển, che bớt số
             String maNganHangDaChuyen,
             String soTaiKhoanDaChuyenRutGon,
             String tenNguoiChuyen,
-            // Tài khoản hoàn khách đã chọn lúc hủy đơn.
+            // Tài khoản khách chọn nhận lại tiền
             String maNganHangUuTien,
             String soTaiKhoanUuTien,
             String tenChuTaiKhoanUuTien

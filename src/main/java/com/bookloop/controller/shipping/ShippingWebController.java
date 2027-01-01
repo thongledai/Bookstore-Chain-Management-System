@@ -17,13 +17,13 @@ public class ShippingWebController {
 
     private final ShippingCarrierResolver donViResolver;
 
-    /** Trang vào của tài khoản vận chuyển: trang tự hỏi API tài khoản thuộc hãng nào rồi chuyển tới /shipping/{maCode}. */
+    /** Hãng vào đây trước, trang tự xem tài khoản của hãng nào rồi chuyển sang /shipping/{maCode} */
     @GetMapping("/shipping")
     public String shippingEntry() {
         return "shipping/entry";
     }
 
-    /** Trang của từng hãng: cùng giao diện, dữ liệu lọc theo maCode. Dữ liệu chỉ tải được khi đăng nhập đúng tài khoản của hãng. */
+    /** Các hãng dùng chung giao diện, chỉ khác dữ liệu theo maCode */
     @GetMapping("/shipping/{maCode}")
     public String shippingPage(@PathVariable String maCode, Model model, HttpServletResponse response) {
         Optional<ShippingCarrier> found = donViResolver.find(maCode);
@@ -44,7 +44,7 @@ public class ShippingWebController {
         return "shipping/dashboard";
     }
 
-    /** Trang quản lý đối tác vận chuyển; quyền được kiểm ở API (/api/management/**) và JS. */
+    /** Trang quản lý đối tác, quyền kiểm ở API */
     @GetMapping("/management/shipping-carriers")
     public String carrierManagementPage() {
         return "shipping/carriers";

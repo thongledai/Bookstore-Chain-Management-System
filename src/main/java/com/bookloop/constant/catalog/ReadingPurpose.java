@@ -1,6 +1,6 @@
 package com.bookloop.constant.catalog;
 
-/** Nhãn mục đích đọc của tựa sách; một tựa có thể mang nhiều nhãn. */
+/** Mục đích đọc, một tựa có thể có nhiều nhãn */
 public enum ReadingPurpose {
     GIAI_TRI("Giải trí, thư giãn"),
     HOC_TAP("Học tập, thi cử"),

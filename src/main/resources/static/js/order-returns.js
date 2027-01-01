@@ -1,4 +1,4 @@
-/* Trả hàng sau khi nhận: khối thông tin dùng chung cho khách và cửa hàng, cộng hộp thoại gửi yêu cầu của khách. */
+/* Phần trả hàng dùng cho cả khách lẫn cửa hàng, kèm hộp thoại gửi yêu cầu */
 (function () {
   'use strict';
 
@@ -22,7 +22,6 @@
     }).join('');
   }
 
-  /* Thông tin yêu cầu trả hàng của một đơn con. */
   function box(st, storeView) {
     var y = st.yeuCauTra;
     if (!y) { return ''; }
@@ -40,7 +39,6 @@
       (hint ? '<div>' + esc(hint) + '</div>' : '') + '<div class="d-flex flex-wrap gap-2 mt-1">' + images(y.hinhAnhUrls) + '</div></div>';
   }
 
-  /* Nút của khách. */
   function customerButtons(st) {
     if (st.coTheTraHang) {
       return '<button type="button" class="btn-order-cancel" data-return="request"' + (st.tuiMu ? ' data-bag' : '') + ' data-id="' + esc(st.maDHCH) + '" title="Hạn trả hàng: ' + esc(date(st.hanTraHang)) + '">' + (st.tuiMu ? 'Khiếu nại' : 'Trả hàng') + '</button>';
@@ -115,7 +113,7 @@
     var issue = current.bag ? find('#returnIssue').value : null;
     if (current.bag && !issue) { showError('Hãy chọn vấn đề của túi.'); return; }
     var reason = find('#returnReason').value.trim();
-    if (reason.length < min) { showError('Vui lòng nhập ít nhất ' + min + ' ký tự.'); return; }
+    if (reason.length < min) { showError('Bạn viết ít nhất ' + min + ' ký tự.'); return; }
     var files = request ? Array.prototype.slice.call(find('#returnImages').files) : [];
     if (files.length > MAX_IMAGES) { showError('Tối đa ' + MAX_IMAGES + ' ảnh.'); return; }
     if (files.some(function (f) { return ['image/jpeg', 'image/png', 'image/webp'].indexOf(f.type) === -1 || f.size > MAX_IMAGE; })) {

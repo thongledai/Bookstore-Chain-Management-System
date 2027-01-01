@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  // Phải đăng nhập bằng tài khoản của đúng hãng; hãng được xác định bởi mã trên URL (/shipping/{maCode}),
-  // server đưa mã vào data-ma-code. Mọi API đều đi qua /api/shipping/{maCode}/...
+  // Phải đăng nhập đúng tài khoản của hãng trên URL. Server đưa mã hãng vào data-ma-code,
+  // API nào cũng đi qua /api/shipping/{maCode}/...
   var page = document.querySelector('[data-shipping-page]');
   var MA_CODE = page ? page.getAttribute('data-ma-code') : null;
   var API = '/api/shipping/' + encodeURIComponent(MA_CODE || '');
@@ -10,20 +10,22 @@
   var DEBOUNCE_MS = 300;
   var RETRY_MS = 1000;
   var MAX_RECONNECT_MS = 30000;
+  var TIMEOUT_MS = 15000;
+  var loaded = { pending: false, shipment: false };
 
   var shipments = [];
   var pending = [];
   var pendingView = { page: 0, size: 10, tracking: '', order: '' };
   var shipmentView = { page: 0, size: 10, filter: '', tracking: '', order: '' };
 
-  // Tìm theo mã vận đơn: không phân biệt hoa thường, khớp một phần (ví dụ "ghn0001").
+  // Tìm mã vận đơn: hoa thường gì cũng được, gõ một phần cũng ra
   function matchTracking(x, keyword) {
     if (!keyword) return true;
     var code = (x.maVanDon || (x.maVanChuyen ? 'VC-' + x.maVanChuyen : '')).toLowerCase();
     return code.indexOf(keyword.toLowerCase()) >= 0;
   }
 
-  // Tìm theo mã đơn hàng: nhận "12", "#12", "DHCH12" hoặc "#DHCH12"; khớp mã đơn của cửa hàng (DHCH) hoặc mã đơn tổng.
+  // Tìm mã đơn: "12", "#12", "DHCH12" hay "#DHCH12" đều được
   function matchOrder(x, keyword) {
     if (!keyword) return true;
     var text = keyword.trim().toUpperCase().replace(/^#/, '');
@@ -39,7 +41,14 @@
   }
 
   function api(method, path, body) {
-    return BookLoop.request(method, API + path, body);
+    var timer;
+    var timeout = new Promise(function (resolve, reject) {
+      timer = window.setTimeout(function () {
+        reject(new BookLoop.ApiError(0, 'Máy chủ phản hồi quá lâu. Bạn thử lại nhé.'));
+      }, TIMEOUT_MS);
+    });
+    return Promise.race([BookLoop.request(method, API + path, body), timeout])
+      .finally(function () { window.clearTimeout(timer); });
   }
 
   function esc(v) { return BookLoop.escapeHtml(v == null ? '' : v); }
@@ -49,11 +58,12 @@
   function showAlert(message) {
     var a = document.getElementById('accessAlert');
     a.classList.remove('d-none');
-    a.textContent = message;
+    document.getElementById('accessAlertText').textContent = message;
+    document.getElementById('shippingContent').classList.add('d-none');
   }
 
-  // Tên hiển thị khớp TrangThaiVanChuyen / TrangThaiDonHang ở server.
-  // Bước chuyển hợp lệ KHÔNG giữ ở đây: server trả về trong trangThaiTiepTheo của từng vận đơn.
+  // Tên phải khớp với bên server
+  // Được chuyển sang đâu thì server trả trong trangThaiTiepTheo, đừng ghi ở đây
   var LABELS = {
     CHO_LAY_HANG: 'Chờ lấy hàng',
     DANG_LAY_HANG: 'Đang lấy hàng',
@@ -73,7 +83,7 @@
   function maxAttempts(x) { return (x && x.soLanGiaoToiDa) || DEFAULT_MAX_ATTEMPTS; }
   function failCount(x) { return (x && x.soLanGiaoThatBai) || 0; }
 
-  // Gợi ý theo trạng thái được chọn, tính theo số lần giao thất bại của vận đơn đang mở.
+  // Gợi ý theo trạng thái đang chọn và số lần giao hỏng
   function hintFor(status, x) {
     var max = maxAttempts(x);
     var fails = failCount(x);
@@ -83,7 +93,7 @@
     if (status === 'GIAO_THAT_BAI') {
       var lan = fails + 1;
       return lan >= max
-        ? 'Đây là lần giao thất bại thứ ' + lan + '/' + max + ': hệ thống sẽ TỰ ĐỘNG HOÀN TRẢ hàng về cửa hàng (cộng lại tồn kho, không thu tiền khách).'
+        ? 'Đây là lần giao thất bại thứ ' + lan + '/' + max + ': đơn sẽ tự hoàn về cửa hàng, sách được cộng lại vào kho và không thu tiền khách.'
         : 'Ghi nhận giao thất bại lần ' + lan + '/' + max + '. Sau đó chọn "Giao lại" để giao tiếp; thất bại lần thứ ' + max + ' sẽ tự động hoàn trả.';
     }
     if (status === 'DANG_GIAO' && x && x.trangThaiVanChuyen === 'GIAO_THAT_BAI') {
@@ -92,7 +102,7 @@
     return '';
   }
 
-  // Tên lựa chọn trong hộp thoại: DANG_GIAO sau khi giao thất bại hiển thị là "Giao lại".
+  // DANG_GIAO sau khi giao hỏng thì ghi là "Giao lại"
   function optionLabel(status, x) {
     if (status === 'DANG_GIAO' && x && x.trangThaiVanChuyen === 'GIAO_THAT_BAI') {
       return 'Giao lại (lần ' + (failCount(x) + 1) + '/' + maxAttempts(x) + ')';
@@ -114,9 +124,33 @@
     return '<span class="badge ' + cls + '">' + esc(LABELS[status] || status || 'Chưa cập nhật') + '</span>';
   }
 
+  function wrongRoleMessage() {
+    var user = BookLoop.auth.getUser();
+    return 'Trang này chỉ dành cho tài khoản của hãng ' + MA_CODE + '. Bạn đang đăng nhập bằng tài khoản '
+      + (BookLoop.roleLabels[user.vaiTro] || 'khác') + '.';
+  }
+
+  function showLoadError(prefix, columns, message) {
+    if (loaded[prefix]) { return false; }
+    document.getElementById(prefix + 'Body').innerHTML = '<tr><td colspan="' + columns + '" class="text-center py-4">'
+      + '<div class="text-danger mb-2">' + esc(message) + '</div>'
+      + '<button type="button" class="btn btn-outline-secondary btn-sm" onclick="Shipping.loadAll()">Thử lại</button></td></tr>';
+    return true;
+  }
+
+  function guard(promise, prefix, columns, silent) {
+    return promise.catch(function (e) {
+      if (BookLoop.auth.handleAuthError(e)) { return; }
+      if (e.status === 403) { showAlert(e.message); return; }
+      var message = e.message || 'Không tải được dữ liệu.';
+      if (!showLoadError(prefix, columns, message) && !silent) { BookLoop.toast(message, 'danger'); }
+    });
+  }
+
   function loadPending() {
     return api('GET', '/requests/pending').then(function (data) {
       pending = data || [];
+      loaded.pending = true;
       renderPending();
       updateStats();
     });
@@ -125,23 +159,22 @@
   function loadShipments() {
     return api('GET', '/requests').then(function (data) {
       shipments = data || [];
+      loaded.shipment = true;
       renderShipments();
       updateStats();
     });
   }
 
   function loadAll(silent) {
-    return Promise.all([loadPending(), loadShipments()])
-      .catch(function (e) {
-        if (BookLoop.auth.handleAuthError(e)) return;
-        if (e.status === 403) { showAlert(e.message); return; }
-        if (!silent) BookLoop.toast(e.message, 'danger');
-      });
+    return Promise.all([
+      guard(loadPending(), 'pending', 7, silent),
+      guard(loadShipments(), 'shipment', 6, silent)
+    ]);
   }
 
-  // Đơn được cửa hàng xác nhận hoặc hủy sẽ tự cập nhật: máy chủ báo qua WebSocket /ws/shipping?ticket=...
-  // (vé dùng một lần, xin qua API như kênh thông báo). Tin không mang dữ liệu, trang tự tải lại danh sách.
-  // Các tin dồn dập được gom thành một lần tải; tab đang ẩn hoặc đang mở hộp thoại thì để dành, xong mới tải.
+  // Cửa hàng xác nhận hay hủy đơn thì trang tự cập nhật qua /ws/shipping?ticket=...
+  // Tin chỉ báo thôi, trang tự tải lại danh sách.
+  // Tin dồn dập thì gom lại, đang ẩn tab hoặc mở hộp thoại thì để sau.
   function startLiveUpdate() {
     if (!window.WebSocket) return;
 
@@ -170,7 +203,7 @@
       BookLoop.request('POST', '/api/notifications/ticket').then(function (data) {
         if (!leaving) { openSocket(data.ticket); }
       }).catch(function (e) {
-        // Hết phiên hoặc không có quyền: loadAll đã báo cho người dùng, không thử lại.
+        // Hết phiên hoặc không có quyền thì loadAll báo rồi, khỏi thử lại
         if (e.status !== 401 && e.status !== 403) { retry(); }
       });
     }
@@ -187,9 +220,9 @@
 
       socket.onopen = function () {
         failures = 0;
-        // Nối lại sau khi rớt: các thay đổi trong lúc mất kết nối không được báo, nên tải lại.
+        // Vừa nối lại thì tải lại, có thể đã lỡ tin
         if (dropped) { dropped = false; schedule(); }
-        // Giữ kết nối sống qua các proxy cắt kết nối rảnh.
+        // Gửi đều đều để proxy khỏi cắt kết nối
         keepAlive = window.setInterval(function () {
           if (socket && socket.readyState === 1) { socket.send('ping'); }
         }, KEEP_ALIVE_MS);
@@ -260,7 +293,7 @@
 
   function renderShipments() {
     var body = document.getElementById('shipmentBody');
-    // Đơn CHO_LAY_HANG nằm ở tab Tiếp nhận yêu cầu; đơn DA_HUY không hiển thị với đơn vị vận chuyển.
+    // CHO_LAY_HANG nằm ở tab Tiếp nhận, DA_HUY thì không hiện
     var rows = shipments.filter(function (x) { return x.trangThaiVanChuyen !== 'CHO_LAY_HANG' && x.trangThaiVanChuyen !== 'DA_HUY'; });
     var total = rows.length;
     if (shipmentView.filter) {
@@ -347,7 +380,7 @@
     var id = document.getElementById('statusId').value;
     api('PATCH', '/requests/' + encodeURIComponent(id) + '/status', body).then(function (res) {
       bootstrap.Modal.getInstance(document.getElementById('statusModal')).hide();
-      // Server có thể tự chuyển tiếp (ví dụ giao thất bại hết lượt -> hoàn trả), nên báo theo kết quả thật.
+      // Server có thể chuyển tiếp luôn (hỏng hết lượt thì thành hoàn trả) nên báo theo kết quả thật
       var now = res && res.trangThaiVanChuyen ? res.trangThaiVanChuyen : status;
       if (now === 'DA_HOAN_TRA' && status === 'GIAO_THAT_BAI') {
         BookLoop.toast('Giao thất bại lần ' + failCount(res) + '/' + maxAttempts(res) + ': đơn đã tự động chuyển hoàn trả về cửa hàng.', 'warning');
@@ -360,7 +393,7 @@
     }).catch(function (e) { BookLoop.toast(e.message, 'danger'); });
   }
 
-  // Ô tìm mã vận đơn / mã đơn hàng: lọc ngay trên danh sách đã tải, gõ xong 250ms mới lọc.
+  // Gõ xong 250ms mới lọc
   function bindSearch(prefix, view, render) {
     var timer = null;
     function update() {
@@ -403,13 +436,17 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('accessAlertLogin').addEventListener('click', function () {
+      BookLoop.auth.clear();
+      BookLoop.auth.redirectToLogin();
+    });
     if (!MA_CODE) {
       showAlert('Liên kết thiếu mã đơn vị vận chuyển.');
       return;
     }
     if (!BookLoop.auth.isLoggedIn()) { BookLoop.auth.redirectToLogin(); return; }
     if (!BookLoop.auth.hasRole('DON_VI_VAN_CHUYEN')) {
-      showAlert('Trang này dành cho tài khoản đơn vị vận chuyển.');
+      showAlert(wrongRoleMessage());
       return;
     }
     bindPaging('pending', pendingView, renderPending);

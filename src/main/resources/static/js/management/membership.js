@@ -85,7 +85,7 @@
   function openPlan(plan) {
     editing = plan.maGoi;
     $('mmPlanTitle').textContent = 'Sửa ' + plan.ten.toLowerCase();
-    $('mmPlanPrice').value = plan.gia;
+    OB.money.set($('mmPlanPrice'), plan.gia);
     $('mmPlanActive').checked = plan.dangBan;
     show('mmPlanError', false);
     modal('mmPlanModal').show();
@@ -178,7 +178,7 @@
     $('mmPlanForm').addEventListener('submit', function (event) {
       event.preventDefault();
       save('Plan', function () {
-        return OB.request('PUT', BASE + '/plans/' + editing, { gia: number('mmPlanPrice'), dangBan: $('mmPlanActive').checked });
+        return OB.request('PUT', BASE + '/plans/' + editing, { gia: OB.money.get($('mmPlanPrice')), dangBan: $('mmPlanActive').checked });
       }, 'Đã lưu gói');
     });
     $('mmMilestoneForm').addEventListener('submit', function (event) {

@@ -28,7 +28,7 @@ public class Store {
     @JoinColumn(name = "ma_nd_chu_shop", referencedColumnName = "ma_nd", unique = true, nullable = false)
     private User chuShop;
 
-    // Do chủ cửa hàng tự đặt, không trùng với cửa hàng khác trên sàn.
+    // Chủ cửa hàng tự đặt, không được trùng tên cửa hàng khác
     @Nationalized
     @Column(name = "ten_cua_hang", unique = true, nullable = false, length = 255)
     private String tenCuaHang;
@@ -50,7 +50,7 @@ public class Store {
     @Column(name = "so_dien_thoai_ch", length = 20)
     private String soDienThoaiCH;
 
-    // Tài khoản nhận tiền sàn chi cho các đơn khách đã chuyển khoản trước. Cửa hàng tạo từ trước có thể chưa khai.
+    // Tài khoản nhận tiền bán sách, cửa hàng cũ có thể chưa điền
     @Column(name = "ma_ngan_hang", length = 20)
     private String maNganHang;
 
@@ -64,7 +64,7 @@ public class Store {
     @Column(name = "trang_thai_duyet", length = 50)
     private String trangThaiDuyet;
 
-    // Chỉ có khi trạng thái là TAM_KHOA
+    // Chỉ có khi TAM_KHOA
     @Nationalized
     @Column(name = "ly_do_khoa", length = 500)
     private String lyDoKhoa;

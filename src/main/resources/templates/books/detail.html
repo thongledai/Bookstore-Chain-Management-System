@@ -52,10 +52,6 @@
                             style="width:2rem;height:2rem;background:transparent;border:1px solid var(--cta);color:var(--cta)"
                             data-gallery-next aria-label="Ảnh sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
                 </div>
-                <section id="bookVideos" class="book-videos d-none" aria-labelledby="bookVideosTitle">
-                    <h2 id="bookVideosTitle">Video về cuốn này</h2>
-                    <div class="book-video-row"></div>
-                </section>
             </div>
             <div class="col-md-8 col-lg-9">
                 <h1 class="h3 fw-bold" th:text="${book.tenSach}">Tên sách</h1>
@@ -118,6 +114,11 @@
         </div>
     </article>
 
+    <section id="bookVideos" class="d-none" aria-labelledby="bookVideosTitle">
+        <div class="section-title"><h2 id="bookVideosTitle">Video về cuốn này</h2></div>
+        <div class="video-row book-video-row" tabindex="0" role="group" aria-label="Các video về cuốn sách, cuộn ngang để xem thêm"></div>
+    </section>
+
     <section id="bookPeeks" class="d-none" aria-labelledby="bookPeeksTitle">
         <div class="section-title"><h2 id="bookPeeksTitle">Lật thử sách</h2></div>
         <div class="peek-row book-peeks" tabindex="0" role="group" aria-label="Các bài lật thử, cuộn ngang để xem thêm"></div>
@@ -125,9 +126,9 @@
 
     <section id="customerReviews" aria-labelledby="customerReviewsTitle">
         <div class="section-title"><h2 id="customerReviewsTitle">Đánh giá từ khách hàng</h2></div>
-        <p class="small text-muted">Bạn đã nhận sách? <a th:href="@{/orders}">Đến đơn hàng của tôi</a> để đánh giá và bình luận sau khi đơn hàng được giao thành công.</p>
+        <p class="small text-muted">Nhận sách rồi? <a th:href="@{/orders}">Đến đơn hàng của tôi</a> để viết đánh giá nhé.</p>
         <div class="panel">
-            <p th:if="${#lists.isEmpty(reviews.content)}" class="text-muted text-center py-3 mb-0">Chưa có đánh giá nào cho sách này.</p>
+            <p th:if="${#lists.isEmpty(reviews.content)}" class="text-muted text-center py-3 mb-0">Chưa ai đánh giá cuốn này.</p>
             <article th:each="review, status : ${reviews.content}" class="review-card" th:classappend="${status.last} ? 'mb-0'">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <strong th:text="${review.hoTen}">Khách hàng</strong>

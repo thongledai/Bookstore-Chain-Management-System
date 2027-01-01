@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record CancelOrderRequest(
-        @NotBlank(message = "Vui lòng nhập lý do")
+        @NotBlank(message = "Bạn chưa nhập lý do")
         @Size(min = 50, max = 500, message = "Lý do phải từ 50 đến 500 ký tự")
         String lyDo
 ) {

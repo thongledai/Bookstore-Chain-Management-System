@@ -73,7 +73,7 @@
                     <label for="verifyOtp" class="form-label">Mã OTP</label>
                     <input id="verifyOtp" type="text" class="form-control otp-input" inputmode="numeric"
                            autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••" required>
-                    <div class="form-text">Mã gồm đúng 6 chữ số và có hiệu lực trong 5 phút.</div>
+                    <div class="form-text">Mã có 6 chữ số, dùng được trong 5 phút.</div>
                 </div>
 
                 <button type="submit" id="verifyRegisterBtn" class="btn btn-accent w-100 btn-lg">
@@ -186,7 +186,7 @@
 
         if (!form.checkValidity()) {
             form.classList.add('was-validated');
-            show(errorBox, 'Vui lòng nhập email và mã OTP hợp lệ.');
+            show(errorBox, 'Email hoặc mã OTP chưa đúng.');
             return;
         }
 
@@ -226,7 +226,7 @@
 
         var email = emailInput.value.trim().toLowerCase();
         if (!email) {
-            show(errorBox, 'Vui lòng nhập email trước khi gửi lại OTP.');
+            show(errorBox, 'Bạn nhập email trước rồi mới gửi lại OTP được.');
             emailInput.focus();
             return;
         }
@@ -237,7 +237,7 @@
         Auth.resendRegisterOtp(email).then(function () {
             Auth.setPendingRegister(email, Date.now());
             otpInput.value = '';
-            show(successBox, 'OTP mới đã được gửi. Vui lòng kiểm tra hộp thư và nhập mã mới.');
+            show(successBox, 'OTP mới đã được gửi. Bạn kiểm tra hộp thư và nhập mã mới nhé.');
             renderCountdown();
             otpInput.focus();
         }).catch(function (err) {
