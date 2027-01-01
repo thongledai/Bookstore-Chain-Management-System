@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var client = window.OldBook;
+  var client = window.BookLoop;
   if (!client || !document.getElementById('moderationContent')) { return; }
   var user = client.auth.getUser();
   if (!user) { client.auth.redirectToLogin(); return; }
@@ -28,9 +28,11 @@
   var reasonInput = document.getElementById('reviewRejectReason');
   var approveButton = document.getElementById('reviewApproveButton');
   var rejectButton = document.getElementById('reviewRejectButton');
+  var lockButton = document.getElementById('reviewLockButton');
+  var unlockButton = document.getElementById('reviewUnlockButton');
   var retryButton = document.getElementById('reviewDetailRetry');
   var esc = client.escapeHtml;
-  var statusLabels = { CHO_DUYET: 'Chờ duyệt', DA_DUYET: 'Đã duyệt', TU_CHOI: 'Từ chối' };
+  var statusLabels = { CHO_DUYET: 'Chờ duyệt', DA_DUYET: 'Đã duyệt', TU_CHOI: 'Từ chối', TAM_KHOA: 'Tạm khóa' };
   var saleLabels = { DANG_BAN: 'Đang bán', NGUNG_BAN: 'Ngừng bán' };
 
   function showError(element, message) {
@@ -58,7 +60,7 @@
   }
 
   function badge(status) {
-    var color = status === 'DA_DUYET' ? 'success' : status === 'TU_CHOI' ? 'danger' : 'warning text-dark';
+    var color = status === 'DA_DUYET' ? 'success' : status === 'TU_CHOI' || status === 'TAM_KHOA' ? 'danger' : 'warning text-dark';
     return '<span class="badge bg-' + color + '">' + esc(statusLabels[status] || value(status)) + '</span>';
   }
 
@@ -85,9 +87,17 @@
       button.disabled = detailBusy || actionBusy;
     });
     var pending = !!current && !!current.data && current.data.trangThaiDuyet === 'CHO_DUYET';
+    var isStore = !!current && current.kind === 'store' && !!current.data;
+    var lockable = isStore && current.data.trangThaiDuyet === 'DA_DUYET';
+    var unlockable = isStore && current.data.trangThaiDuyet === 'TAM_KHOA';
+    lockButton.classList.toggle('d-none', !lockable);
+    unlockButton.classList.toggle('d-none', !unlockable);
+    lockButton.disabled = actionBusy || detailBusy;
+    unlockButton.disabled = actionBusy || detailBusy;
+    document.getElementById('reviewRejectLabel').textContent = lockable ? 'Lý do tạm khóa' : 'Lý do từ chối';
     approveButton.classList.toggle('d-none', !pending);
     rejectButton.classList.toggle('d-none', !pending);
-    rejectForm.classList.toggle('d-none', !pending);
+    rejectForm.classList.toggle('d-none', !pending && !lockable);
     approveButton.disabled = actionBusy || detailBusy || !pending;
     rejectButton.disabled = actionBusy || detailBusy || !pending;
     reasonInput.disabled = actionBusy;
@@ -112,7 +122,7 @@
       var id = list.kind === 'store' ? item.maCH : item.maSach;
       var cells = list.kind === 'store'
         ? '<td>' + esc(value(item.tenCuaHang)) + '</td><td class="text-break">' + esc(value(item.diaChiCH)) + '</td><td>' + badge(item.trangThaiDuyet) + '</td><td>' + esc(dateText(item.ngayTao)) + '</td>'
-        : '<td><div>' + esc(value(item.tenSach)) + '</div><small class="text-muted">' + esc(value(item.tacGia)) + '</small></td><td>' + esc(value(item.tenCuaHang)) + '<div class="small text-muted">Mã: ' + esc(item.maCH) + '</div></td><td class="text-nowrap">' + esc(money(item.giaBanCu)) + '</td><td>' + badge(item.trangThaiDuyet) + '</td>';
+        : '<td><div>' + esc(value(item.tenSach)) + '</div><small class="text-muted">' + esc(value(item.tacGia)) + '</small></td><td>' + esc(value(item.tenCuaHang)) + '<div class="small text-muted">Mã: ' + esc(item.maCH) + '</div></td><td class="text-nowrap">' + esc(money(item.giaBan)) + '</td><td>' + badge(item.trangThaiDuyet) + '</td>';
       return '<tr><th scope="row">' + esc(id) + '</th>' + cells + '<td><button type="button" class="btn btn-outline-brown btn-sm text-nowrap" data-review-kind="' + list.kind + '" data-review-id="' + esc(id) + '">Xem chi tiết</button></td></tr>';
     }).join('');
     list.empty.classList.toggle('d-none', items.length !== 0);
@@ -188,21 +198,24 @@
     var html = '<dl class="row mb-0">';
     if (kind === 'store') {
       html += field('Mã cửa hàng', item.maCH) + field('Tên cửa hàng', item.tenCuaHang)
-        + field('Mô tả', item.moTa) + field('Địa chỉ', item.diaChiCH) + field('Số điện thoại', item.soDienThoaiCH);
+        + field('Mô tả', item.moTa) + field('Địa chỉ', item.diaChiCH) + field('Số điện thoại', item.soDienThoaiCH)
+        + (item.lyDoKhoa ? field('Lý do tạm khóa', item.lyDoKhoa) : '');
     } else {
-      var image = safeImageUrl(item.hinhAnhUrl);
-      if (image) {
-        html = '<img class="img-thumbnail mb-3" src="' + esc(image) + '" alt="Ảnh bìa sách" referrerpolicy="no-referrer" style="max-height: 220px; max-width: 100%; object-fit: contain"><dl class="row mb-0">';
+      var urls = Array.isArray(item.hinhAnhUrls) && item.hinhAnhUrls.length ? item.hinhAnhUrls : (item.hinhAnhUrl ? [item.hinhAnhUrl] : []);
+      var images = urls.map(safeImageUrl).filter(Boolean);
+      if (images.length) {
+        html = '<div class="d-flex flex-wrap gap-2 mb-3">' + images.map(function (image, index) {
+          return '<img class="img-thumbnail" src="' + esc(image) + '" alt="' + (index === 0 ? 'Ảnh bìa sách' : 'Ảnh sách ' + (index + 1)) + '" referrerpolicy="no-referrer" style="max-height: 220px; max-width: 100%; object-fit: contain">';
+        }).join('') + '</div><dl class="row mb-0">';
       }
       html += field('Mã sách', item.maSach) + field('Tên sách', item.tenSach) + field('Tác giả', item.tacGia)
         + field('Mã cửa hàng', item.maCH) + field('Tên cửa hàng', item.tenCuaHang)
         + field('Mã danh mục', item.maDM) + field('Danh mục', item.tenDanhMuc)
         + field('Nhà xuất bản', item.nhaXuatBan) + field('Năm xuất bản', item.namXuatBan)
-        + field('Giá bìa', money(item.giaBia)) + field('Giá bán', money(item.giaBanCu))
-        + field('Độ mới', item.doMoiPercent === null || item.doMoiPercent === undefined ? null : item.doMoiPercent + '%')
-        + field('Tình trạng vật lý', item.tinhTrangVatLy) + field('Mô tả chi tiết', item.moTaChiTiet)
+        + field('Giá bìa', money(item.giaBia)) + field('Giá bán', money(item.giaBan))
+        + field('Mô tả chi tiết', item.moTaChiTiet)
         + field('Số lượng tồn', item.soLuongTon) + field('Trạng thái bán', saleLabels[item.trangThaiBan] || item.trangThaiBan)
-        + field('Đường dẫn ảnh', item.hinhAnhUrl);
+        + field('Đường dẫn ảnh', urls.join(', '));
     }
     html += field('Trạng thái duyệt', statusLabels[item.trangThaiDuyet] || item.trangThaiDuyet)
       + field('Ngày tạo', dateText(item.ngayTao)) + field('Lý do từ chối', item.lyDoTuChoi || 'Không có') + '</dl>';
@@ -239,11 +252,19 @@
     });
   }
 
-  function moderate(reject) {
-    if (actionBusy || detailBusy || !current || !current.data || current.data.trangThaiDuyet !== 'CHO_DUYET') { return; }
+  var ACTIONS = {
+    approve: { from: 'CHO_DUYET', needReason: false, done: 'Phê duyệt thành công.' },
+    reject: { from: 'CHO_DUYET', needReason: true, done: 'Đã từ chối và lưu lý do.' },
+    lock: { from: 'DA_DUYET', needReason: true, done: 'Đã tạm khóa cửa hàng.' },
+    unlock: { from: 'TAM_KHOA', needReason: false, done: 'Đã mở khóa cửa hàng.' }
+  };
+
+  function moderate(name) {
+    var action = ACTIONS[name];
+    if (actionBusy || detailBusy || !current || !current.data || current.data.trangThaiDuyet !== action.from) { return; }
     var reason = reasonInput.value.trim();
-    if (reject && (!reason || reasonInput.value.length > 500)) {
-      reasonInput.setCustomValidity(reason ? 'Lý do từ chối tối đa 500 ký tự.' : 'Vui lòng nhập lý do từ chối.');
+    if (action.needReason && (!reason || reasonInput.value.length > 500)) {
+      reasonInput.setCustomValidity(reason ? 'Lý do tối đa 500 ký tự.' : 'Vui lòng nhập lý do.');
       reasonInput.reportValidity();
       return;
     }
@@ -252,12 +273,12 @@
     actionBusy = true;
     showError(detailError, '');
     updateControls();
-    client.request('POST', base + lists[selection.kind].path + '/' + selection.id + (reject ? '/reject' : '/approve'), reject ? { lyDo: reason } : undefined)
+    client.request('POST', base + lists[selection.kind].path + '/' + selection.id + '/' + name, action.needReason ? { lyDo: reason } : undefined)
       .then(function () {
         actionBusy = false;
         updateControls();
         modal.hide();
-        client.toast(reject ? 'Đã từ chối và lưu lý do.' : 'Phê duyệt thành công.', 'success');
+        client.toast(action.done, 'success');
         return loadList(lists[selection.kind]);
       }).catch(function (error) {
         handleError(detailError, error);
@@ -289,8 +310,10 @@
     reasonInput.setCustomValidity('');
     document.getElementById('reviewRejectCount').textContent = reasonInput.value.length;
   });
-  rejectForm.addEventListener('submit', function (event) { event.preventDefault(); moderate(true); });
-  approveButton.addEventListener('click', function () { moderate(false); });
+  rejectForm.addEventListener('submit', function (event) { event.preventDefault(); if (current && current.data && current.data.trangThaiDuyet === 'CHO_DUYET') { moderate('reject'); } else { moderate('lock'); } });
+  approveButton.addEventListener('click', function () { moderate('approve'); });
+  lockButton.addEventListener('click', function () { moderate('lock'); });
+  unlockButton.addEventListener('click', function () { moderate('unlock'); });
   retryButton.addEventListener('click', loadDetail);
   modalElement.addEventListener('hide.bs.modal', function (event) {
     if (actionBusy) { event.preventDefault(); return; }
@@ -301,4 +324,10 @@
   });
   loadList(lists.store);
   loadList(lists.book);
+  if (client.notifications) {
+    client.notifications.refreshOn(['GIAN_HANG_CHO_DUYET', 'SACH_CHO_DUYET'], function () {
+      loadList(lists.store);
+      loadList(lists.book);
+    }, function () { return !actionBusy && !lists.store.loading && !lists.book.loading; });
+  }
 })();

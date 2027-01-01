@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    var OB = window.OldBook;
+    var OB = window.BookLoop;
     if (!OB) {
         return;
     }
@@ -24,6 +24,7 @@
     var storeStatusLabels = {
         CHO_DUYET: 'Chờ duyệt',
         DA_DUYET: 'Đã duyệt',
+        TAM_KHOA: 'Tạm khóa',
         TU_CHOI: 'Từ chối'
     };
 

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   var grid = document.getElementById('bookGrid');
 
   // Thẻ sách do book-cards.js vẽ (nạp trong footer, trước file này).
@@ -40,6 +40,7 @@
     element.innerHTML = books.map(function (book) {
       return OB.bookCards.render(book, { columns: columns });
     }).join('');
+    if (OB.wishlist) { OB.wishlist.refreshButtons(); }
   }
 
   function newestFirst(a, b) {
@@ -134,9 +135,9 @@
     allBooks = books;
 
     var cheapBooks = books.filter(function (book) {
-      return book.soLuongTon > 0 && book.giaBanCu != null;
+      return book.soLuongTon > 0 && book.giaBan != null;
     }).sort(function (a, b) {
-      return Number(a.giaBanCu) - Number(b.giaBanCu) || newestFirst(a, b);
+      return Number(a.giaBan) - Number(b.giaBan) || newestFirst(a, b);
     }).slice(0, 4);
     var bookSets = books.filter(function (book) {
       var category = (book.tenDanhMuc || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -153,6 +154,10 @@
 
     renderNewBooksFilter();
     renderShops();
+    if (OB.posts) {
+      OB.posts.loadRow($('videoSection'), $('videoRow'), 'loai=VIDEO&size=12', OB.posts.videoCard);
+      OB.posts.loadRow($('peekSection'), $('peekRow'), 'loai=LAT_THU&size=10');
+    }
     show('catalogHomeIntro');
     show('catalogHomeOutro');
   }

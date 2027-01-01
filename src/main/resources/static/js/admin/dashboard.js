@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    var OB = window.OldBook;
+    var OB = window.BookLoop;
     var UI = window.AdminUI;
     if (!OB || !UI) {
         return;

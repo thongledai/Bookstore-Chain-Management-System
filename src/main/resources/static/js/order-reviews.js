@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   if (!OB || OB.reviews) { return; }
   var esc = OB.escapeHtml;
   var MB = 1024 * 1024;

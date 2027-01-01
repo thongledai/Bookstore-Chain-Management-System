@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   var detail = document.querySelector('[data-viewed-book-id]');
   var grid = document.getElementById('recentlyViewedGrid');
   if (!OB || !OB.bookCards || (!detail && !grid) || OB.recentlyViewed) { return; }

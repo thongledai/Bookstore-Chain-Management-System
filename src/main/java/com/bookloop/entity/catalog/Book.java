@@ -1,0 +1,104 @@
+package com.bookloop.entity.catalog;
+
+import com.bookloop.constant.catalog.SaleStatus;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "sach")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ma_sach")
+    private Integer maSach;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ma_ch", referencedColumnName = "ma_ch", nullable = false)
+    private Store cuaHang;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ma_tua_sach", referencedColumnName = "ma_tua_sach", nullable = false)
+    private BookTitle tuaSach;
+
+    // Người bán tự đặt. Giá bìa của tựa sách chỉ để tham khảo.
+    @Column(name = "gia_ban", nullable = false, precision = 15, scale = 2)
+    private BigDecimal giaBan;
+
+    @Column(name = "so_luong_ton")
+    private Integer soLuongTon;
+
+    @Column(name = "trang_thai_duyet", length = 50)
+    private String trangThaiDuyet;
+
+    @Column(name = "trang_thai_ban", length = 50)
+    private String trangThaiBan;
+
+    @Column(name = "ly_do_tu_choi", length = 500)
+    private String lyDoTuChoi;
+
+    @Column(name = "ngay_tao", updatable = false)
+    private LocalDateTime ngayTao;
+
+    @OneToMany(mappedBy = "sach", fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @OrderBy("thuTu ASC")
+    @Builder.Default
+    private List<BookImage> hinhAnhs = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        this.ngayTao = LocalDateTime.now();
+    }
+
+    public boolean tuaSachVaDanhMucDangBan() {
+        return tuaSach != null
+                && SaleStatus.DANG_BAN.name().equals(tuaSach.getTrangThaiBan())
+                && tuaSach.getDanhMuc() != null
+                && SaleStatus.DANG_BAN.name().equals(tuaSach.getDanhMuc().getTrangThaiBan());
+    }
+
+    public Category getDanhMuc() {
+        return tuaSach.getDanhMuc();
+    }
+
+    public String getTenSach() {
+        return tuaSach.getTenSach();
+    }
+
+    public String getTacGia() {
+        return tuaSach.getTacGia();
+    }
+
+    public String getNhaXuatBan() {
+        return tuaSach.getNhaXuatBan();
+    }
+
+    public Integer getNamXuatBan() {
+        return tuaSach.getNamXuatBan();
+    }
+
+    public BigDecimal getGiaBia() {
+        return tuaSach.getGiaGoc();
+    }
+
+    public String getMoTaChiTiet() {
+        return tuaSach.getMoTaChiTiet();
+    }
+
+    public String getHinhAnhUrl() {
+        return tuaSach.getHinhAnhUrl();
+    }
+}

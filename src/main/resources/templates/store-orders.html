@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Đơn hàng của cửa hàng - OldBook</title>
+    <title>Đơn hàng của cửa hàng - BookLoop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/mystery.css}" rel="stylesheet">
 </head>
 <body data-page-requires-login>
 <div th:replace="~{fragments/store/header :: header}"></div>
@@ -77,9 +78,11 @@
 </div>
 <div th:replace="~{fragments/store/footer :: footer}"></div>
 <script th:src="@{/js/order-tracking.js}"></script>
+<script th:src="@{/js/order-returns.js}"></script>
+<script th:src="@{/js/mystery-open.js}"></script>
 <script th:inline="none">
 (function () {
-    var OB = window.OldBook, Auth = OB.auth, ROLE = 'CHU_CUA_HANG', T = OB.tracking;
+    var OB = window.BookLoop, Auth = OB.auth, ROLE = 'CHU_CUA_HANG', T = OB.tracking;
     var $ = function (id) { return document.getElementById(id); };
     function money(v) { return OB.formatMoney(v); }
     function esc(v) { return OB.escapeHtml(v); }
@@ -134,19 +137,22 @@
         return (items || []).map(function (it) {
             return '<div class="order-item">' + T.itemCover(it) +
                 '<div class="order-item-body"><div class="order-item-name">' + esc(it.tenSach) + '</div>' +
-                '<div class="order-item-price">' + money(it.donGia) + ' × ' + it.soLuong + '</div>' + reviewBox(it.danhGia) + '</div></div>';
+                '<div class="order-item-price">' + OB.mystery.price(it) + '</div>' + reviewBox(it.danhGia) + '</div></div>';
         }).join('');
     }
 
     function moneyRows(st) {
         var rows = '<div class="order-money-row"><span>Tiền hàng</span><span>' + money(st.tienHangCH) + '</span></div>' +
             '<div class="order-money-row"><span>Phí vận chuyển (' + esc(st.tenDonViVanChuyen || '—') + ')</span><span>' + money(st.phiShipCH) + '</span></div>' +
+            (Number(st.giamGiaShop) > 0 ? '<div class="order-money-row"><span>Voucher Shop' + (st.codeVoucherShop ? ' (' + esc(st.codeVoucherShop) + ')' : '') + '</span><span>- ' + money(st.giamGiaShop) + '</span></div>' : '') +
+            (Number(st.giamGiaSanPhanBo) > 0 ? '<div class="order-money-row"><span>Voucher Sàn trợ giá cho khách</span><span>- ' + money(st.giamGiaSanPhanBo) + '</span></div>' : '') +
             '<div class="order-money-row fw-semibold"><span>Khách thanh toán khi nhận (COD)</span><span>' + money(st.tongTienShopOrder) + '</span></div>';
         if (st.trangThaiDonHang === 'DA_GIAO') {
             rows += '<div class="order-money-row"><span>Hoa hồng sàn</span><span>- ' + money(st.commissionTien) + '</span></div>' +
-                '<div class="order-money-row fw-semibold"><span>Doanh thu cửa hàng nhận được</span><span>' + money(st.doanhThuShop) + '</span></div>';
+                '<div class="order-money-row fw-semibold"><span>Doanh thu cửa hàng nhận được</span><span>' + money(st.doanhThuShop) + '</span></div>' +
+                (st.hanTraHang && new Date(st.hanTraHang) > new Date() ? '<div class="order-money-row text-muted"><span>Sàn tạm giữ tới hết hạn trả hàng: ' + esc(T.dateTime(st.hanTraHang)) + '</span><span></span></div>' : '');
         } else if (st.trangThaiDonHang === 'DA_HOAN_TRA') {
-            rows += '<div class="order-money-row text-muted"><span>Đơn hoàn trả: không thu tiền, sách đã được cộng lại vào kho</span><span></span></div>';
+            rows += '<div class="order-money-row text-muted"><span>' + (st.yeuCauTra ? 'Khách đã trả hàng: khoản chi bị hủy, sách đã được cộng lại vào kho' : 'Đơn hoàn trả: không thu tiền, sách đã được cộng lại vào kho') + '</span><span></span></div>';
         }
         return '<div class="mt-2">' + rows + '</div>';
     }
@@ -160,13 +166,17 @@
         var canReject = pendingCancel;
         var canApprove = pendingCancel && (st.trangThaiDonHang === 'DA_XAC_NHAN' || st.trangThaiDonHang === 'DANG_LAY_HANG');
         var dis = busy[id] ? ' disabled' : '';
+        var returning = st.yeuCauTra ? st.yeuCauTra.trangThai : '';
         return '<div class="order-card" data-id="' + id + '">' +
             '<div class="order-card-head"><div><span class="order-card-title">Đơn #' + id + '</span>' +
             '<span class="order-card-sub">' + esc(T.dateTime(o.ngayTao)) + '</span></div>' + T.pill(st.trangThaiDonHang) + '</div>' +
             '<div class="small text-muted mt-2"><i class="bi bi-person me-1"></i>' + esc(o.tenNguoiNhan || '') + ' · ' + esc(o.soDienThoaiNhan || '') +
             '<br><i class="bi bi-geo-alt me-1"></i>' + esc(o.diaChiGiao || '') + '</div>' +
-            itemRows(st.items) + T.shipInfo(st, true) + cancelRequestBox(st) + T.timeline(st) + moneyRows(st) +
+            OB.mystery.storeRow(st) + itemRows(st.items) + T.shipInfo(st, true) + cancelRequestBox(st) + OB.returns.box(st, true) + T.timeline(st) + moneyRows(st) +
             '<div class="order-card-foot"><span></span><div class="d-flex gap-2">' +
+            (returning === 'CHO_CUA_HANG' ? '<button type="button" class="btn-order-cancel" data-act="reject-return"' + dis + '>Từ chối trả hàng</button>' +
+                '<button type="button" class="btn-order-primary" data-act="accept-return"' + dis + '>Đồng ý trả hàng</button>' : '') +
+            (returning === 'CHAP_NHAN' ? '<button type="button" class="btn-order-primary" data-act="received-return"' + dis + '>Đã nhận lại sách</button>' : '') +
             (canCancel ? '<button type="button" class="btn-order-cancel" data-act="cancel"' + dis +
                 '><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Hủy đơn</button>' : '') +
             (canReject ? '<button type="button" class="btn-order-cancel" data-act="reject-cancel"' + dis + '>Từ chối hủy</button>' : '') +
@@ -285,7 +295,9 @@
         'cancel': { path: 'cancel', title: 'Hủy đơn', hint: 'Đơn sẽ được hủy ngay khi đơn vị vận chuyển chưa tiếp nhận, sách được cộng lại vào kho và không thể hoàn tác.',
             ok: 'Đã hủy đơn #' },
         'reject-cancel': { path: 'cancel-request/reject', title: 'Từ chối yêu cầu hủy', hint: 'Nhập lý do từ chối để khách hàng biết. Đơn sẽ tiếp tục được xử lý.',
-            ok: 'Đã từ chối yêu cầu hủy đơn #' }
+            ok: 'Đã từ chối yêu cầu hủy đơn #' },
+        'reject-return': { path: 'return/reject', title: 'Từ chối trả hàng', hint: 'Khách sẽ thấy lý do này và có thể khiếu nại lên sàn trong 48 giờ.',
+            ok: 'Đã từ chối trả hàng đơn #' }
     };
     var cancelCtx = null;
 
@@ -337,6 +349,14 @@
             }).then(function (ok) {
                 if (ok) { act(id, 'cancel-request/approve', 'Đã hủy đơn theo yêu cầu của khách #' + id); }
             });
+        } else if (action === 'accept-return') {
+            OB.confirm('Khách sẽ gửi sách về cửa hàng. Khi nhận được sách, bạn bấm "Đã nhận lại sách" để sàn hoàn tiền cho khách.', {
+                title: 'Đồng ý trả hàng đơn #' + id + '?', confirmText: 'Đồng ý'
+            }).then(function (ok) { if (ok) { act(id, 'return/accept', 'Đã đồng ý trả hàng đơn #' + id); } });
+        } else if (action === 'received-return') {
+            OB.confirm('Khách được hoàn tiền sách, khoản chi của đơn này bị hủy và sách được cộng lại vào kho. Không thể hoàn tác.', {
+                title: 'Đã nhận lại sách của đơn #' + id + '?', confirmText: 'Đã nhận'
+            }).then(function (ok) { if (ok) { act(id, 'return/received', 'Đã hoàn tất trả hàng đơn #' + id); } });
         } else if (CANCEL_ACTIONS[action]) {
             openCancelModal(id, action);
         }
@@ -362,9 +382,9 @@
     T.renderTabs($('orderTabs'), currentTab);
     loadProducts();
     load(false);
-    T.autoRefresh(function () { load(true); }, function () {
-        return orders.some(function (o) { return !T.isFinal(o.storeOrder.trangThaiDonHang); }) && Object.keys(busy).length === 0;
-    }, 30000);
+    // Khách đặt / hủy / gửi yêu cầu hủy, đơn vị vận chuyển cập nhật: máy chủ báo qua WebSocket nên danh sách đổi ngay.
+    // Đang xử lý một đơn (busy) thì chờ xong mới tải lại để không làm mất trạng thái nút.
+    T.liveRefresh(function () { load(true); }, function () { return Object.keys(busy).length === 0; });
 })();
 </script>
 </body>

@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Đơn hàng của tôi - OldBook</title>
+    <title>Đơn hàng của tôi - BookLoop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/mystery.css}" rel="stylesheet">
 </head>
 <body data-page-requires-login>
 <div th:replace="~{fragments/header :: header}"></div>
@@ -43,16 +44,16 @@
         <form id="orderReviewForm" novalidate>
             <div class="modal-body">
                 <p id="orderReviewBookTitle" class="fw-semibold mb-2"></p>
-                <p class="small text-muted">Chia sẻ trải nghiệm về nội dung và tình trạng sách. Mỗi sách trong đơn hàng được đánh giá một lần.</p>
+                <p class="small text-muted">Chia sẻ trải nghiệm về nội dung và chất lượng sách. Mỗi sách trong đơn hàng được đánh giá một lần.</p>
                 <div id="orderReviewError" class="alert alert-danger d-none" role="alert"></div>
                 <fieldset class="mb-3">
                     <legend class="fs-6 fw-semibold">Bạn đánh giá sách này bao nhiêu sao?</legend>
                     <div class="review-star-options">
-                        <div><input type="radio" class="btn-check" name="reviewStars" id="reviewStars1" value="1" required><label class="review-star-option" for="reviewStars1"><i class="bi bi-star-fill" aria-hidden="true"></i> 1 sao</label></div>
-                        <div><input type="radio" class="btn-check" name="reviewStars" id="reviewStars2" value="2" required><label class="review-star-option" for="reviewStars2"><i class="bi bi-star-fill" aria-hidden="true"></i> 2 sao</label></div>
-                        <div><input type="radio" class="btn-check" name="reviewStars" id="reviewStars3" value="3" required><label class="review-star-option" for="reviewStars3"><i class="bi bi-star-fill" aria-hidden="true"></i> 3 sao</label></div>
-                        <div><input type="radio" class="btn-check" name="reviewStars" id="reviewStars4" value="4" required><label class="review-star-option" for="reviewStars4"><i class="bi bi-star-fill" aria-hidden="true"></i> 4 sao</label></div>
-                        <div><input type="radio" class="btn-check" name="reviewStars" id="reviewStars5" value="5" required><label class="review-star-option" for="reviewStars5"><i class="bi bi-star-fill" aria-hidden="true"></i> 5 sao</label></div>
+                        <div class="review-star-item"><input type="radio" class="btn-check" name="reviewStars" id="reviewStars1" value="1" required><label class="review-star-option" for="reviewStars1"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">1 sao</span></label></div>
+                        <div class="review-star-item"><input type="radio" class="btn-check" name="reviewStars" id="reviewStars2" value="2" required><label class="review-star-option" for="reviewStars2"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">2 sao</span></label></div>
+                        <div class="review-star-item"><input type="radio" class="btn-check" name="reviewStars" id="reviewStars3" value="3" required><label class="review-star-option" for="reviewStars3"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">3 sao</span></label></div>
+                        <div class="review-star-item"><input type="radio" class="btn-check" name="reviewStars" id="reviewStars4" value="4" required><label class="review-star-option" for="reviewStars4"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">4 sao</span></label></div>
+                        <div class="review-star-item"><input type="radio" class="btn-check" name="reviewStars" id="reviewStars5" value="5" required><label class="review-star-option" for="reviewStars5"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">5 sao</span></label></div>
                     </div>
                 </fieldset>
                 <label for="orderReviewComment" class="form-label fw-semibold">Bình luận</label>
@@ -88,6 +89,19 @@
                 <label for="orderCancelReason" class="form-label fw-semibold">Lý do hủy đơn</label>
                 <textarea id="orderCancelReason" class="form-control" rows="3" maxlength="500" required aria-describedby="orderCancelCounter"></textarea>
                 <div id="orderCancelCounter" class="small text-muted mt-1">0/500 ký tự (tối thiểu 50)</div>
+
+                <!-- Chỉ hiện với đơn chuyển khoản: nơi nhận lại tiền -->
+                <div id="orderRefundBox" class="d-none mt-3 border-top pt-3">
+                    <h3 class="h6">Nhận lại tiền</h3>
+                    <p id="orderRefundKnown" class="small mb-2"></p>
+                    <button type="button" id="orderRefundOther" class="btn btn-sm btn-outline-brown mb-2">Hoàn về tài khoản khác</button>
+                    <div id="orderRefundForm" class="d-none"></div>
+                </div>
+                <div id="orderRefundWarn" class="alert alert-warning d-none mt-3" role="alert">
+                    <p class="mb-2">Bạn chưa nhập tài khoản ngân hàng nhận hoàn tiền. Hãy bổ sung sớm tại mục Hoàn tiền của tôi để được hoàn tiền nhanh nhất.</p>
+                    <button type="button" id="orderRefundBack" class="btn btn-sm btn-outline-secondary me-2">Quay lại để nhập</button>
+                    <button type="button" id="orderRefundAgree" class="btn btn-sm btn-accent">Đồng ý</button>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
@@ -96,12 +110,28 @@
         </form>
     </div></div>
 </div>
+<div class="modal fade" id="orderRebuyModal" tabindex="-1" aria-labelledby="orderRebuyModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title fs-5" id="orderRebuyModalTitle">Thông báo</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body" id="orderRebuyMessage"></div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-accent" data-bs-dismiss="modal">Đóng</button>
+        </div>
+    </div></div>
+</div>
 <div th:replace="~{fragments/footer :: footer}"></div>
 <script th:src="@{/js/order-tracking.js}"></script>
+<script th:src="@{/js/order-returns.js}"></script>
+<script th:src="@{/js/mystery-open.js}"></script>
 <script th:src="@{/js/order-reviews.js}"></script>
+<script th:src="@{/js/banks.js}"></script>
+<script th:src="@{/js/bank-account-form.js}"></script>
 <script th:inline="none">
 (function () {
-    var OB = window.OldBook, Auth = OB.auth, ROLE = OB.ROLE_CUSTOMER, T = OB.tracking, R = OB.reviews;
+    var OB = window.BookLoop, Auth = OB.auth, ROLE = OB.ROLE_CUSTOMER, T = OB.tracking, R = OB.reviews;
     var $ = function (id) { return document.getElementById(id); };
     function money(v) { return OB.formatMoney(v); }
 
@@ -124,7 +154,7 @@
         return (items || []).map(function (it) {
             return '<div class="order-item">' + T.itemCover(it) +
                 '<div class="order-item-body"><div class="order-item-name">' + OB.escapeHtml(it.tenSach) + '</div>' +
-                '<div class="order-item-price">' + money(it.donGia) + ' × ' + it.soLuong + '</div>' +
+                '<div class="order-item-price">' + OB.mystery.price(it) + '</div>' +
                 (R ? R.render(it, status) : '') + '</div></div>';
         }).join('');
     }
@@ -158,7 +188,8 @@
             (o.storeOrders || []).map(function (st) {
                 return '<div class="order-store-block">' +
                     '<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-1"><div class="fw-semibold"><i class="bi bi-shop me-1"></i>' + OB.escapeHtml(st.tenCuaHang || 'Cửa hàng') + ' <span class="small text-muted fw-normal">#' + st.maDHCH + '</span></div>' + T.pill(st.trangThaiDonHang) + '</div>' +
-                    itemRows(st.items, st.trangThaiDonHang) + T.shipInfo(st) + cancelNote(st) + T.timeline(st) + '</div>';
+                    OB.mystery.row(st) + itemRows(st.items, st.trangThaiDonHang) + T.shipInfo(st) + cancelNote(st) + OB.returns.box(st) + T.timeline(st) +
+                    '<div class="d-flex gap-2 mt-2">' + OB.returns.customerButtons(st) + '</div></div>';
             }).join('') +
             '<div class="order-card-foot"><span class="order-total">Tổng: ' + money(o.tongThanhToan) + '</span>' +
             '<span class="small text-muted">Tiền hàng ' + money(o.tongTienHang) + ' · Phí ship ' + money(o.tongPhiShip) + (o.tongGiamGia ? ' · Giảm ' + money(o.tongGiamGia) : '') + '</span></div>' +
@@ -173,11 +204,11 @@
         return '<div class="order-card">' +
             '<div class="order-card-head"><div><span class="order-card-title">Đơn hàng #' + st.maDHCH + '</span>' +
             '<span class="order-card-sub">' + OB.escapeHtml(st.tenCuaHang || 'Cửa hàng') + '</span></div>' + T.pill(st.trangThaiDonHang) + '</div>' +
-            itemRows(st.items, st.trangThaiDonHang) + T.shipInfo(st) + cancelNote(st) + T.timeline(st) +
-            '<div class="order-card-foot"><span class="order-total">Tổng: ' + money(st.tongTienShopOrder) + '</span><div class="d-flex gap-2">' +
+            OB.mystery.row(st) + itemRows(st.items, st.trangThaiDonHang) + T.shipInfo(st) + cancelNote(st) + OB.returns.box(st) + T.timeline(st) +
+            '<div class="order-card-foot"><span class="order-total">Tổng: ' + money(st.tongTienShopOrder) + '</span><div class="d-flex gap-2">' + OB.returns.customerButtons(st) +
             (canCancel ? '<button type="button" class="btn-order-cancel" data-act="cancel-order" data-id="' + st.maDHCH + '" data-status="' + st.trangThaiDonHang + '">' +
                 (st.trangThaiDonHang === 'CHO_XU_LY' ? 'Hủy đơn' : 'Gửi yêu cầu hủy') + '</button>' : '') +
-            (canRebuy ? '<button type="button" class="btn-order-rebuy">Mua lại</button>' : '') + '</div></div>' +
+            (canRebuy && st.tuiMu ? '<a class="btn-order-rebuy text-decoration-none" href="/tui-mu">Mua túi khác</a>' : canRebuy ? '<button type="button" class="btn-order-rebuy" data-act="rebuy-order" data-id="' + st.maDHCH + '">Mua lại</button>' : '') + '</div></div>' +
             '</div>';
     }
 
@@ -207,6 +238,8 @@
     });
     T.bindTimelineMemory($('ordersList'));
     T.bindItemCovers($('ordersList'));
+    OB.returns.bindCustomer($('ordersList'), function () { load(true); });
+    OB.mystery.bind($('ordersList'), findStoreOrder, function () { load(true); });
 
     function findItem(id) {
         var entries = flattenStoreOrders(allOrders);
@@ -258,18 +291,163 @@
         $('orderCancelReason').value = '';
         updateCancelCounter();
         cancelAlert('');
+        prepareRefundBox(cancelTarget);
         bootstrap.Modal.getOrCreateInstance($('orderCancelModal')).show();
+    });
+
+    function findStoreOrder(id) {
+        var entries = flattenStoreOrders(allOrders);
+        for (var i = 0; i < entries.length; i++) {
+            if (String(entries[i].store.maDHCH) === String(id)) { return entries[i].store; }
+        }
+        return null;
+    }
+
+    function rebuyItem(item, inCart) {
+        return OB.request('GET', '/api/books/' + encodeURIComponent(item.maSach)).then(function (book) {
+            var stock = book.soLuongTon || 0;
+            var have = inCart[item.maSach] || 0;
+            if (stock <= 0) { return false; }
+            var qty = Math.min(item.soLuong, stock - have);
+            if (qty <= 0) { return true; }
+            return OB.cart.add(item.maSach, qty).then(function () { return true; });
+        }).catch(function (err) {
+            if (err && err.status === 401) { throw err; }
+            return false;
+        });
+    }
+
+    $('ordersList').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-act="rebuy-order"]');
+        if (!btn || btn.disabled) { return; }
+        var st = findStoreOrder(btn.getAttribute('data-id'));
+        if (!st) { return; }
+        btn.disabled = true;
+        var inCart = {}, rebuyBooks = [];
+        OB.cart.get().then(function (cart) {
+            (cart.items || []).forEach(function (ci) { inCart[ci.maSach] = ci.soLuong; });
+            return (st.items || []).reduce(function (chain, item) {
+                return chain.then(function () {
+                    return rebuyItem(item, inCart).then(function (ok) { if (ok) { rebuyBooks.push(item.maSach); } });
+                });
+            }, Promise.resolve());
+        }).then(function () {
+            if (rebuyBooks.length) {
+                try { window.sessionStorage.setItem('ob_rebuy_books', JSON.stringify(rebuyBooks)); } catch (err) { }
+                Auth.navigate('/cart');
+                return;
+            }
+            $('orderRebuyMessage').textContent = 'Sách trong đơn hàng này hiện đã hết hàng.';
+            bootstrap.Modal.getOrCreateInstance($('orderRebuyModal')).show();
+            btn.disabled = false;
+        }).catch(function (err) {
+            btn.disabled = false;
+            if (Auth.handleAuthError(err, ROLE)) { return; }
+            OB.toast(err.message, 'danger', { duration: 5000 });
+        });
     });
 
     $('orderCancelReason').addEventListener('input', updateCancelCounter);
 
+    /* ---------- nơi nhận lại tiền (chỉ đơn chuyển khoản) ----------
+       Hệ thống đã biết tài khoản khách dùng để chuyển; khách có thể chọn hoàn về tài khoản khác (lưu qua
+       PUT /api/payment/orders/{maDH}/refund-account rồi mới gọi API hủy, API hủy giữ nguyên). */
+    var refundCtx = { prepaid: false, maDH: null, known: false, hasPriority: false, form: null, otherOpen: false, warned: false };
+
+    function orderOfStore(maDHCH) {
+        return allOrders.filter(function (o) {
+            return (o.storeOrders || []).some(function (s) { return s.maDHCH === maDHCH; });
+        })[0] || null;
+    }
+
+    function openRefundForm(open) {
+        refundCtx.otherOpen = open;
+        $('orderRefundForm').classList.toggle('d-none', !open);
+        $('orderRefundOther').classList.toggle('d-none', open);
+    }
+
+    function prepareRefundBox(maDHCH) {
+        var order = orderOfStore(maDHCH);
+        refundCtx = { prepaid: !!order && order.phuongThucTT === 'CHUYEN_KHOAN', maDH: order && order.maDH,
+            known: false, hasPriority: false, form: refundCtx.form, otherOpen: false, warned: false };
+        $('orderRefundWarn').classList.add('d-none');
+        $('orderRefundBox').classList.add('d-none');
+        if (!refundCtx.prepaid || !window.BookLoop.bankForm) { return; }
+
+        if (!refundCtx.form) {
+            refundCtx.form = OB.bankForm.create($('orderRefundForm'), { idPrefix: 'orderRefund' });
+            $('orderRefundOther').addEventListener('click', function () { openRefundForm(true); refundCtx.form.focus(); });
+        }
+        refundCtx.form.setValues({});
+        openRefundForm(false);
+        $('orderRefundKnown').textContent = 'Đang kiểm tra tài khoản nhận hoàn...';
+        $('orderRefundBox').classList.remove('d-none');
+
+        var maDH = refundCtx.maDH;
+        OB.request('GET', '/api/payment/orders/' + maDH + '/refund-account').then(function (info) {
+            if (refundCtx.maDH !== maDH || !info) { return; }
+            refundCtx.known = !!info.soTaiKhoanDaChuyenRutGon;
+            refundCtx.hasPriority = !!info.soTaiKhoanUuTien;
+            if (refundCtx.hasPriority) {
+                refundCtx.form.setValues({ maNganHang: info.maNganHangUuTien, soTaiKhoan: info.soTaiKhoanUuTien,
+                    tenChuTaiKhoan: info.tenChuTaiKhoanUuTien });
+                openRefundForm(true);
+                $('orderRefundKnown').textContent = 'Bạn đã chọn tài khoản nhận hoàn bên dưới. Có thể chỉnh sửa trước khi hủy.';
+            } else if (refundCtx.known) {
+                $('orderRefundKnown').textContent = 'Tiền sẽ hoàn về tài khoản đã chuyển: '
+                    + window.BookLoopBanks.name(info.maNganHangDaChuyen) + ' ' + info.soTaiKhoanDaChuyenRutGon
+                    + (info.tenNguoiChuyen ? ' – ' + info.tenNguoiChuyen : '');
+            } else {
+                $('orderRefundKnown').textContent = 'Hệ thống chưa biết tài khoản bạn đã dùng để chuyển. Hãy nhập tài khoản nhận hoàn.';
+                openRefundForm(true);
+            }
+        }, function () {
+            $('orderRefundKnown').textContent = 'Không kiểm tra được tài khoản nhận hoàn. Bạn vẫn có thể bổ sung sau ở mục Hoàn tiền của tôi.';
+        });
+    }
+
+    $('orderRefundBack').addEventListener('click', function () {
+        $('orderRefundWarn').classList.add('d-none');
+        openRefundForm(true);
+        if (refundCtx.form) { refundCtx.form.focus(); }
+    });
+
+    $('orderRefundAgree').addEventListener('click', function () {
+        refundCtx.warned = true;
+        $('orderRefundWarn').classList.add('d-none');
+        submitCancel();
+    });
+
     $('orderCancelForm').addEventListener('submit', function (e) {
         e.preventDefault();
+        submitCancel();
+    });
+
+    function submitCancel() {
         var reason = $('orderCancelReason').value.trim();
         if (reason.length < MIN_REASON) { cancelAlert('Lý do phải có ít nhất ' + MIN_REASON + ' ký tự.'); return; }
+
         var submit = $('orderCancelSubmit');
+        var saveAccount = Promise.resolve();
+        if (refundCtx.prepaid && refundCtx.form) {
+            var typed = refundCtx.otherOpen && !refundCtx.form.isEmpty();
+            if (typed) {
+                var invalid = refundCtx.form.validate();
+                if (invalid) { cancelAlert(invalid); return; }
+                saveAccount = function () {
+                    return OB.request('PUT', '/api/payment/orders/' + refundCtx.maDH + '/refund-account', refundCtx.form.getValues());
+                };
+            } else if (!refundCtx.known && !refundCtx.hasPriority && !refundCtx.warned) {
+                // Không có tài khoản nào: cảnh báo trước khi hủy.
+                $('orderRefundWarn').classList.remove('d-none');
+                return;
+            }
+        }
+        cancelAlert('');
         submit.disabled = true;
-        OB.request('POST', '/api/orders/store-orders/' + cancelTarget + '/cancel', { lyDo: reason })
+        Promise.resolve(typeof saveAccount === 'function' ? saveAccount() : null).then(function () {
+            return OB.request('POST', '/api/orders/store-orders/' + cancelTarget + '/cancel', { lyDo: reason });
+        })
             .then(function (updated) {
                 loadVersion++;
                 allOrders = allOrders.map(function (o) { return o.maDH === updated.maDH ? updated : o; });
@@ -285,10 +463,6 @@
                 cancelAlert(err.message);
             })
             .then(function () { submit.disabled = false; });
-    });
-
-    function hasActiveOrder() {
-        return flattenStoreOrders(allOrders).some(function (e) { return !T.isFinal(e.store.trangThaiDonHang); });
     }
 
     function load(silent) {
@@ -316,8 +490,8 @@
 
     drawTabs();
     load(false);
-    // Trạng thái do đơn vị vận chuyển cập nhật nên tự làm mới để khách thấy đơn tiến triển.
-    T.autoRefresh(function () { load(true); }, hasActiveOrder, 30000);
+    // Cửa hàng xác nhận / hủy / đơn vị vận chuyển cập nhật: máy chủ báo qua WebSocket nên danh sách đổi ngay.
+    T.liveRefresh(function () { load(true); });
 })();
 </script>
 </body>

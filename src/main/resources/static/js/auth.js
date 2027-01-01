@@ -1,14 +1,14 @@
 (function () {
   'use strict';
 
-  if (window.OldBook) { return; }
+  if (window.BookLoop) { return; }
 
-  var TOKEN_KEY = 'oldbook_token';
-  var NAME_KEY = 'oldbook_name';
-  var AVATAR_KEY = 'oldbook_avatar';
-  var ACCOUNTS_KEY = 'oldbook_accounts';
-  var PENDING_REGISTER_EMAIL_KEY = 'oldbook_pending_register_email';
-  var PENDING_REGISTER_SENT_AT_KEY = 'oldbook_pending_register_sent_at';
+  var TOKEN_KEY = 'bookloop_token';
+  var NAME_KEY = 'bookloop_name';
+  var AVATAR_KEY = 'bookloop_avatar';
+  var ACCOUNTS_KEY = 'bookloop_accounts';
+  var PENDING_REGISTER_EMAIL_KEY = 'bookloop_pending_register_email';
+  var PENDING_REGISTER_SENT_AT_KEY = 'bookloop_pending_register_sent_at';
   var ROLE_CUSTOMER = 'KHACH_HANG';
   var ROLE_SELLER = 'CHU_CUA_HANG';
   var ACCOUNT_ACTIVE = 'HOAT_DONG';
@@ -23,7 +23,8 @@
 
   var ROLE_HOME_URLS = {
     CHU_CUA_HANG: '/store/books',
-    QUAN_LY: '/store-moderation',
+    DON_VI_VAN_CHUYEN: '/shipping',
+    QUAN_LY: '/management',
     QUAN_TRI_VIEN: '/admin/dashboard'
   };
 
@@ -613,7 +614,7 @@
     }
   }
 
-  window.OldBook = {
+  window.BookLoop = {
     auth: Auth,
     request: request,
     ApiError: ApiError,

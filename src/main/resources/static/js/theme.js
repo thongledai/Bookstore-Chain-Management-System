@@ -8,10 +8,10 @@
 (function () {
   'use strict';
 
-  // Không tạo window.OldBook ở đây: auth.js coi biến đó là dấu hiệu "đã chạy rồi" và sẽ bỏ qua.
-  if (window.OldBookTheme) { return; }
+  // Không tạo window.BookLoop ở đây: auth.js coi biến đó là dấu hiệu "đã chạy rồi" và sẽ bỏ qua.
+  if (window.BookLoopTheme) { return; }
 
-  var STORAGE_KEY = 'oldbook_theme';
+  var STORAGE_KEY = 'bookloop_theme';
   var DEFAULT_THEME = 'default';
   var DARK_THEME = 'dark';
   var THEMES = [DEFAULT_THEME, DARK_THEME, 'magazine'];
@@ -90,7 +90,7 @@
     if (event.key === STORAGE_KEY) { apply(read()); }
   });
 
-  window.OldBookTheme = {
+  window.BookLoopTheme = {
     themes: THEMES.slice(),
     get: function () { return current; },
     set: set

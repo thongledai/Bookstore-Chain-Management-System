@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   var form = document.getElementById('storeRegisterForm');
   if (!OB || !form) { return; }
 
@@ -20,14 +20,19 @@
   var PHONE_PATTERN = /^0\d{9,10}$/;
 
   var fields = {
+    name: document.getElementById('registerStoreName'),
     phone: document.getElementById('registerStorePhone'),
     province: document.getElementById('registerStoreProvince'),
     ward: document.getElementById('registerStoreWard'),
     address: document.getElementById('registerStoreAddress'),
-    description: document.getElementById('registerStoreDescription')
+    description: document.getElementById('registerStoreDescription'),
+    bank: document.getElementById('registerBank'),
+    bankAccount: document.getElementById('registerBankAccount'),
+    bankOwner: document.getElementById('registerBankOwner')
   };
-  // Tên cửa hàng không nhập: máy chủ tự đặt "Oldbook chi nhánh N" khi tạo.
   var locationPicker = OB.locations.attach(fields.province, fields.ward);
+  var ACCOUNT_PATTERN = /^[0-9A-Za-z]{4,30}$/;
+  window.BookLoopBanks.fill(fields.bank, '');
   var button = document.getElementById('registerBtn');
   var errorBox = document.getElementById('registerError');
 
@@ -91,15 +96,25 @@
   }
 
   function validate() {
+    var name = fields.name.value.trim().replace(/\s+/g, ' ');
     var phone = fields.phone.value.replace(/\s+/g, '');
     var address = fields.address.value.trim();
     var place = locationPicker.value();
 
+    setFieldError(fields.name, !name ? 'Nhập tên cửa hàng.' : (name.length < 3 ? 'Tên cửa hàng phải từ 3 ký tự.' : ''));
     setFieldError(fields.phone, !phone ? 'Nhập số điện thoại.'
       : (PHONE_PATTERN.test(phone) ? '' : 'Số điện thoại bắt đầu bằng 0 và gồm 10-11 chữ số.'));
     setFieldError(fields.province, place.maTinh ? '' : 'Chọn tỉnh/thành phố.');
     setFieldError(fields.ward, place.maXa ? '' : 'Chọn phường/xã.');
     setFieldError(fields.address, address ? '' : 'Nhập số nhà, tên đường.');
+
+    var bank = fields.bank.value;
+    var bankAccount = fields.bankAccount.value.trim();
+    var bankOwner = fields.bankOwner.value.trim();
+    setFieldError(fields.bank, bank ? '' : 'Chọn ngân hàng.');
+    setFieldError(fields.bankAccount, !bankAccount ? 'Nhập số tài khoản.'
+      : (ACCOUNT_PATTERN.test(bankAccount) ? '' : 'Số tài khoản chỉ gồm chữ và số, từ 4 đến 30 ký tự.'));
+    setFieldError(fields.bankOwner, bankOwner ? '' : 'Nhập tên chủ tài khoản.');
 
     var firstInvalid = form.querySelector('.is-invalid');
     if (firstInvalid) {
@@ -108,11 +123,15 @@
     }
 
     return {
+      tenCuaHang: name,
       soDienThoaiCH: phone,
       maTinh: place.maTinh,
       maXa: place.maXa,
       diaChiChiTiet: address,
-      moTa: fields.description.value.trim() || null
+      moTa: fields.description.value.trim() || null,
+      maNganHang: bank,
+      soTaiKhoan: bankAccount,
+      tenChuTaiKhoan: bankOwner
     };
   }
 
@@ -130,14 +149,14 @@
 
     setBusy(true);
     OB.request('POST', '/api/store/register', body).then(function (result) {
-      var branchName = result && result.cuaHang && result.cuaHang.tenCuaHang;
-      if (branchName) {
-        OB.toast('Đã gửi đăng ký ' + branchName + '. Chi nhánh đang chờ quản lý duyệt.', 'success');
+      var storeName = result && result.cuaHang && result.cuaHang.tenCuaHang;
+      if (storeName) {
+        OB.toast('Đã gửi đăng ký ' + storeName + '. Cửa hàng đang chờ quản lý duyệt.', 'success');
       }
       // Gian hàng đã được tạo; từ đây lỗi chỉ còn là không tự chuyển được tài khoản.
       return Auth.switchAccount(result.maTK).catch(function () {
         Auth.loadProfileName();
-        $('alreadySellerText').textContent = 'Đã gửi đăng ký' + (branchName ? ' ' + branchName : ' gian hàng')
+        $('alreadySellerText').textContent = 'Đã gửi đăng ký' + (storeName ? ' ' + storeName : ' gian hàng')
           + '. Chưa tự chuyển được tài khoản, hãy bấm nút bên dưới để chuyển.';
         showPanel('alreadySellerPanel');
       });
@@ -148,10 +167,10 @@
     });
   });
 
-  ['phone', 'address'].forEach(function (key) {
+  ['name', 'phone', 'address', 'bankAccount', 'bankOwner'].forEach(function (key) {
     fields[key].addEventListener('input', function () { setFieldError(fields[key], ''); });
   });
-  ['province', 'ward'].forEach(function (key) {
+  ['province', 'ward', 'bank'].forEach(function (key) {
     fields[key].addEventListener('change', function () { setFieldError(fields[key], ''); });
   });
   locationPicker.ready.catch(function (err) {

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   var drawer = document.getElementById('cartDrawer');
   if (!OB || !OB.cart || !drawer) { return; }
 

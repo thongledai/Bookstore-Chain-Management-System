@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   if (!OB || !document.getElementById('carriersPage')) { return; }
 
   var Auth = OB.auth;
@@ -20,6 +20,7 @@
   var editing = null;
   var selectedStatus = null;
   var selectedDetail = null;
+  var selectedLink = null;
   var filters = { tuKhoa: '', trangThai: '' };
   var modalOpen = {};
   var afterHide = {};
@@ -114,13 +115,13 @@
       '<td><div class="fw-semibold text-break">' + esc(carrier.tenDonVi) + '</div>' +
         '<div class="small text-muted text-break">' + (carrier.nguoiLienHe ? esc(carrier.nguoiLienHe) : 'Chưa có người liên hệ') + '</div></td>' +
       '<td class="small">' + (contact.length ? contact.join('') : '<span class="text-muted">—</span>') + '</td>' +
-      '<td><div>' + esc(OB.formatMoney(carrier.phiVanChuyen)) + '</div><div class="small text-muted">' + esc(carrier.thoiGianGiaoDuKien) + ' ngày</div></td>' +
+      '<td><div>' + esc(OB.formatMoney(carrier.phiVanChuyen)) + '</div></td>' +
       '<td><div>' + esc(carrier.soVanDonDangXuLy || 0) + ' đang xử lý</div><div class="small text-muted">' + esc(carrier.soVanDon || 0) + ' tổng</div></td>' +
       '<td>' + statusBadge(carrier) + '</td>' +
       '<td class="text-end"><div class="d-flex flex-wrap justify-content-end gap-1">' +
         '<button type="button" class="btn btn-outline-secondary btn-sm" data-carrier-action="detail" data-carrier-control>Xem</button>' +
         '<button type="button" class="btn btn-outline-secondary btn-sm" data-carrier-action="edit" data-carrier-control>Cập nhật</button>' +
-        '<button type="button" class="btn btn-outline-brown btn-sm" data-carrier-action="link" data-carrier-control title="Đường link cho đối tác"><i class="bi bi-link-45deg" aria-hidden="true"></i> Link</button>' +
+        '<button type="button" class="btn btn-outline-brown btn-sm" data-carrier-action="link" data-carrier-control title="Đường link cho đối tác"><i class="bi bi-link-45deg" aria-hidden="true"></i> Tài khoản &amp; link</button>' +
         '<button type="button" class="btn ' + (active ? 'btn-outline-danger' : 'btn-accent') + ' btn-sm" data-carrier-action="status" data-carrier-control>' +
           (active ? 'Tạm dừng' : 'Kích hoạt') + '</button>' +
       '</div></td></tr>';
@@ -191,7 +192,6 @@
     $('carrierCode').value = c.maCode || '';
     $('carrierName').value = c.tenDonVi || '';
     $('carrierFee').value = blank(c.phiVanChuyen) ? '' : c.phiVanChuyen;
-    $('carrierDays').value = blank(c.thoiGianGiaoDuKien) ? '' : c.thoiGianGiaoDuKien;
     $('carrierContact').value = c.nguoiLienHe || '';
     $('carrierPhone').value = c.soDienThoai || '';
     $('carrierEmail').value = c.email || '';
@@ -217,7 +217,6 @@
     return {
       tenDonVi: trimmed('carrierName'),
       phiVanChuyen: numberValue('carrierFee'),
-      thoiGianGiaoDuKien: numberValue('carrierDays'),
       nguoiLienHe: optional('carrierContact'),
       soDienThoai: optional('carrierPhone'),
       email: optional('carrierEmail'),
@@ -233,7 +232,6 @@
     text('detailCode', carrier.maCode);
     text('detailName', carrier.tenDonVi);
     text('detailFee', OB.formatMoney(carrier.phiVanChuyen));
-    text('detailDays', blank(carrier.thoiGianGiaoDuKien) ? null : carrier.thoiGianGiaoDuKien + ' ngày');
     $('detailStatus').innerHTML = statusBadge(carrier);
     text('detailPauseReason', isActive(carrier) ? null : carrier.lyDoTamDung);
     text('detailStatusAt', formatDate(carrier.ngayCapNhatTrangThai));
@@ -256,17 +254,53 @@
   }
 
   function mailtoHref(carrier, pageUrl, apiUrl) {
-    var subject = 'OldBook - Đường link làm việc cho ' + carrier.tenDonVi;
+    var subject = 'BookLoop - Đường link làm việc cho ' + carrier.tenDonVi;
     var body = 'Xin chào ' + (carrier.nguoiLienHe || carrier.tenDonVi) + ',\n\n' +
-      'OldBook Marketplace gửi quý đối tác đường link để tiếp nhận và cập nhật trạng thái đơn hàng:\n' +
+      'BookLoop Marketplace gửi quý đối tác đường link để tiếp nhận và cập nhật trạng thái đơn hàng:\n' +
       pageUrl + '\n\n' +
       'Địa chỉ API dành cho hệ thống của quý đối tác:\n' + apiUrl + '\n\n' +
       'Mã đơn vị: ' + carrier.maCode + '\n' +
-      'Vui lòng không chia sẻ đường link này cho bên thứ ba.\n\nTrân trọng,\nOldBook Marketplace';
+      'Đăng nhập bằng tài khoản đã được cấp. Vui lòng không chia sẻ tài khoản cho bên thứ ba.\n\nTrân trọng,\nBookLoop Marketplace';
     return 'mailto:' + encodeURIComponent(carrier.email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 
+  function loadAccounts(code) {
+    $('carrierAccountsList').textContent = 'Đang tải...';
+    OB.request('GET', BASE + '/' + encodeURIComponent(code) + '/accounts').then(function (list) {
+      if (!selectedLink || selectedLink.maCode !== code) { return; }
+      $('carrierAccountsList').innerHTML = (list || []).map(function (a) {
+        return '<div class="d-flex justify-content-between gap-2 border-bottom py-1"><span class="text-break">' + esc(a.hoTen) + ' · ' + esc(a.email) + '</span>' +
+          '<span class="text-muted text-nowrap">' + (a.trangThai === 'HOAT_DONG' ? 'Hoạt động' : 'Bị khóa') + '</span></div>';
+      }).join('') || '<span class="text-danger">Chưa có tài khoản nào. Đối tác chưa thể đăng nhập.</span>';
+    }).catch(function (err) {
+      if (!handleAuthError(err)) { $('carrierAccountsList').textContent = err.message; }
+    });
+  }
+
+  function createAccount(event) {
+    event.preventDefault();
+    var form = this;
+    if (busy || !selectedLink || !form.reportValidity()) { return; }
+    var code = selectedLink.maCode;
+    busy = true;
+    hide('carrierAccountError');
+    form.querySelector('[type="submit"]').disabled = true;
+    OB.request('POST', BASE + '/' + encodeURIComponent(code) + '/accounts', {
+      hoTen: trimmed('carrierAccountName'), email: trimmed('carrierAccountEmail'), matKhau: $('carrierAccountPassword').value
+    }).then(function () {
+      form.reset();
+      OB.toast('Đã cấp tài khoản cho ' + code + '.', 'success');
+      loadAccounts(code);
+    }).catch(function (err) {
+      if (!handleAuthError(err)) { error('carrierAccountError', err.message); }
+    }).then(function () { busy = false; form.querySelector('[type="submit"]').disabled = false; });
+  }
+
   function showLink(carrier) {
+    selectedLink = carrier;
+    hide('carrierAccountError');
+    $('carrierAccountForm').reset();
+    loadAccounts(carrier.maCode);
     var pageUrl = absolute(carrier.duongDanTrangDayDu, carrier.duongDanTrang);
     var apiUrl = absolute(carrier.duongDanApiDayDu, carrier.duongDanApi);
     var active = isActive(carrier);
@@ -416,7 +450,7 @@
       body.maCode = trimmed('carrierCode').toUpperCase();
       mutate(this, 'carrierFormError', 'carrierFormModal', function () {
         return OB.request('POST', BASE, body);
-      }, 'Đã thêm đơn vị vận chuyển. Hãy gửi đường link cho đối tác.', function (created) {
+      }, 'Đã thêm đơn vị vận chuyển. Hãy cấp tài khoản cho đối tác.', function (created) {
         if (created && created.maCode) { showLink(find(created.maCode) || created); }
       });
     });
@@ -435,6 +469,7 @@
     });
 
     $('carrierPauseReason').addEventListener('input', updateReasonCount);
+    $('carrierAccountForm').addEventListener('submit', createAccount);
 
     var copyButtons = document.querySelectorAll('#carrierLinkModal [data-copy-target]');
     for (var i = 0; i < copyButtons.length; i++) {

@@ -6,7 +6,7 @@
 (function () {
     'use strict';
 
-    var OB = window.OldBook;
+    var OB = window.BookLoop;
     if (!OB || window.AdminUI) {
         return;
     }

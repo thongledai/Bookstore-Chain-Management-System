@@ -3,7 +3,7 @@
     'use strict';
 
 
-    var OB = window.OldBook;
+    var OB = window.BookLoop;
 
     if (!OB) {
         return;
@@ -1947,7 +1947,7 @@
 
 
         link.download =
-            'oldbook-audit-logs-' +
+            'bookloop-audit-logs-' +
             new Date()
                 .toISOString()
                 .slice(

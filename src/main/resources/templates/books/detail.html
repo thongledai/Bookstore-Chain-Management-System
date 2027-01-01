@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="|${book.tenSach} - OldBook|">Chi tiết sách - OldBook</title>
+    <title th:text="|${book.tenSach} - BookLoop|">Chi tiết sách - BookLoop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/posts.css}" rel="stylesheet">
+    <link th:href="@{/css/membership.css}" rel="stylesheet">
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
@@ -22,12 +24,38 @@
 
     <article class="panel p-4" th:with="hasCover=${book.hinhAnhUrl != null and (#strings.startsWith(#strings.toLowerCase(book.hinhAnhUrl), 'http://') or #strings.startsWith(#strings.toLowerCase(book.hinhAnhUrl), 'https://') or (#strings.startsWith(book.hinhAnhUrl, '/') and !#strings.startsWith(book.hinhAnhUrl, '//')))}">
         <div class="row g-4">
-            <div class="col-md-4 col-lg-3">
+            <div class="col-md-4 col-lg-3" data-book-gallery>
                 <img th:if="${hasCover}" th:src="${book.hinhAnhUrl}" th:alt="${book.tenSach}"
-                     class="big-cover detail-cover-image">
+                     class="big-cover detail-cover-image" data-gallery-main>
                 <div th:unless="${hasCover}" class="big-cover cover" th:classappend="|c${book.maSach % 6}|">
                     <span class="cover-title fs-4" th:text="${book.tenSach}">Tên sách</span>
                 </div>
+                <div class="d-flex align-items-center gap-2 mt-2" th:if="${hasCover and book.hinhAnhUrls != null and !book.hinhAnhUrls.isEmpty()}">
+                    <button type="button" class="btn btn-sm rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center p-0"
+                            style="width:2rem;height:2rem;background:transparent;border:1px solid var(--cta);color:var(--cta)"
+                            data-gallery-prev aria-label="Ảnh trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                    <div class="d-flex flex-nowrap gap-2 flex-grow-1 overflow-auto py-1 px-1" style="min-width:0;scrollbar-width:none">
+                        <button type="button" class="p-0 border bg-transparent overflow-hidden flex-shrink-0"
+                                style="width:56px;height:72px" data-gallery-thumb
+                                th:attr="data-gallery-src=${book.hinhAnhUrl}" aria-label="Xem ảnh bìa">
+                            <img th:src="${book.hinhAnhUrl}" alt="" style="width:100%;height:100%;object-fit:cover">
+                        </button>
+                        <th:block th:each="imageUrl, stat : ${book.hinhAnhUrls}">
+                            <button type="button" class="p-0 border bg-transparent overflow-hidden flex-shrink-0"
+                                    style="width:56px;height:72px" data-gallery-thumb
+                                    th:attr="data-gallery-src=${imageUrl},aria-label=|Xem ảnh ${stat.count}|">
+                                <img th:src="${imageUrl}" alt="" style="width:100%;height:100%;object-fit:cover">
+                            </button>
+                        </th:block>
+                    </div>
+                    <button type="button" class="btn btn-sm rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center p-0"
+                            style="width:2rem;height:2rem;background:transparent;border:1px solid var(--cta);color:var(--cta)"
+                            data-gallery-next aria-label="Ảnh sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                </div>
+                <section id="bookVideos" class="book-videos d-none" aria-labelledby="bookVideosTitle">
+                    <h2 id="bookVideosTitle">Video về cuốn này</h2>
+                    <div class="book-video-row"></div>
+                </section>
             </div>
             <div class="col-md-8 col-lg-9">
                 <h1 class="h3 fw-bold" th:text="${book.tenSach}">Tên sách</h1>
@@ -37,27 +65,32 @@
                     <a th:href="@{/books/search(maCH=${book.maCH})}" th:text="${book.tenCuaHang}">Cửa hàng</a>
                 </p>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span th:if="${book.doMoiPercent != null}" class="condition-badge"
-                          th:text="|✓ Tình trạng ${#numbers.formatDecimal(book.doMoiPercent, 1, 'POINT', 0, 'COMMA')}% mới|">Tình trạng sách</span>
-                    <a href="#customerReviews" class="small" th:text="|${reviews != null ? reviews.size() : 0} đánh giá từ khách hàng|">Đánh giá từ khách hàng</a>
+                    <a href="#customerReviews" class="small" th:text="|${reviews.totalElements} đánh giá từ khách hàng|">Đánh giá từ khách hàng</a>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" role="group" aria-label="Nhãn sách"
+                     th:if="${!#lists.isEmpty(book.nhanMucDich) or book.nhanTrinhDo != null}">
+                    <span class="small text-muted">Nhãn:</span>
+                    <span class="post-tag" th:each="nhan : ${book.nhanMucDich}" th:text="${nhan}">Mục đích</span>
+                    <span class="post-tag" th:if="${book.nhanTrinhDo != null}" th:text="${book.nhanTrinhDo}">Độ khó</span>
                 </div>
                 <hr>
                 <p class="mb-1" th:if="${book.giaBia != null}">Giá bìa:
                     <s class="text-muted" th:text="|${#numbers.formatDecimal(book.giaBia, 1, 'POINT', 0, 'COMMA')} đ|">0 đ</s>
                 </p>
                 <p class="mb-3">Giá bán:
-                    <strong class="price fs-4" th:if="${book.giaBanCu != null}"
-                            th:text="|${#numbers.formatDecimal(book.giaBanCu, 1, 'POINT', 0, 'COMMA')} đ|">0 đ</strong>
-                    <span class="text-muted" th:unless="${book.giaBanCu != null}">Chưa cập nhật</span>
+                    <strong class="price fs-4" th:if="${book.giaBan != null}"
+                            th:text="|${#numbers.formatDecimal(book.giaBan, 1, 'POINT', 0, 'COMMA')} đ|">0 đ</strong>
+                    <span class="text-muted" th:unless="${book.giaBan != null}">Chưa cập nhật</span>
                 </p>
                 <dl class="row mb-0">
                     <dt class="col-sm-4">Nhà xuất bản</dt><dd class="col-sm-8" th:text="${book.nhaXuatBan}"></dd>
                     <dt class="col-sm-4">Năm xuất bản</dt><dd class="col-sm-8" th:text="${book.namXuatBan}"></dd>
-                    <dt class="col-sm-4">Tình trạng sách</dt><dd class="col-sm-8" th:text="${book.tinhTrangVatLy}"></dd>
+                    <dt class="col-sm-4" th:if="${book.soTrang != null}">Số trang</dt><dd class="col-sm-8" th:if="${book.soTrang != null}" th:text="${book.soTrang}"></dd>
                     <dt class="col-sm-4">Tồn kho</dt><dd class="col-sm-8" th:text="${book.soLuongTon != null and book.soLuongTon > 0 ? book.soLuongTon + ' cuốn' : 'Hết hàng'}"></dd>
                 </dl>
+                <div id="bookHold" class="book-hold d-none" th:attr="data-ma-sach=${book.maSach},data-ton=${book.soLuongTon != null ? book.soLuongTon : 0}"></div>
                 <div class="d-flex flex-wrap gap-2 mt-3">
-                    <button th:if="${book.soLuongTon != null and book.soLuongTon > 0 and book.giaBanCu != null}"
+                    <button th:if="${book.soLuongTon != null and book.soLuongTon > 0 and book.giaBan != null}"
                             type="button" class="btn btn-accent btn-lg"
                             data-add-to-cart data-requires-login data-so-luong="1"
                             th:attr="data-ma-sach=${book.maSach}">
@@ -67,7 +100,7 @@
                             type="button" class="btn btn-outline-secondary btn-lg" disabled>Hết hàng</button>
                     <button id="buyNowButton" type="button" class="btn btn-outline-brown btn-lg"
                             data-add-to-cart data-buy-now data-requires-login data-so-luong="1"
-                            th:disabled="${book.soLuongTon == null or book.soLuongTon <= 0 or book.giaBanCu == null}"
+                            th:disabled="${book.soLuongTon == null or book.soLuongTon <= 0 or book.giaBan == null}"
                             th:attr="data-ma-sach=${book.maSach}">
                         <i class="bi bi-bag-check me-1" aria-hidden="true"></i>Mua ngay
                     </button>
@@ -85,12 +118,17 @@
         </div>
     </article>
 
+    <section id="bookPeeks" class="d-none" aria-labelledby="bookPeeksTitle">
+        <div class="section-title"><h2 id="bookPeeksTitle">Lật thử sách</h2></div>
+        <div class="peek-row book-peeks" tabindex="0" role="group" aria-label="Các bài lật thử, cuộn ngang để xem thêm"></div>
+    </section>
+
     <section id="customerReviews" aria-labelledby="customerReviewsTitle">
         <div class="section-title"><h2 id="customerReviewsTitle">Đánh giá từ khách hàng</h2></div>
         <p class="small text-muted">Bạn đã nhận sách? <a th:href="@{/orders}">Đến đơn hàng của tôi</a> để đánh giá và bình luận sau khi đơn hàng được giao thành công.</p>
         <div class="panel">
-            <p th:if="${#lists.isEmpty(reviews)}" class="text-muted text-center py-3 mb-0">Chưa có đánh giá nào cho sách này.</p>
-            <article th:each="review, status : ${reviews}" class="review-card" th:classappend="${status.last} ? 'mb-0'">
+            <p th:if="${#lists.isEmpty(reviews.content)}" class="text-muted text-center py-3 mb-0">Chưa có đánh giá nào cho sách này.</p>
+            <article th:each="review, status : ${reviews.content}" class="review-card" th:classappend="${status.last} ? 'mb-0'">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <strong th:text="${review.hoTen}">Khách hàng</strong>
                     <span class="rating-stars" role="img" th:attr="aria-label=|${review.soSao} trên 5 sao|">
@@ -115,6 +153,19 @@
                 </div>
             </article>
         </div>
+        <nav th:if="${reviews.totalPages > 1}" class="mt-3" aria-label="Phân trang đánh giá">
+            <ul class="pagination justify-content-center align-items-center mb-0">
+                <li class="page-item" th:classappend="${reviews.page == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/books/{maSach}#customerReviews(maSach=${book.maSach},page=${reviews.page - 1})}"
+                       th:attr="aria-disabled=${reviews.page == 0},tabindex=${reviews.page == 0 ? -1 : null}">Trước</a>
+                </li>
+                <li class="page-item disabled"><span class="page-link" th:text="|Trang ${reviews.page + 1} / ${reviews.totalPages}|"></span></li>
+                <li class="page-item" th:classappend="${reviews.page + 1 >= reviews.totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/books/{maSach}#customerReviews(maSach=${book.maSach},page=${reviews.page + 1})}"
+                       th:attr="aria-disabled=${reviews.page + 1 >= reviews.totalPages},tabindex=${reviews.page + 1 >= reviews.totalPages ? -1 : null}">Sau</a>
+                </li>
+            </ul>
+        </nav>
     </section>
 
     <section aria-labelledby="relatedBooksTitle">
@@ -132,22 +183,20 @@
                         <span th:unless="${hasCover}" class="cover-title" th:text="${b.tenSach}">Tên sách</span>
                     </a>
                     <div class="book-info">
-                        <span th:if="${b.doMoiPercent != null}" class="condition-badge align-self-start mb-2"
-                              th:text="|✓ ${#numbers.formatDecimal(b.doMoiPercent, 1, 'POINT', 0, 'COMMA')}% mới|">Tình trạng sách</span>
                         <h3 class="book-title"><a th:href="@{/books/{id}(id=${b.maSach})}" th:text="${b.tenSach}">Tên sách</a></h3>
                         <p class="book-author" th:text="|Tác giả: ${b.tacGia != null ? b.tacGia : 'Chưa cập nhật'}|">Tác giả</p>
                         <p class="shop-line mb-1"><i class="bi bi-shop me-1" aria-hidden="true"></i><span th:text="${b.tenCuaHang}">Cửa hàng</span></p>
                         <p class="price-line" th:if="${b.giaBia != null}">Giá bìa: <s th:text="|${#numbers.formatDecimal(b.giaBia, 1, 'POINT', 0, 'COMMA')} đ|">0 đ</s></p>
                         <p class="price-line mb-2">Giá bán:
-                            <strong class="price" th:if="${b.giaBanCu != null}" th:text="|${#numbers.formatDecimal(b.giaBanCu, 1, 'POINT', 0, 'COMMA')} đ|">0 đ</strong>
-                            <span th:unless="${b.giaBanCu != null}">Chưa cập nhật</span>
+                            <strong class="price" th:if="${b.giaBan != null}" th:text="|${#numbers.formatDecimal(b.giaBan, 1, 'POINT', 0, 'COMMA')} đ|">0 đ</strong>
+                            <span th:unless="${b.giaBan != null}">Chưa cập nhật</span>
                         </p>
-                        <button th:if="${b.soLuongTon != null and b.soLuongTon > 0 and b.giaBanCu != null}"
+                        <button th:if="${b.soLuongTon != null and b.soLuongTon > 0 and b.giaBan != null}"
                                 type="button" class="btn btn-accent btn-sm w-100" data-add-to-cart data-requires-login data-so-luong="1"
                                 th:attr="data-ma-sach=${b.maSach}">
                             <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm vào giỏ
                         </button>
-                        <a th:unless="${b.soLuongTon != null and b.soLuongTon > 0 and b.giaBanCu != null}"
+                        <a th:unless="${b.soLuongTon != null and b.soLuongTon > 0 and b.giaBan != null}"
                            th:href="@{/books/{id}(id=${b.maSach})}" class="btn btn-outline-brown btn-sm w-100">Xem chi tiết</a>
                         <span th:if="${b.soLuongTon == null or b.soLuongTon <= 0}" class="small text-muted mt-2">Hết hàng</span>
                     </div>
@@ -157,5 +206,9 @@
     </section>
 </main>
 <div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/book-gallery.js}"></script>
+<script th:src="@{/js/posts.js}"></script>
+<script th:src="@{/js/book-posts.js}"></script>
+<script th:src="@{/js/book-hold.js}"></script>
 </body>
 </html>

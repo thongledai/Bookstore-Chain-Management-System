@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div class="dropdown" data-theme-picker th:fragment="theme">
+          <button
+              type="button"
+              class="header-icon-btn"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="Đổi giao diện"
+              title="Đổi giao diện">
+            <i class="bi bi-palette"></i>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end theme-menu">
+            <li>
+              <button type="button" class="dropdown-item theme-option" role="menuitemradio" aria-checked="true" data-theme-option="default">
+                <span class="theme-swatch theme-swatch-default" aria-hidden="true"></span>
+                Mặc định
+                <i class="bi bi-check2 theme-check" aria-hidden="true"></i>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dropdown-item theme-option" role="menuitemradio" aria-checked="false" data-theme-option="dark">
+                <span class="theme-swatch theme-swatch-dark" aria-hidden="true"></span>
+                Tối
+                <i class="bi bi-check2 theme-check" aria-hidden="true"></i>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dropdown-item theme-option" role="menuitemradio" aria-checked="false" data-theme-option="magazine">
+                <span class="theme-swatch theme-swatch-magazine" aria-hidden="true"></span>
+                Tạp chí
+                <i class="bi bi-check2 theme-check" aria-hidden="true"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+<div th:fragment="notify" class="dropdown d-none" data-auth="user" data-notify>
+          <button
+              type="button"
+              class="header-icon-btn"
+              data-bs-toggle="dropdown"
+              data-bs-auto-close="outside"
+              aria-expanded="false"
+              aria-label="Thông báo"
+              title="Thông báo"
+              data-notify-bell>
+            <i class="bi bi-bell"></i>
+            <span class="header-badge d-none" data-notify-badge>0</span>
+          </button>
+
+          <div class="dropdown-menu dropdown-menu-end notify-panel">
+            <div class="notify-head">
+              <span class="notify-title">Thông báo</span>
+              <button type="button" class="notify-read-all" data-notify-read-all disabled>
+                Đánh dấu tất cả đã đọc
+              </button>
+            </div>
+            <div class="notify-list" data-notify-list></div>
+            <button type="button" class="notify-more d-none" data-notify-more>Xem thêm</button>
+          </div>
+        </div>
+
+<div th:fragment="account" class="dropdown d-none" data-auth="user">
+
+          <button
+              class="account-dropdown-btn"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+
+            <span class="header-avatar">
+
+              <img
+                  src=""
+                  alt="Ảnh đại diện"
+                  data-user-avatar
+                  class="header-avatar-img d-none">
+
+              <span
+                  class="header-avatar-placeholder"
+                  data-user-avatar-placeholder>
+                <i class="bi bi-person-fill"></i>
+              </span>
+
+            </span>
+
+            <div class="header-account-label d-flex flex-column align-items-start">
+              <span class="header-user-name lh-sm fw-semibold" data-user-name>Tài khoản</span>
+              <small class="header-user-role lh-sm" data-user-role></small>
+            </div>
+
+            <i class="bi bi-chevron-down account-arrow"></i>
+
+          </button>
+
+
+          <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
+
+            <li class="d-none" data-roles="QUAN_TRI_VIEN">
+              <a class="dropdown-item" th:href="@{/admin/dashboard}" data-requires-login>
+                <i class="bi bi-speedometer2 me-2"></i>Về trang quản trị
+              </a>
+            </li>
+            <li class="d-none" data-roles="CHU_CUA_HANG">
+              <a class="dropdown-item" th:href="@{/store/books}" data-requires-login>
+                <i class="bi bi-shop me-2"></i>Cửa hàng của tôi
+              </a>
+            </li>
+            <li class="d-none" data-roles="QUAN_LY,QUAN_TRI_VIEN">
+              <a class="dropdown-item" th:href="@{/management}" data-requires-login>
+                <i class="bi bi-speedometer2 me-2"></i>Về cổng quản lý
+              </a>
+            </li>
+
+            <li>
+              <a class="dropdown-item" th:href="@{/profile}">
+                <i class="bi bi-person-circle me-2"></i>
+                Hồ sơ
+              </a>
+            </li>
+
+            <li class="d-none" data-role="CHU_CUA_HANG">
+              <a class="dropdown-item" th:href="@{/store/orders}">
+                <i class="bi bi-shop me-2"></i>
+                Đơn hàng cửa hàng
+              </a>
+            </li>
+            <li class="d-none" data-roles="CHU_CUA_HANG">
+              <a class="dropdown-item" th:href="@{/store/vouchers}" data-requires-login>
+                <i class="bi bi-ticket-perforated me-2"></i>Quản lý Voucher
+              </a>
+            </li>
+            <li class="d-none" data-roles="CHU_CUA_HANG">
+              <a class="dropdown-item" th:href="@{/store/posts}" data-requires-login>
+                <i class="bi bi-camera-video me-2"></i>Bài đăng và video
+              </a>
+            </li>
+
+            <li class="d-none" data-roles="KHACH_HANG">
+              <a class="dropdown-item" th:href="@{/orders}">
+                <i class="bi bi-box-seam me-2"></i>
+                Đơn hàng của tôi
+              </a>
+            </li>
+
+            <li class="d-none" data-roles="KHACH_HANG">
+              <a class="dropdown-item" th:href="@{/hoi-vien}">
+                <i class="bi bi-gem me-2"></i>
+                Hội viên
+              </a>
+            </li>
+
+            <li class="d-none" data-roles="KHACH_HANG">
+              <a class="dropdown-item" th:href="@{/wishlist}">
+                <i class="bi bi-heart me-2"></i>
+                Sách yêu thích
+              </a>
+            </li>
+
+            <li class="d-none" data-roles="KHACH_HANG">
+              <a class="dropdown-item" th:href="@{/payment/refunds}">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                Hoàn tiền của tôi
+              </a>
+            </li>
+
+            <li>
+              <a class="dropdown-item" th:href="@{/change-password}">
+                <i class="bi bi-key me-2"></i>
+                Đổi mật khẩu
+              </a>
+            </li>
+
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+
+            <li class="d-none" data-seller-cta>
+              <a class="dropdown-item account-seller-cta" th:href="@{/store/register}">
+                <i class="bi bi-shop-window me-2"></i>
+                Đăng ký gian hàng
+              </a>
+            </li>
+
+            <li class="d-none" data-switch-to="KHACH_HANG">
+              <a href="#" class="dropdown-item">
+                <i class="bi bi-bag me-2"></i>Chuyển sang Khách hàng
+              </a>
+            </li>
+            <li class="d-none" data-switch-to="CHU_CUA_HANG">
+              <a href="#" class="dropdown-item">
+                <i class="bi bi-shop me-2"></i>Chuyển sang Chủ cửa hàng
+              </a>
+            </li>
+            <li class="d-none" data-switch-to="QUAN_LY">
+              <a href="#" class="dropdown-item">
+                <i class="bi bi-clipboard-check me-2"></i>Chuyển sang Quản lý
+              </a>
+            </li>
+            <li class="d-none" data-switch-to="QUAN_TRI_VIEN">
+              <a href="#" class="dropdown-item">
+                <i class="bi bi-shield-lock me-2"></i>Chuyển sang Quản trị viên
+              </a>
+            </li>
+
+            <li>
+              <a
+                  href="#"
+                  class="dropdown-item account-logout"
+                  data-action="logout">
+                <i class="bi bi-box-arrow-right me-2"></i>
+                Đăng xuất
+              </a>
+            </li>
+
+          </ul>
+
+        </div>
+
+</body>
+</html>

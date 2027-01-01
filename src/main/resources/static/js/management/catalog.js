@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   if (!OB || !document.getElementById('catalogPage')) { return; }
 
   var Auth = OB.auth;
@@ -121,7 +121,8 @@
       var meta = [t.tacGia, t.nhaXuatBan, t.namXuatBan].filter(function (x) { return x; }).join(' · ');
       return '<tr data-id="' + t.maTuaSach + '">' +
         '<td><span class="carrier-code">' + t.maTuaSach + '</span></td>' +
-        '<td><div class="fw-semibold text-break">' + esc(t.tenSach) + '</div><div class="small text-muted text-break">' + (meta ? esc(meta) : '—') + '</div></td>' +
+        '<td><div class="fw-semibold text-break">' + esc(t.tenSach) + '</div><div class="small text-muted text-break">' + (meta ? esc(meta) : '—') + '</div>' +
+          (OB.bookLabels.complete(t) ? '' : '<span class="badge text-bg-warning">Chưa gắn nhãn nhu cầu</span>') + '</td>' +
         '<td>' + esc(t.tenDanhMuc) + '</td>' +
         '<td>' + esc(OB.formatMoney(t.giaGoc)) + '</td>' +
         '<td>' + badge(t.trangThaiBan) + '</td>' +
@@ -184,6 +185,7 @@
     $('titlePublisher').value = title && title.nhaXuatBan || '';
     $('titleYear').value = title && title.namXuatBan || '';
     $('titlePrice').value = title ? title.giaGoc : '';
+    OB.bookLabels.fill($('titleForm').querySelector('[data-book-labels]'), title);
     $('titleImage').value = '';
     setPreview(title && title.hinhAnhUrl || null);
     $('titleDesc').value = title && title.moTaChiTiet || '';
@@ -256,6 +258,9 @@
         hinhAnhUrl: imageUrl
       };
       if (!body.tenSach) { showError('titleFormError', 'Vui lòng nhập tên sách.'); return; }
+      var labels = OB.bookLabels.read(this.querySelector('[data-book-labels]'));
+      if (!labels) { showError('titleFormError', 'Vui lòng chọn ít nhất một mục đích đọc.'); return; }
+      Object.assign(body, labels);
       var editing = editingTitle;
       submitForm(this, 'titleFormError', 'titleModal', function () {
         var upload = Promise.resolve();

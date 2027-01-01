@@ -2,53 +2,22 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Trang đơn vị vận chuyển không dùng tài khoản: header hiển thị hãng theo mã trên URL, không có đăng nhập/đăng xuất. -->
-<header th:fragment="header" class="shipping-header">
-  <div class="topbar d-none d-md-block">
-    <div class="container d-flex justify-content-between py-1">
-      <span>
-        <i class="bi bi-box-seam me-1"></i>OldBook - Trung tâm đơn vị vận chuyển
-      </span>
-    </div>
-  </div>
-
-  <div class="mainbardark">
-    <div class="container d-flex align-items-center justify-content-between gap-5 py-5">
-      <!-- Logo: chữ màu kem để nổi trên nền nâu -->
-      <a class="brand text-uppercase"
-         style="color: var(--windy-dunes); letter-spacing: .03em;"
-         th:href="${maCode != null} ? @{/shipping/{code}(code=${maCode})} : @{/books}">
-        <i class="bi bi-box-seam me-1" style="color: var(--spring-leaf);"></i>OldBook - Vận chuyển
-      </a>
-
-      <!-- Thông tin đối tác đang được mô phỏng -->
-      <div class="d-flex align-items-center gap-2">
-
-        <span
-                class="badge badge-role-don-vi-van-chuyen px-3 py-2"
-                th:if="${tenDonVi != null}">
-
-          <i class="bi bi-truck me-1"></i>
-          Đối tác:
-          <span th:text="${tenDonVi}">
-            Đơn vị vận chuyển
-          </span>
+<header th:fragment="header" class="role-header shipping-header">
+  <div class="mainbar">
+    <div class="container mainbar-content">
+      <a class="brand" th:href="${maCode != null} ? @{/shipping/{code}(code=${maCode})} : @{/books}">
+        <span class="brand-mark"><i class="bi bi-truck" aria-hidden="true"></i></span>
+        <span class="brand-text">
+          <span class="brand-name">BookLoop</span>
+          <small class="brand-tagline">Trung tâm vận chuyển</small>
         </span>
-
+      </a>
+      <div class="header-actions user-func">
+        <span class="role-chip" th:if="${tenDonVi != null}" th:text="${tenDonVi}">Đơn vị vận chuyển</span>
+        <a href="#" class="btn btn-outline-brown d-none" data-auth="user" data-action="logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="header-icon-text">Đăng xuất</span></a>
       </div>
-
     </div>
   </div>
-
-  <nav class="menu navbar navbar-expand-lg navbar-dark" th:if="${maCode != null}">
-    <div class="container">
-      <button class="navbar-toggler ms-auto my-1" type="button" data-bs-toggle="collapse"
-              data-bs-target="#shippingMenu" aria-controls="shippingMenu" aria-expanded="false"
-              aria-label="Mở menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-    </div>
-  </nav>
 </header>
 
 </body>

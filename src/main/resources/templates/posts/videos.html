@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Video sách - BookLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/posts.css}" rel="stylesheet">
+</head>
+<body>
+<script th:src="@{/js/theme.js}"></script>
+<div id="watch" class="watch">
+    <main class="watch-main">
+        <div id="videoFeed" class="watch-feed"></div>
+        <a id="watchClose" class="watch-round watch-close" th:href="@{/}" aria-label="Thoát xem video"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+        <form class="watch-search" th:action="@{/books/search}" method="get" role="search">
+            <input type="search" name="tuKhoa" maxlength="255" placeholder="Tìm sách liên quan" aria-label="Tìm sách liên quan">
+            <button type="submit" aria-label="Tìm"><i class="bi bi-search" aria-hidden="true"></i></button>
+        </form>
+        <div class="watch-nav">
+            <button type="button" id="videoPrev" class="watch-round" aria-label="Video trước" disabled><i class="bi bi-chevron-up" aria-hidden="true"></i></button>
+            <button type="button" id="videoNext" class="watch-round" aria-label="Video tiếp theo" disabled><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+        </div>
+        <button type="button" id="videoSound" class="watch-round watch-sound d-none" aria-label="Bật tiếng"><i class="bi bi-volume-mute-fill" aria-hidden="true"></i></button>
+        <p id="videoState" class="watch-state" role="status">Đang tải video...</p>
+        <noscript><p class="watch-state">Vui lòng bật JavaScript để xem video.</p></noscript>
+    </main>
+    <aside id="watchPanel" class="watch-panel" aria-label="Thông tin và bình luận">
+        <button type="button" id="watchSheetClose" class="watch-round watch-sheet-close" aria-label="Đóng bình luận"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        <div id="watchScroll" class="watch-scroll d-none">
+            <div id="watchAbout"></div>
+            <div class="watch-tabs" role="tablist" aria-label="Nội dung thêm">
+                <button type="button" role="tab" id="watchTabComments" aria-controls="watchComments" aria-selected="true">Bình luận (<span id="watchCommentCount">0</span>)</button>
+                <button type="button" role="tab" id="watchTabShop" aria-controls="watchShop" aria-selected="false" tabindex="-1">Video của cửa hàng</button>
+            </div>
+            <div id="watchComments" role="tabpanel" aria-labelledby="watchTabComments"></div>
+            <div id="watchShop" class="d-none" role="tabpanel" aria-labelledby="watchTabShop"></div>
+        </div>
+        <div id="watchForm" class="d-none"></div>
+    </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/auth.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+<script th:src="@{/js/posts.js}"></script>
+<script th:src="@{/js/posts-videos.js}"></script>
+</body>
+</html>

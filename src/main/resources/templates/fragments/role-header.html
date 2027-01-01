@@ -19,16 +19,17 @@
     <div th:replace="~{fragments/store/header :: header}"></div>
   </template>
 
-  <!-- Quản lý -->
+  <!-- Quản lý: các trang quản lý dùng khung riêng (fragments/manager/layout); ở trang chung thì dùng header
+       của khách, trong menu tài khoản có lối "Về cổng quản lý". -->
   <template data-header-role="QUAN_LY">
-    <div th:replace="~{fragments/manager/header :: header}"></div>
+    <div th:replace="~{fragments/header :: header}"></div>
   </template>
 
   <script>
     (function () {
       var role = null;
       try {
-        var token = localStorage.getItem('oldbook_token');
+        var token = localStorage.getItem('bookloop_token');
         if (token) {
           var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
           while (part.length % 4) { part += '='; }

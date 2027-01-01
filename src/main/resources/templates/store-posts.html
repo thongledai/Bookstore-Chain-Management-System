@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bài đăng và video - BookLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/posts.css}" rel="stylesheet">
+</head>
+<body data-page-requires-login>
+<div th:replace="~{fragments/store/header :: header}"></div>
+<main class="container py-4">
+    <div id="postsDenied" class="panel text-center py-5 d-none">
+        <h1 class="h4">Bạn không có quyền đăng bài</h1>
+        <p class="text-muted">Chức năng này dành cho chủ cửa hàng.</p>
+        <a th:href="@{/}" class="btn btn-outline-brown">Về trang chủ</a>
+    </div>
+    <div id="postsContent" class="d-none">
+        <h1 class="h4 fw-bold mb-1">Bài đăng và video</h1>
+        <p class="text-muted">Giới thiệu sách của cửa hàng bằng video ngắn hoặc bài "Lật thử sách". Bài hiển thị sau khi quản lý duyệt.</p>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <form id="postForm" class="panel">
+                    <h2 id="postFormTitle" class="h5 mb-3">Đăng bài mới</h2>
+                    <div id="postError" class="alert alert-danger d-none" role="alert"></div>
+                    <fieldset id="postFields">
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6">Loại bài</legend>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check"><input class="form-check-input" type="radio" name="loai" value="LAT_THU" id="postTypePeek" checked><label class="form-check-label" for="postTypePeek">Lật thử sách</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="loai" value="VIDEO" id="postTypeVideo"><label class="form-check-label" for="postTypeVideo">Video</label></div>
+                            </div>
+                        </fieldset>
+                        <div class="mb-3"><label class="form-label" for="postBook">Sách <span class="text-danger">*</span></label><select id="postBook" class="form-select" required><option value="">Đang tải sách...</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="postStyle">Kiểu nội dung <span class="text-danger">*</span></label><select id="postStyle" class="form-select" required></select></div>
+                        <div class="mb-3"><label class="form-label" for="postTitle">Tiêu đề <span class="text-danger">*</span></label><input id="postTitle" class="form-control" minlength="5" maxlength="120" required></div>
+                        <div class="mb-3">
+                            <label class="form-label" for="postContent"><span id="postContentLabel">Đoạn lật thử</span> <span class="text-danger">*</span></label>
+                            <textarea id="postContent" class="form-control" rows="6" minlength="20" maxlength="600" required aria-describedby="postContentHint"></textarea>
+                            <div class="d-flex justify-content-between gap-3 form-text"><span id="postContentHint">Nên viết bằng lời của bạn, đừng tiết lộ kết cục. Chỉ trích nguyên văn khi bạn được phép.</span><span id="postContentCount" class="text-nowrap">0/600</span></div>
+                        </div>
+                        <div id="postVideoGroup" class="mb-3 d-none">
+                            <label class="form-label" for="postVideo">Video <span class="text-danger">*</span></label>
+                            <input id="postVideo" type="file" class="form-control" accept="video/mp4,video/webm" aria-describedby="postVideoHint">
+                            <div id="postVideoHint" class="form-text">MP4 hoặc WebM, tối đa 50 MB. Nên quay dọc và dưới 60 giây. Khi sửa bài, để trống nếu giữ video cũ.</div>
+                            <video id="postVideoPreview" class="post-video-preview d-none" controls muted playsinline preload="metadata"></video>
+                        </div>
+                    </fieldset>
+                    <div id="postUploading" class="small text-muted mb-2 d-none" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải video lên, có thể mất vài phút...</div>
+                    <div class="d-flex gap-2"><button type="submit" id="postSubmit" class="btn btn-accent" disabled>Gửi duyệt</button><button type="button" id="postCancel" class="btn btn-outline-secondary d-none">Hủy sửa</button></div>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <section class="panel" aria-labelledby="postListTitle">
+                    <h2 id="postListTitle" class="h5 mb-3">Bài của cửa hàng</h2>
+                    <div id="postsError" class="alert alert-danger d-none" role="alert"></div>
+                    <div id="postList"><p class="text-muted text-center py-4 mb-0">Đang tải...</p></div>
+                    <nav id="postsPagination" class="d-flex justify-content-between align-items-center d-none" aria-label="Phân trang bài đăng">
+                        <button type="button" id="postsPrevious" class="btn btn-outline-secondary btn-sm">Trước</button><span id="postsPageLabel" class="small"></span><button type="button" id="postsNext" class="btn btn-outline-secondary btn-sm">Sau</button>
+                    </nav>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/store/footer :: footer}"></div>
+<script th:src="@{/js/posts.js}"></script>
+<script th:src="@{/js/store-posts.js}"></script>
+</body>
+</html>

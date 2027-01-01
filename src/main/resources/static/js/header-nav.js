@@ -1,17 +1,27 @@
-/*
- * Thanh danh mục trên header khách hàng.
- * HTML có sẵn vài chip mặc định; file này thay chúng bằng danh mục thật từ /api/books/categories
- * và đánh dấu chip ứng với trang đang xem. API lỗi thì các chip mặc định vẫn dùng được.
- */
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
-  var list = document.querySelector('[data-category-chips]');
+  var OB = window.BookLoop;
+  var list = document.querySelector('[data-category-list]');
+
+  function markNav() {
+    var path = window.location.pathname;
+    var tab = new URLSearchParams(window.location.search).get('tab');
+    var here = path === '/' && tab ? '/?tab=' + tab : path;
+    document.querySelectorAll('[data-nav]').forEach(function (link) {
+      if (link.getAttribute('data-nav') !== here && link.getAttribute('data-nav-also') !== here) { return; }
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+      var bar = link.closest('.main-nav-links');
+      if (bar) { bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2; }
+    });
+  }
+
+  markNav();
+  window.addEventListener('load', markNav);
   if (!OB || !list) { return; }
 
-  // Danh mục hiếm khi đổi: mỗi phiên trình duyệt chỉ hỏi máy chủ một lần.
-  var CACHE_KEY = 'oldbook_categories';
+  var CACHE_KEY = 'bookloop_categories';
 
   function readCache() {
     try {
@@ -26,7 +36,6 @@
     try { window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(names)); } catch (e) { }
   }
 
-  // Trả về tên danh mục đang xem, '' nếu đang xem tất cả sách, null nếu trang này không thuộc chip nào.
   function currentCategory() {
     var path = window.location.pathname;
     if (path !== '/' && path !== '/books') { return null; }
@@ -40,25 +49,19 @@
 
   function markActive() {
     var current = currentCategory();
-    var chips = list.querySelectorAll('.category-chip');
-    for (var i = 0; i < chips.length; i++) {
-      var active = current !== null && chips[i].getAttribute('data-category') === current;
-      chips[i].classList.toggle('active', active);
-      if (active) {
-        chips[i].setAttribute('aria-current', 'page');
-        if (chips[i].scrollIntoView) {
-          chips[i].scrollIntoView({ block: 'nearest', inline: 'center' });
-        }
-      } else {
-        chips[i].removeAttribute('aria-current');
-      }
-    }
+    list.querySelectorAll('[data-category]').forEach(function (link) {
+      var active = current !== null && link.getAttribute('data-category') === current;
+      link.classList.toggle('active', active);
+      if (active) { link.setAttribute('aria-current', 'page'); } else { link.removeAttribute('aria-current'); }
+    });
+    var button = list.parentNode.querySelector('.main-nav-cats');
+    if (button) { button.classList.toggle('active', current !== null); }
   }
 
   function chip(name) {
     var item = document.createElement('li');
     var link = document.createElement('a');
-    link.className = 'category-chip';
+    link.className = 'dropdown-item';
     link.setAttribute('href', '/books?category=' + encodeURIComponent(name));
     link.setAttribute('data-category', name);
     link.textContent = name;
@@ -66,7 +69,6 @@
     return item;
   }
 
-  // Giữ chip đầu ("Tất cả sách"), thay các chip còn lại.
   function render(names) {
     if (!names.length) { return; }
     while (list.children.length > 1) {

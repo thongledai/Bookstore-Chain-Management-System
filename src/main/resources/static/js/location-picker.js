@@ -3,7 +3,7 @@
  * Danh sách lấy từ /api/locations và được nhớ lại trong trang để không gọi lặp.
  *
  * Cách dùng:
- *   var picker = OldBook.locations.attach(provinceSelect, wardSelect);
+ *   var picker = BookLoop.locations.attach(provinceSelect, wardSelect);
  *   picker.ready                 -> Promise, xong khi đã nạp danh sách tỉnh
  *   picker.setValue(maTinh, maXa) -> Promise, chọn sẵn (dùng khi sửa thông tin)
  *   picker.value()               -> { maTinh: Number|null, maXa: Number|null }
@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   if (!OB) { return; }
 
   var provinceCache = null;

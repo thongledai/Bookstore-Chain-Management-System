@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/manager/layout :: page('Hội viên', 'membership', ~{::#pageContent})}">
+<body>
+<section id="pageContent">
+<div id="memberAdmin" data-full-reload>
+    <div id="mmDenied" class="mg-card text-center py-5 d-none">
+        <h2>Bạn không có quyền quản lý hội viên</h2>
+        <p class="text-muted mb-0">Chức năng này dành cho Quản lý và Quản trị viên.</p>
+    </div>
+
+    <div id="mmContent" class="d-none">
+        <div id="mmError" class="mg-error mb-3 d-none" role="alert">
+            <span id="mmErrorText"></span>
+            <button type="button" id="mmRetry" class="btn btn-sm btn-outline-brown">Thử lại</button>
+        </div>
+        <div id="mmSummary" class="mg-kpis mb-4"></div>
+
+        <div class="mg-card p-0 mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mg-card-head">
+                <h2 data-icon="redeem">Quà cần gửi</h2>
+                <select id="mmGiftFilter" class="form-select form-select-sm w-auto" aria-label="Lọc theo trạng thái">
+                    <option value="CHO_GUI">Chờ gửi</option>
+                    <option value="DANG_GUI">Đang gửi</option>
+                    <option value="DA_GIAO">Đã giao</option>
+                    <option value="CHO_DIA_CHI">Chờ khách xác nhận địa chỉ</option>
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <caption class="visually-hidden">Quà hội viên</caption>
+                    <thead><tr>
+                        <th scope="col">Khách</th><th scope="col">Lý do tặng</th><th scope="col">Quà</th><th scope="col">Gửi đến</th>
+                        <th scope="col">Trạng thái</th><th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                    </tr></thead>
+                    <tbody id="mmGifts"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mg-card p-0 mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mg-card-head">
+                <div>
+                    <h2 data-icon="inventory_2">Mốc quà bí mật</h2>
+                    <p class="mg-head-note">Khách chỉ biết quà là gì sau khi bạn đánh dấu Đã giao.</p>
+                </div>
+                <button type="button" id="mmAddMilestone" class="btn btn-sm btn-accent text-nowrap">Thêm mốc</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <caption class="visually-hidden">Mốc quà bí mật</caption>
+                    <thead><tr>
+                        <th scope="col">Mốc</th><th scope="col">Quà</th><th scope="col" class="text-end">Còn lại</th>
+                        <th scope="col" class="text-end">Khách đang chờ quà</th><th scope="col">Trạng thái</th>
+                        <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                    </tr></thead>
+                    <tbody id="mmMilestones"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mg-card p-0">
+            <div class="mg-card-head">
+                <h2 data-icon="card_membership">Gói hội viên</h2>
+                <p class="mg-head-note">Giá mới áp dụng cho lần mua sau, gói khách đã mua giữ nguyên.</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <caption class="visually-hidden">Gói hội viên</caption>
+                    <thead><tr>
+                        <th scope="col">Gói</th><th scope="col">Thời hạn</th><th scope="col" class="text-end">Giá</th>
+                        <th scope="col">Trạng thái</th><th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                    </tr></thead>
+                    <tbody id="mmPlans"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="mmPlanModal" tabindex="-1" aria-labelledby="mmPlanTitle" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content"><form id="mmPlanForm" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="mmPlanTitle"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="mmPlanError" class="alert alert-danger d-none" role="alert"></div>
+                <label for="mmPlanPrice" class="form-label">Giá (đ)</label>
+                <input id="mmPlanPrice" type="number" class="form-control mb-3" min="1000" step="1000">
+                <div class="form-check form-switch">
+                    <input type="checkbox" role="switch" class="form-check-input" id="mmPlanActive">
+                    <label class="form-check-label" for="mmPlanActive">Đang bán</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" id="mmPlanSave" class="btn btn-accent">Lưu</button>
+            </div>
+        </form></div></div>
+    </div>
+
+    <div class="modal fade" id="mmMilestoneModal" tabindex="-1" aria-labelledby="mmMilestoneTitle" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content"><form id="mmMilestoneForm" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="mmMilestoneTitle"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="mmMilestoneError" class="alert alert-danger d-none" role="alert"></div>
+                <label for="mmMilestoneCount" class="form-label">Số cuốn cần đạt</label>
+                <input id="mmMilestoneCount" type="number" class="form-control mb-3" min="1" max="100000">
+                <label for="mmMilestoneName" class="form-label">Tên quà</label>
+                <input id="mmMilestoneName" class="form-control mb-3" maxlength="200">
+                <label for="mmMilestoneText" class="form-label">Mô tả</label>
+                <textarea id="mmMilestoneText" class="form-control mb-3" rows="2" maxlength="1000"></textarea>
+                <label for="mmMilestoneFile" class="form-label">Ảnh quà</label>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img id="mmMilestoneImage" class="rounded d-none" width="64" height="64" style="object-fit:cover" alt="Ảnh quà">
+                    <input id="mmMilestoneFile" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <label for="mmMilestoneStock" class="form-label">Số lượng còn lại</label>
+                <input id="mmMilestoneStock" type="number" class="form-control mb-2" min="0">
+                <p id="mmMilestoneWaiting" class="small text-muted d-none"></p>
+                <div class="form-check form-switch mt-3">
+                    <input type="checkbox" role="switch" class="form-check-input" id="mmMilestoneActive">
+                    <label class="form-check-label" for="mmMilestoneActive">Đang dùng</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" id="mmMilestoneSave" class="btn btn-accent">Lưu</button>
+            </div>
+        </form></div></div>
+    </div>
+
+    <div class="modal fade" id="mmSendModal" tabindex="-1" aria-labelledby="mmSendTitle" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content"><form id="mmSendForm" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="mmSendTitle">Gửi quà cho khách</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="mmSendError" class="alert alert-danger d-none" role="alert"></div>
+                <p id="mmSendText"></p>
+                <label for="mmSendCode" class="form-label">Mã vận đơn (không bắt buộc)</label>
+                <input id="mmSendCode" class="form-control" maxlength="100">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" id="mmSendSave" class="btn btn-accent">Đã gửi đi</button>
+            </div>
+        </form></div></div>
+    </div>
+</div>
+<script type="text/x-page-script" data-page-script th:src="@{/js/management/membership.js}"></script>
+</section>
+</body>
+</html>

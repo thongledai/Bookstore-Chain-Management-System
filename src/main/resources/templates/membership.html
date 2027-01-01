@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hội viên - BookLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/membership.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="container py-4" id="memberPage">
+    <section class="mb-hero">
+        <div class="mb-hero-text">
+            <h1>Hội viên BookLoop</h1>
+            <p id="mbStatus">Freeship, voucher mỗi tháng và những hộp quà bí mật dành cho người đọc đều.</p>
+            <p id="mbNotice" class="mb-notice d-none" role="status"></p>
+        </div>
+        <div id="mbPlans" class="mb-plans" aria-label="Gói hội viên"></div>
+    </section>
+    <p id="mbError" class="alert alert-danger mt-3 d-none" role="alert"></p>
+
+    <section class="mb-section" aria-labelledby="mbTrackTitle">
+        <div class="mb-section-head">
+            <h2 id="mbTrackTitle">Hộp quà bí mật</h2>
+            <p id="mbTrackText">Mua sách khi đang là hội viên để mở từng hộp. Trong hộp có gì thì nhận rồi mới biết.</p>
+        </div>
+        <ol id="mbTrack" class="mb-track"></ol>
+    </section>
+
+    <section class="mb-section" aria-labelledby="mbBenefitTitle">
+        <div class="mb-section-head">
+            <h2 id="mbBenefitTitle">Quyền lợi mỗi tháng</h2>
+            <p id="mbBenefitText">Lượt không dùng hết sẽ không cộng sang tháng sau.</p>
+        </div>
+        <div id="mbBenefits" class="mb-tickets"></div>
+    </section>
+
+    <div class="mb-columns">
+        <section class="mb-section" aria-labelledby="mbBirthdayTitle">
+            <div class="mb-section-head"><h2 id="mbBirthdayTitle">Quà sinh nhật</h2></div>
+            <div id="mbBirthday"></div>
+        </section>
+        <section class="mb-section" aria-labelledby="mbHoldTitle">
+            <div class="mb-section-head"><h2 id="mbHoldTitle">Sách đang chờ và đang giữ</h2></div>
+            <div id="mbHolds"></div>
+        </section>
+    </div>
+</main>
+
+<div class="modal fade" id="mbAddressModal" tabindex="-1" aria-labelledby="mbAddressTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><form id="mbAddressForm" novalidate>
+        <div class="modal-header">
+            <h2 class="modal-title fs-5" id="mbAddressTitle"></h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+            <div id="mbAddressError" class="alert alert-danger d-none" role="alert"></div>
+            <fieldset id="mbGiftChoice" class="mb-choice mb-3 d-none">
+                <legend>Chọn quà</legend>
+                <label><input type="radio" name="mbGift" value="BOOKMARK" checked><span><i class="bi bi-bookmark-heart" aria-hidden="true"></i>Bookmark</span></label>
+                <label><input type="radio" name="mbGift" value="TUI_MU"><span><i class="bi bi-bag-heart" aria-hidden="true"></i>Túi mù sách</span></label>
+            </fieldset>
+            <fieldset>
+                <legend>Gửi đến</legend>
+                <div id="mbAddresses" class="mb-addresses"></div>
+            </fieldset>
+            <a class="d-inline-block mt-3" th:href="@{/addresses}">Quản lý địa chỉ</a>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-brown" data-bs-dismiss="modal">Để sau</button>
+            <button type="submit" id="mbAddressSave" class="btn btn-accent">Xác nhận nhận quà</button>
+        </div>
+    </form></div></div>
+</div>
+
+<div id="mbParty" class="mb-party d-none" role="dialog" aria-modal="true" aria-labelledby="mbPartyTitle">
+    <div id="mbConfetti" aria-hidden="true"></div>
+    <div class="mb-party-body">
+        <div id="mbPartyBox" aria-hidden="true"></div>
+        <h2 id="mbPartyTitle"></h2>
+        <p>Cho BookLoop biết gửi về đâu. Nhận hàng rồi bạn sẽ biết bên trong có gì.</p>
+        <button type="button" id="mbPartyGo" class="btn btn-accent">Xác nhận địa chỉ</button>
+        <button type="button" id="mbPartyClose" class="btn btn-link">Để sau</button>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/membership.js}"></script>
+</body>
+</html>

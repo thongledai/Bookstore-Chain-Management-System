@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Túi mù sách - BookLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/mystery.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="container py-4" id="mysteryPage">
+    <p id="muError" class="alert alert-danger d-none" role="alert"></p>
+    <div class="mu-layout">
+        <div>
+            <section class="mu-stage">
+                <div>
+                    <h1>Túi mù sách</h1>
+                    <p id="muIntro">Chọn thể loại bạn thích, BookLoop chọn sách. Nhận hàng rồi mở túi mới biết bên trong có gì.</p>
+                    <strong id="muPrice" class="mu-price"></strong>
+                    <p id="muRange"></p>
+                </div>
+                <div id="muBag" class="mu-bag" aria-hidden="true"></div>
+            </section>
+            <section class="mu-block" aria-labelledby="muTypeTitle">
+                <h2 id="muTypeTitle">Bạn muốn mở ra sách gì?</h2>
+                <div id="muTypes" class="mu-types" role="radiogroup" aria-labelledby="muTypeTitle"></div>
+                <p id="muTypeNote" class="small text-muted mt-2 mb-0"></p>
+            </section>
+            <section class="mu-block" aria-labelledby="muRuleTitle">
+                <h2 id="muRuleTitle">Trước khi đặt</h2>
+                <ul id="muRules" class="mu-rules"></ul>
+            </section>
+        </div>
+        <form id="muForm" class="mu-order" novalidate>
+            <h2>Gửi túi đến đâu?</h2>
+            <div id="muFormError" class="alert alert-danger d-none" role="alert"></div>
+            <div id="muFields">
+                <label for="muAddress" class="form-label">Địa chỉ nhận hàng</label>
+                <select id="muAddress" class="form-select"></select>
+                <a class="d-inline-block small mt-1 mb-3" th:href="@{/addresses}">Thêm hoặc sửa địa chỉ</a>
+                <label for="muCarrier" class="form-label d-block">Đơn vị vận chuyển</label>
+                <select id="muCarrier" class="form-select mb-3"></select>
+                <label for="muVoucher" class="form-label">Voucher vận chuyển</label>
+                <select id="muVoucher" class="form-select mb-3"></select>
+                <label for="muNote" class="form-label">Ghi chú</label>
+                <input id="muNote" class="form-control mb-3" maxlength="1000">
+                <fieldset class="mu-pay">
+                    <legend>Thanh toán</legend>
+                    <label><input type="radio" name="muPay" value="COD" checked> <span>Trả tiền khi nhận hàng</span></label>
+                    <label id="muTransfer" class="d-none"><input type="radio" name="muPay" value="CHUYEN_KHOAN"> <span>Chuyển khoản</span></label>
+                </fieldset>
+            </div>
+            <dl class="mu-sum">
+                <div><dt>Túi mù sách</dt><dd id="muSumPrice"></dd></div>
+                <div><dt>Phí vận chuyển</dt><dd id="muSumShip"></dd></div>
+                <div id="muSumDiscountRow" class="d-none"><dt>Giảm phí vận chuyển</dt><dd id="muSumDiscount"></dd></div>
+                <div class="is-total"><dt>Tổng cộng</dt><dd id="muSumTotal"></dd></div>
+            </dl>
+            <label class="mu-agree" id="muAgreeRow"><input type="checkbox" id="muAgree"><span id="muAgreeText"></span></label>
+            <button type="submit" id="muSubmit" class="btn btn-accent">Đặt túi mù</button>
+        </form>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/mystery-open.js}"></script>
+<script th:src="@{/js/mystery.js}"></script>
+</body>
+</html>

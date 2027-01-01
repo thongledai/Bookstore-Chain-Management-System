@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bingo đọc sách - BookLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/bingo.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="container py-3">
+    <header class="bingo-head">
+        <div>
+            <h1>Bingo đọc sách</h1>
+            <p>Mỗi cuốn bạn nhận về mở thêm những ô bên cạnh. Đủ 5 ô một đường là có quà.</p>
+        </div>
+        <div id="bingoClock" class="bingo-clock d-none" role="timer">
+            <span id="bingoSeason"></span>
+            <strong id="bingoTime"></strong>
+        </div>
+    </header>
+
+    <noscript><p class="bingo-message">Vui lòng bật JavaScript để chơi.</p></noscript>
+    <div id="bingoMessage" class="bingo-message" role="status">Đang mở bảng của bạn...</div>
+
+    <div id="bingoGame" class="bingo-layout d-none">
+        <section class="bingo-main" aria-label="Bảng chơi">
+            <div id="bingoPick" class="bingo-pick d-none" role="status">
+                <span id="bingoPickText"></span>
+                <button type="button" id="bingoPickCancel" class="btn btn-sm btn-outline-brown">Thôi</button>
+            </div>
+            <div id="bingoBoard" class="bingo-board"></div>
+            <div class="bingo-legend">
+                <span class="is-de">Dễ</span>
+                <span class="is-vua">Vừa</span>
+                <span class="is-kho">Khó</span>
+                <span id="bingoProgress" class="bingo-progress"></span>
+            </div>
+        </section>
+
+        <aside class="bingo-side bingo-left" aria-label="Thẻ và quà">
+            <section>
+                <h2>Thẻ quyền năng</h2>
+                <div id="bingoCards" class="bingo-cards"></div>
+                <p id="bingoCardHint" class="bingo-note"></p>
+            </section>
+            <section>
+                <h2>Phần thưởng của bạn</h2>
+                <ul id="bingoRewards" class="bingo-list"></ul>
+                <p class="bingo-note">Mã nằm sẵn trong mục Voucher sàn khi bạn đặt hàng.</p>
+            </section>
+            <section>
+                <h2>Quà cho mỗi đường</h2>
+                <dl id="bingoTiers" class="bingo-tiers"></dl>
+            </section>
+        </aside>
+        <aside class="bingo-side bingo-right" aria-label="Cách chơi và lịch sử">
+            <section id="bingoBooksBox" class="d-none">
+                <h2>Sách chưa dùng</h2>
+                <ul id="bingoBooks" class="bingo-list"></ul>
+            </section>
+            <details class="bingo-rules" open>
+                <summary>Cách chơi</summary>
+                <ul>
+                    <li>Đơn giao thành công thì sách được tính. Mỗi đầu sách trong đơn tính một ô.</li>
+                    <li>Bắt đầu từ ô chính giữa. Xong ô nào thì các ô sát cạnh mở ra.</li>
+                    <li>Sách chưa khớp ô nào được giữ đến hết mùa.</li>
+                    <li>Cứ 3 ô có một thẻ, dùng trong mùa này.</li>
+                    <li>Trả hàng thì ô bị bỏ đánh dấu, thẻ và quà chưa dùng bị thu lại.</li>
+                    <li>Nhiệm vụ hết sách phù hợp được đổi miễn phí.</li>
+                </ul>
+            </details>
+            <section>
+                <h2>Lịch sử</h2>
+                <ol id="bingoHistory" class="bingo-history"></ol>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<div class="modal fade" id="bingoCellModal" tabindex="-1" aria-labelledby="bingoCellTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <span id="bingoCellLevel" class="bingo-level"></span>
+                <h2 class="modal-title fs-5" id="bingoCellTitle"></h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div id="bingoCellBody" class="modal-body"></div>
+    </div></div>
+</div>
+
+<div class="modal fade" id="bingoGiftModal" tabindex="-1" aria-labelledby="bingoGiftTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form id="bingoGiftForm" novalidate>
+        <div class="modal-header">
+            <h2 class="modal-title fs-5" id="bingoGiftTitle">Tặng thẻ cho bạn đọc khác</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+            <div id="bingoGiftError" class="alert alert-danger d-none" role="alert"></div>
+            <label for="bingoGiftCard" class="form-label">Thẻ muốn tặng</label>
+            <select id="bingoGiftCard" class="form-select mb-3"></select>
+            <label for="bingoGiftEmail" class="form-label">Email người nhận</label>
+            <input type="email" id="bingoGiftEmail" class="form-control" maxlength="255" autocomplete="off">
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-brown" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" id="bingoGiftSend" class="btn btn-accent">Tặng thẻ</button>
+        </div>
+    </form></div></div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/bingo.js}"></script>
+</body>
+</html>

@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Trang chủ - OldBook</title>
+    <title>Trang chủ - BookLoop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/posts.css}" rel="stylesheet">
 </head>
 <body>
 
@@ -16,50 +17,137 @@
 <main>
     <div class="container">
 
+        <section id="homeNeeds" class="d-none" aria-label="Tìm sách theo nhu cầu">
+            <form id="needForm" class="need-talk" novalidate>
+                <p id="needRecap" class="need-recap" aria-live="polite"></p>
+
+                <div class="need-step" data-step="0">
+                    <h2 tabindex="-1">Dạo này bạn muốn đọc để làm gì?</h2>
+                    <div class="need-answers">
+                    <button type="button" class="need-answer" data-key="mucDich" data-value="GIAI_TRI" aria-pressed="false">Nghỉ ngơi, giải trí một chút</button>
+                    <button type="button" class="need-answer" data-key="mucDich" data-value="HOC_TAP" aria-pressed="false">Học hoặc ôn thi</button>
+                    <button type="button" class="need-answer" data-key="mucDich" data-value="PHAT_TRIEN" aria-pressed="false">Hiểu mình hơn, sống tốt hơn</button>
+                    <button type="button" class="need-answer" data-key="mucDich" data-value="CONG_VIEC" aria-pressed="false">Làm việc giỏi hơn</button>
+                    <button type="button" class="need-answer" data-key="mucDich" data-value="QUA_TANG" aria-pressed="false">Tặng cho ai đó</button>
+                    <button type="button" class="need-answer" data-key="mucDich" data-value="" aria-pressed="false">Chưa biết nữa, gợi ý giúp mình</button>
+                    </div>
+                </div>
+
+                <div class="need-step d-none" data-step="1">
+                    <h2 tabindex="-1">Một cuốn đọc nhẹ, hay đọc sâu?</h2>
+                    <div class="need-answers">
+                    <button type="button" class="need-answer" data-key="trinhDo" data-value="CO_BAN" aria-pressed="false">Nhẹ thôi, đọc vào là hiểu</button>
+                    <button type="button" class="need-answer" data-key="trinhDo" data-value="TRUNG_BINH" aria-pressed="false">Có chút thử thách cũng vui</button>
+                    <button type="button" class="need-answer" data-key="trinhDo" data-value="CHUYEN_SAU" aria-pressed="false">Sâu hẳn đi, mình đọc quen rồi</button>
+                    <button type="button" class="need-answer" data-key="trinhDo" data-value="" aria-pressed="false">Sao cũng được</button>
+                    </div>
+                </div>
+
+                <div class="need-step d-none" data-step="2">
+                    <h2 tabindex="-1">Bạn có bao nhiêu thời gian cho cuốn này?</h2>
+                    <p class="need-ask" id="needMinutesLabel">Mỗi ngày mình đọc được chừng</p>
+                    <div class="need-chips" role="group" aria-labelledby="needMinutesLabel">
+                        <button type="button" class="need-chip" data-key="phutMoiNgay" data-value="15" aria-pressed="false">15 phút</button>
+                        <button type="button" class="need-chip" data-key="phutMoiNgay" data-value="30" aria-pressed="false">30 phút</button>
+                        <button type="button" class="need-chip" data-key="phutMoiNgay" data-value="60" aria-pressed="false">1 tiếng</button>
+                        <button type="button" class="need-chip" data-key="phutMoiNgay" data-value="120" aria-pressed="false">2 tiếng</button>
+                    </div>
+                    <p class="need-ask" id="needDeadlineLabel">và muốn đọc xong trong</p>
+                    <div class="need-chips" role="group" aria-labelledby="needDeadlineLabel">
+                        <button type="button" class="need-chip" data-key="thoiGian" data-value="CUOI_TUAN" aria-pressed="false">Cuối tuần này</button>
+                        <button type="button" class="need-chip" data-key="thoiGian" data-value="MOT_TUAN" aria-pressed="false">Một tuần</button>
+                        <button type="button" class="need-chip" data-key="thoiGian" data-value="HAI_TUAN" aria-pressed="false">Hai tuần</button>
+                        <button type="button" class="need-chip" data-key="thoiGian" data-value="MOT_THANG" aria-pressed="false">Một tháng</button>
+                        <button type="button" class="need-chip" data-key="thoiGian" data-value="" aria-pressed="false">Khi nào xong thì xong</button>
+                    </div>
+                    <p id="needTimeHint" class="need-hint" aria-live="polite"></p>
+                </div>
+
+                <div class="need-step d-none" data-step="3">
+                    <h2 tabindex="-1">Tầm giá nào thì bạn thấy thoải mái?</h2>
+                    <div class="need-chips" role="group" aria-label="Khoảng giá có sẵn">
+                        <button type="button" class="need-chip" data-price=",50" aria-pressed="false">Dưới 50.000 đ</button>
+                        <button type="button" class="need-chip" data-price="50,150" aria-pressed="false">50.000 – 150.000 đ</button>
+                        <button type="button" class="need-chip" data-price="150," aria-pressed="false">Trên 150.000 đ</button>
+                        <button type="button" class="need-chip" data-price="," aria-pressed="false">Giá nào cũng được</button>
+                    </div>
+                    <p class="need-ask" id="needPriceLabel">hoặc bạn tự điền (nghìn đồng)</p>
+                    <div class="need-price" role="group" aria-labelledby="needPriceLabel">
+                        <input id="needPriceFrom" type="number" min="0" step="any" inputmode="decimal" class="form-control" placeholder="Từ" aria-label="Giá từ (nghìn đồng)">
+                        <span aria-hidden="true">–</span>
+                        <input id="needPriceTo" type="number" min="0" step="any" inputmode="decimal" class="form-control" placeholder="Đến" aria-label="Giá đến (nghìn đồng)">
+                    </div>
+                    <p id="needPriceError" class="text-danger small mt-2 mb-0 d-none" role="alert"></p>
+                </div>
+
+                <div class="need-nav">
+                    <button type="button" id="needBack" class="btn btn-link d-none">Quay lại</button>
+                    <button type="button" id="needNext" class="btn btn-accent d-none">Tiếp</button>
+                    <button type="submit" id="needSubmit" class="btn btn-accent d-none">Tìm sách cho mình</button>
+                </div>
+            </form>
+
+            <div id="needOutcome" class="d-none">
+                <div class="need-outcome-head">
+                    <h2 id="needOutcomeTitle" tabindex="-1"></h2>
+                    <button type="button" id="needRestart" class="btn btn-outline-brown btn-sm">Trả lời lại từ đầu</button>
+                </div>
+                <p id="needState" class="text-muted d-none" role="status"></p>
+                <div id="needResults" class="row g-4"></div>
+            </div>
+        </section>
+
+        <div id="homeExplore">
         <!-- Banner: một khối bo góc nằm trong khung trang -->
         <div id="heroCarousel" class="carousel slide home-hero" data-bs-ride="carousel">
             <div class="carousel-inner">
                 <div class="carousel-item active hero-slide hero-1">
                     <div class="home-hero-body">
-                        <span class="eyebrow">Sàn sách cũ nhiều cửa hàng</span>
-                        <h2>Sách cũ chất lượng, giá tốt từ nhiều cửa hàng</h2>
-                        <p>Hàng nghìn đầu sách đã qua sử dụng, còn mới đến 95%, giao tận nhà.</p>
+                        <span class="eyebrow">Sàn sách nhiều cửa hàng</span>
+                        <h2>Sách hay, giá tốt từ nhiều cửa hàng</h2>
+                        <p>Mua từ nhiều cửa hàng trong một giỏ hàng, giao tận nhà.</p>
                         <div class="home-hero-actions">
-                            <a th:href="@{/books}" class="btn btn-accent btn-lg">Xem sách mới</a>
-                            <a th:href="@{/books/search(sort='gia-tang')}" class="btn btn-outline-light btn-lg">Sách giá tốt</a>
+                            <a th:href="@{/books}" class="btn btn-accent">Xem sách mới</a>
+                            <a th:href="@{/books/search(sort='gia-tang')}" class="btn btn-outline-light">Sách giá tốt</a>
                         </div>
                     </div>
+                    <img class="home-hero-img" th:src="@{/images/hero-books.jpg}" alt="">
                 </div>
-                <div class="carousel-item hero-slide hero-2" th:style="|--hero-image: url('@{/images/hero-books1.jpg}');|">
+                <div class="carousel-item hero-slide hero-2">
                     <div class="home-hero-body">
                         <span class="eyebrow">Mua trọn bộ</span>
                         <h2>Mua trọn bộ, tiết kiệm hơn mua lẻ</h2>
                         <p>Các bộ sách kinh tế, lịch sử, văn học được giảm giá khi mua cả bộ.</p>
                         <div class="home-hero-actions">
-                            <a th:href="@{/books(category='Bộ sách')}" class="btn btn-accent btn-lg">Xem bộ sách</a>
+                            <a th:href="@{/books(category='Bộ sách')}" class="btn btn-accent">Xem bộ sách</a>
                         </div>
                     </div>
+                    <img class="home-hero-img" th:src="@{/images/hero-books1.jpg}" alt="" loading="lazy">
                 </div>
-                <div class="carousel-item hero-slide hero-3" th:style="|--hero-image: url('@{/images/hero-books2.jpg}');|">
+                <div class="carousel-item hero-slide hero-3">
                     <div class="home-hero-body">
                         <span class="eyebrow">Dành cho người bán</span>
-                        <h2>Bán sách cũ của bạn cùng OldBook</h2>
+                        <h2>Bán sách cùng BookLoop</h2>
                         <p>Mở gian hàng miễn phí, đăng bán sách sau khi được quản lý duyệt.</p>
                         <div class="home-hero-actions">
-                            <a th:href="@{/store/register}" class="btn btn-accent btn-lg">Đăng ký gian hàng</a>
+                            <a th:href="@{/store/register}" class="btn btn-accent">Đăng ký gian hàng</a>
                         </div>
                     </div>
+                    <img class="home-hero-img" th:src="@{/images/hero-books2.jpg}" alt="" loading="lazy">
                 </div>
             </div>
 
             <!-- Số liệu thật tính từ danh sách sách đang bán; catalog.js điền và chỉ hiện ở trang chủ -->
             <aside class="home-hero-stats d-none" id="homeStats" aria-label="Số liệu sàn">
-                <p class="home-hero-quote">Mỗi cuốn sách cũ đều đã có người đọc trước, và đang chờ người đọc tiếp theo.</p>
-                <div class="home-hero-numbers">
-                    <div><strong id="homeStatBooks">0</strong><span>đầu sách đang bán</span></div>
-                    <div><strong id="homeStatShops">0</strong><span>cửa hàng</span></div>
-                </div>
+                <div><strong id="homeStatBooks">0</strong><span>đầu sách đang bán</span></div>
+                <div><strong id="homeStatShops">0</strong><span>cửa hàng</span></div>
             </aside>
+
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Banner 1"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Banner 2"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Banner 3"></button>
+            </div>
 
             <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Banner trước">
                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -91,12 +179,41 @@
                 <div class="row g-3" id="cheapBookGrid"></div>
             </section>
 
+            <section id="videoSection" class="d-none">
+                <div class="section-title">
+                    <div class="section-head">
+                        <span class="section-icon"><i class="bi bi-camera-video" aria-hidden="true"></i></span>
+                        <div>
+                            <h2>Video sách</h2>
+                            <p class="section-sub">Xem người bán giới thiệu sách trong vài chục giây.</p>
+                        </div>
+                    </div>
+                    <a class="section-link" th:href="@{/videos}">Xem tất cả<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                </div>
+                <div class="video-row" id="videoRow" tabindex="0" role="group" aria-label="Các video sách, cuộn ngang để xem thêm"></div>
+            </section>
+
+            <!-- Lật thử sách: bài viết ngắn của cửa hàng; cả khối ẩn khi chưa có bài -->
+            <section id="peekSection" class="d-none">
+                <div class="section-title">
+                    <div class="section-head">
+                        <span class="section-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+                        <div>
+                            <h2>Lật thử sách</h2>
+                            <p class="section-sub">Vài dòng hé mở trước khi bạn mua cả cuốn.</p>
+                        </div>
+                    </div>
+                    <a class="section-link" th:href="@{/lat-thu-sach}">Xem tất cả<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                </div>
+                <div class="peek-row" id="peekRow" tabindex="0" role="group" aria-label="Các bài lật thử sách, cuộn ngang để xem thêm"></div>
+            </section>
+
             <!-- Mời bán hàng -->
             <div class="seller-strip">
                 <span class="seller-strip-icon"><i class="bi bi-shop-window" aria-hidden="true"></i></span>
                 <div class="seller-strip-text">
-                    <h3>Trao sách cũ, nhận giá trị mới</h3>
-                    <p>Bạn có tủ sách không còn đọc? Mở gian hàng miễn phí và tìm chủ nhân mới cho chúng.</p>
+                    <h3>Bạn có sách muốn bán?</h3>
+                    <p>Mở gian hàng miễn phí, tự đặt giá và tiếp cận người đọc trên sàn.</p>
                 </div>
                 <a th:href="@{/store/register}" class="seller-strip-btn d-none" data-seller-cta>Đăng ký gian hàng</a>
                 <a href="#" class="seller-strip-btn d-none" data-switch-to="CHU_CUA_HANG">Vào kênh người bán</a>
@@ -155,16 +272,16 @@
                 <div class="row g-3" id="bookSetGrid"></div>
             </section>
 
-            <!-- Cửa hàng trên OldBook: danh sách rút từ chính dữ liệu sách đang bán -->
+            <!-- Cửa hàng trên BookLoop: danh sách rút từ chính dữ liệu sách đang bán -->
             <section class="shop-network">
                 <div class="shop-network-about">
-                    <span class="eyebrow">Về OldBook Marketplace</span>
-                    <h3>Sách cũ từ những cửa hàng đã qua kiểm duyệt</h3>
+                    <span class="eyebrow">Về BookLoop Marketplace</span>
+                    <h3>Sách từ những cửa hàng đã qua kiểm duyệt</h3>
                     <p>Mỗi cửa hàng và mỗi cuốn sách đều được quản lý xem xét trước khi hiển thị cho người mua.</p>
                     <div class="shop-network-points">
                         <div class="shop-network-point">
                             <i class="bi bi-camera" aria-hidden="true"></i>
-                            <div><strong>Ảnh do cửa hàng đăng</strong><small>Xem tình trạng sách trước khi mua.</small></div>
+                            <div><strong>Ảnh do cửa hàng đăng</strong><small>Xem sách kỹ hơn trước khi mua.</small></div>
                         </div>
                         <div class="shop-network-point">
                             <i class="bi bi-patch-check" aria-hidden="true"></i>
@@ -189,7 +306,7 @@
             <div class="promo promo-news mt-5" data-auth="guest">
                 <div class="row align-items-center g-3">
                     <div class="col-md-6">
-                        <h3 class="mb-1">Tạo tài khoản OldBook</h3>
+                        <h3 class="mb-1">Tạo tài khoản BookLoop</h3>
                         <p class="text-muted mb-0">Lưu sách yêu thích, theo dõi đơn hàng và nhận thông báo khi đơn đổi trạng thái.</p>
                     </div>
                     <div class="col-md-6">
@@ -202,11 +319,14 @@
                 </div>
             </div>
         </div>
+        </div>
     </div>
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 
+<script th:src="@{/js/posts.js}"></script>
 <script th:src="@{/js/catalog.js}"></script>
+<script th:src="@{/js/home-needs.js}"></script>
 </body>
 </html>

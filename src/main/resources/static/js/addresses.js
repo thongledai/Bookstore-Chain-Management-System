@@ -2,10 +2,10 @@
     'use strict';
 
 
-    var OB = window.OldBook;
+    var OB = window.BookLoop;
 
     if (!OB) {
-        console.error('OldBook chưa được khởi tạo.');
+        console.error('BookLoop chưa được khởi tạo.');
         return;
     }
 

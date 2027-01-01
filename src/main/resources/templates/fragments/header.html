@@ -4,226 +4,33 @@
 
 <header th:fragment="header" class="site-header">
 
-  <!-- Đặt theme lên thẻ <html> trước khi nội dung trang được vẽ -->
   <script th:src="@{/js/theme.js}"></script>
 
-  <!-- ========================= -->
-  <!-- TOPBAR: lối tắt và tài khoản -->
-  <!-- ========================= -->
   <div class="topbar">
-    <div class="container topbar-inner d-flex align-items-center gap-2">
-
-      <span class="topbar-tagline d-none d-md-inline">
-        <i class="bi bi-patch-check me-1"></i>Sách cũ đã qua kiểm duyệt từ nhiều cửa hàng
-      </span>
-
-      <div class="user-func d-flex align-items-center ms-auto">
-
-        <!-- Mời bán hàng: khách vãng lai, hoặc khách hàng chưa có tài khoản chủ cửa hàng -->
-        <a th:href="@{/store/register}" class="topbar-link d-none" data-seller-cta>
-          <i class="bi bi-shop-window me-1"></i>
-          Bán hàng<span class="d-none d-sm-inline">&nbsp;cùng OldBook</span>
-        </a>
-
-        <!-- Đã có tài khoản chủ cửa hàng thì đây là lối chuyển sang tài khoản đó -->
-        <a href="#" class="topbar-link d-none" data-switch-to="CHU_CUA_HANG">
-          <i class="bi bi-shop me-1"></i>
-          Kênh người bán
-        </a>
-
-        <span data-roles="KHACH_HANG" data-allow-guest>
-          <!-- Màn hình hẹp chỉ còn "Đơn hàng" (CSS viết hoa chữ đầu) để topbar không tràn -->
-          <a th:href="@{/orders}" class="topbar-link" data-requires-login>
-            <i class="bi bi-truck me-1"></i>
-            <span class="d-none d-sm-inline">Theo dõi&nbsp;</span><span class="topbar-link-rest">đơn hàng</span>
-          </a>
-        </span>
-
-        <!-- ========================= -->
-        <!-- GUEST -->
-        <!-- ========================= -->
-        <div data-auth="guest" class="d-flex align-items-center">
-
-          <a th:href="@{/login}" class="topbar-link">
-            <i class="bi bi-person me-1"></i>
-            Đăng nhập
-          </a>
-
-          <a th:href="@{/register}" class="topbar-link">
-            <i class="bi bi-person-plus me-1"></i>
-            Đăng ký
-          </a>
-
-        </div>
-
-
-        <!-- ========================= -->
-        <!-- USER -->
-        <!-- ========================= -->
-        <div class="dropdown d-none" data-auth="user">
-
-          <!-- Nút tài khoản -->
-          <button
-              class="account-dropdown-btn"
-              type="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false">
-
-            <!-- Avatar -->
-            <span class="header-avatar">
-
-              <img
-                  src=""
-                  alt="Ảnh đại diện"
-                  data-user-avatar
-                  class="header-avatar-img d-none">
-
-              <span
-                  class="header-avatar-placeholder"
-                  data-user-avatar-placeholder>
-                <i class="bi bi-person-fill"></i>
-              </span>
-
-            </span>
-
-            <!-- Tên -->
-            <div class="header-account-label d-flex flex-column align-items-start">
-              <span class="header-user-name lh-sm fw-semibold" data-user-name>Tài khoản</span>
-              <small class="header-user-role lh-sm" data-user-role></small>
-            </div>
-
-            <!-- Mũi tên -->
-            <i class="bi bi-chevron-down account-arrow"></i>
-
-          </button>
-
-
-          <!-- Dropdown menu -->
-          <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
-
-            <li class="d-none" data-roles="QUAN_TRI_VIEN">
-              <a class="dropdown-item" th:href="@{/admin/accounts}" data-requires-login>
-                <i class="bi bi-people me-2"></i>Quản lý tài khoản
-              </a>
-            </li>
-            <li class="d-none" data-roles="CHU_CUA_HANG">
-              <a class="dropdown-item" th:href="@{/store/books}" data-requires-login>
-                <i class="bi bi-shop me-2"></i>Cửa hàng của tôi
-              </a>
-            </li>
-            <li class="d-none" data-roles="QUAN_LY,QUAN_TRI_VIEN">
-              <a class="dropdown-item" th:href="@{/store-moderation}" data-requires-login>
-                <i class="bi bi-check2-square me-2"></i>Kiểm duyệt cửa hàng và sách
-              </a>
-            </li>
-            <li class="d-none" data-roles="QUAN_LY,QUAN_TRI_VIEN">
-              <a class="dropdown-item" th:href="@{/management/shipping-carriers}" data-requires-login>
-                <i class="bi bi-truck me-2"></i>Quản lý đơn vị vận chuyển
-              </a>
-            </li>
-
-            <!-- Hồ sơ -->
-            <li>
-              <a class="dropdown-item" th:href="@{/profile}">
-                <i class="bi bi-person-circle me-2"></i>
-                Hồ sơ
-              </a>
-            </li>
-
-            <!-- Đơn hàng -->
-            <li class="d-none" data-role="CHU_CUA_HANG">
-              <a class="dropdown-item" th:href="@{/store/orders}">
-                <i class="bi bi-shop me-2"></i>
-                Đơn hàng cửa hàng
-              </a>
-            </li>
-
-            <li class="d-none" data-roles="KHACH_HANG">
-              <a class="dropdown-item" th:href="@{/orders}">
-                <i class="bi bi-box-seam me-2"></i>
-                Đơn hàng của tôi
-              </a>
-            </li>
-
-            <!-- Đổi mật khẩu -->
-            <li>
-              <a class="dropdown-item" th:href="@{/change-password}">
-                <i class="bi bi-key me-2"></i>
-                Đổi mật khẩu
-              </a>
-            </li>
-
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <!-- Đăng ký gian hàng: chỉ khi chưa có tài khoản chủ cửa hàng -->
-            <li class="d-none" data-seller-cta>
-              <a class="dropdown-item account-seller-cta" th:href="@{/store/register}">
-                <i class="bi bi-shop-window me-2"></i>
-                Đăng ký gian hàng
-              </a>
-            </li>
-
-            <!-- Chuyển tài khoản: auth.js chỉ hiện những vai trò người dùng đang có -->
-            <li class="d-none" data-switch-to="KHACH_HANG">
-              <a href="#" class="dropdown-item">
-                <i class="bi bi-bag me-2"></i>Chuyển sang Khách hàng
-              </a>
-            </li>
-            <li class="d-none" data-switch-to="CHU_CUA_HANG">
-              <a href="#" class="dropdown-item">
-                <i class="bi bi-shop me-2"></i>Chuyển sang Chủ cửa hàng
-              </a>
-            </li>
-            <li class="d-none" data-switch-to="QUAN_LY">
-              <a href="#" class="dropdown-item">
-                <i class="bi bi-clipboard-check me-2"></i>Chuyển sang Quản lý
-              </a>
-            </li>
-            <li class="d-none" data-switch-to="QUAN_TRI_VIEN">
-              <a href="#" class="dropdown-item">
-                <i class="bi bi-shield-lock me-2"></i>Chuyển sang Quản trị viên
-              </a>
-            </li>
-
-            <!-- Đăng xuất -->
-            <li>
-              <a
-                  href="#"
-                  class="dropdown-item account-logout"
-                  data-action="logout">
-                <i class="bi bi-box-arrow-right me-2"></i>
-                Đăng xuất
-              </a>
-            </li>
-
-          </ul>
-
-        </div>
-
-      </div>
-
+    <div class="container topbar-inner">
+      <span class="topbar-tagline"><i class="bi bi-patch-check me-1" aria-hidden="true"></i>Sách đã qua kiểm duyệt<span class="d-none d-md-inline"> từ nhiều cửa hàng</span></span>
+      <a th:href="@{/hoi-vien}" class="topbar-link topbar-member" data-roles="KHACH_HANG" data-allow-guest><i class="bi bi-gem me-1" aria-hidden="true"></i>Hội viên</a>
+      <a th:href="@{/store/register}" class="topbar-link d-none" data-seller-cta><i class="bi bi-shop-window me-1" aria-hidden="true"></i>Bán hàng<span class="d-none d-sm-inline">&nbsp;cùng BookLoop</span></a>
+      <a href="#" class="topbar-link d-none" data-switch-to="CHU_CUA_HANG"><i class="bi bi-shop me-1" aria-hidden="true"></i>Kênh người bán</a>
+      <a class="topbar-link d-none" data-roles="CHU_CUA_HANG" th:href="@{/store/books}" data-requires-login><i class="bi bi-shop me-1" aria-hidden="true"></i>Về kênh người bán</a>
+      <a class="topbar-link d-none" data-roles="QUAN_LY" th:href="@{/management}" data-requires-login><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Về cổng quản lý</a>
+      <a class="topbar-link d-none" data-roles="QUAN_TRI_VIEN" th:href="@{/admin/dashboard}" data-requires-login><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Về trang quản trị</a>
     </div>
   </div>
 
-
-  <!-- ========================= -->
-  <!-- MAINBAR: logo, tìm kiếm, thông báo, yêu thích -->
-  <!-- ========================= -->
   <div class="mainbar">
-    <div class="container mainbar-content d-flex align-items-center gap-3 py-3">
+    <div class="container mainbar-content">
 
       <a class="brand" th:href="@{/}">
-        <span class="brand-mark"><i class="bi bi-book-half"></i></span>
+        <span class="brand-mark"><i class="bi bi-book-half" aria-hidden="true"></i></span>
         <span class="brand-text">
-          <span class="brand-name">OldBook Marketplace</span>
-          <small class="brand-tagline d-none d-lg-block">Trao sách cũ, nhận giá trị mới</small>
+          <span class="brand-name">BookLoop<span class="brand-more"> Marketplace</span></span>
+          <small class="brand-tagline d-none d-lg-block">Sách hay từ nhiều cửa hàng</small>
         </span>
       </a>
 
       <form
-          class="search flex-grow-1"
+          class="search"
           th:action="@{/books/search}"
           method="get">
 
@@ -236,124 +43,54 @@
             aria-label="Tìm sách"
             placeholder="Tìm sách theo tên, tác giả...">
 
-        <button type="submit" class="btn btn-accent">
-          <i class="bi bi-search"></i>
-          <span class="d-none d-sm-inline ms-1">Tìm sách</span>
-        </button>
+        <button type="submit" class="search-submit" title="Tìm sách" aria-label="Tìm sách"><i class="bi bi-search" aria-hidden="true"></i></button>
       </form>
 
-      <div class="header-actions d-flex align-items-center gap-1 ms-auto">
-
-        <!-- Đổi giao diện: theme.js đánh dấu lựa chọn đang dùng và lưu lựa chọn mới -->
-        <div class="dropdown" data-theme-picker>
-          <button
-              type="button"
-              class="header-icon-btn"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-              aria-label="Đổi giao diện"
-              title="Đổi giao diện">
-            <i class="bi bi-palette"></i>
-          </button>
-
-          <ul class="dropdown-menu dropdown-menu-end theme-menu">
-            <li>
-              <button type="button" class="dropdown-item theme-option" role="menuitemradio" aria-checked="true" data-theme-option="default">
-                <span class="theme-swatch theme-swatch-default" aria-hidden="true"></span>
-                Mặc định
-                <i class="bi bi-check2 theme-check" aria-hidden="true"></i>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="dropdown-item theme-option" role="menuitemradio" aria-checked="false" data-theme-option="dark">
-                <span class="theme-swatch theme-swatch-dark" aria-hidden="true"></span>
-                Tối
-                <i class="bi bi-check2 theme-check" aria-hidden="true"></i>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="dropdown-item theme-option" role="menuitemradio" aria-checked="false" data-theme-option="magazine">
-                <span class="theme-swatch theme-swatch-magazine" aria-hidden="true"></span>
-                Tạp chí
-                <i class="bi bi-check2 theme-check" aria-hidden="true"></i>
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Thông báo: notifications.js điền danh sách và số chưa đọc -->
-        <div class="dropdown d-none" data-auth="user" data-notify>
-          <button
-              type="button"
-              class="header-icon-btn"
-              data-bs-toggle="dropdown"
-              data-bs-auto-close="outside"
-              aria-expanded="false"
-              aria-label="Thông báo"
-              title="Thông báo"
-              data-notify-bell>
-            <i class="bi bi-bell"></i>
-            <span class="header-badge d-none" data-notify-badge>0</span>
-          </button>
-
-          <div class="dropdown-menu dropdown-menu-end notify-panel">
-            <div class="notify-head">
-              <span class="notify-title">Thông báo</span>
-              <button type="button" class="notify-read-all" data-notify-read-all disabled>
-                Đánh dấu tất cả đã đọc
-              </button>
-            </div>
-            <div class="notify-list" data-notify-list></div>
-            <button type="button" class="notify-more d-none" data-notify-more>Xem thêm</button>
-          </div>
-        </div>
-
-        <span data-roles="KHACH_HANG" data-allow-guest>
-          <a
-              class="header-icon-btn"
-              th:href="@{/wishlist}"
-              data-requires-login
-              title="Sản phẩm yêu thích">
-            <i class="bi bi-heart"></i>
-            <span class="d-none d-lg-inline ms-1">Yêu thích</span>
-          </a>
+      <div class="header-actions user-func">
+        <div th:replace="~{fragments/header-parts :: theme}"></div>
+        <div th:replace="~{fragments/header-parts :: notify}"></div>
+        <span data-roles="KHACH_HANG" data-allow-guest class="header-extra">
+          <a class="header-icon-btn" th:href="@{/wishlist}" data-requires-login title="Sách yêu thích" aria-label="Sách yêu thích"><i class="bi bi-heart" aria-hidden="true"></i></a>
         </span>
-
+        <span data-roles="KHACH_HANG" data-allow-guest class="header-extra">
+          <a class="header-icon-btn" th:href="@{/orders}" data-requires-login title="Theo dõi đơn hàng" aria-label="Theo dõi đơn hàng"><i class="bi bi-truck" aria-hidden="true"></i><span class="header-icon-text">Đơn hàng</span></a>
+        </span>
+        <div data-auth="guest" class="header-guest">
+          <a th:href="@{/login}" class="btn btn-outline-brown">Đăng nhập</a>
+          <a th:href="@{/register}" class="btn btn-accent header-extra">Đăng ký</a>
+        </div>
+        <div th:replace="~{fragments/header-parts :: account}"></div>
       </div>
 
     </div>
   </div>
 
-
-  <!-- ========================= -->
-  <!-- THANH DANH MỤC -->
-  <!-- header-nav.js thay các chip mặc định bằng danh mục thật từ /api/books/categories -->
-  <!-- ========================= -->
-  <nav class="category-bar" aria-label="Danh mục sách">
-    <div class="container d-flex align-items-center gap-2">
-
-      <ul class="category-chips" data-category-chips>
-        <li>
-          <a class="category-chip" th:href="@{/books}" data-category="">
-            <i class="bi bi-grid me-1"></i>Tất cả sách
-          </a>
-        </li>
-        <li><a class="category-chip" th:href="@{/books(category='Kinh tế')}" data-category="Kinh tế">Kinh tế</a></li>
-        <li><a class="category-chip" th:href="@{/books(category='Văn học')}" data-category="Văn học">Văn học</a></li>
-        <li><a class="category-chip" th:href="@{/books(category='Lịch sử')}" data-category="Lịch sử">Lịch sử</a></li>
-        <li><a class="category-chip" th:href="@{/books(category='Kỹ năng')}" data-category="Kỹ năng">Kỹ năng</a></li>
-        <li><a class="category-chip" th:href="@{/books(category='Thiếu nhi')}" data-category="Thiếu nhi">Thiếu nhi</a></li>
-        <li><a class="category-chip" th:href="@{/books(category='Bộ sách')}" data-category="Bộ sách">Bộ sách</a></li>
+  <nav class="main-nav" aria-label="Menu chính">
+    <div class="container main-nav-inner">
+      <div class="dropdown">
+        <button type="button" class="main-nav-cats" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i><span>Danh mục<span class="d-none d-md-inline"> sách</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+        <ul class="dropdown-menu category-menu" data-category-list>
+          <li><a class="dropdown-item" th:href="@{/books}" data-category="">Tất cả sách</a></li>
+          <li><a class="dropdown-item" th:href="@{/books(category='Kinh tế')}" data-category="Kinh tế">Kinh tế</a></li>
+          <li><a class="dropdown-item" th:href="@{/books(category='Văn học')}" data-category="Văn học">Văn học</a></li>
+          <li><a class="dropdown-item" th:href="@{/books(category='Lịch sử')}" data-category="Lịch sử">Lịch sử</a></li>
+          <li><a class="dropdown-item" th:href="@{/books(category='Kỹ năng')}" data-category="Kỹ năng">Kỹ năng</a></li>
+          <li><a class="dropdown-item" th:href="@{/books(category='Thiếu nhi')}" data-category="Thiếu nhi">Thiếu nhi</a></li>
+          <li><a class="dropdown-item" th:href="@{/books(category='Bộ sách')}" data-category="Bộ sách">Bộ sách</a></li>
+        </ul>
+      </div>
+      <ul class="main-nav-links">
+        <li><a class="main-nav-link" th:href="@{/}" data-nav="/"><i class="bi bi-house-door" aria-hidden="true"></i>Trang chủ</a></li>
+        <li><a class="main-nav-link" th:href="@{/(tab='nhu-cau')}" data-nav="/?tab=nhu-cau"><i class="bi bi-magic" aria-hidden="true"></i>Tìm theo nhu cầu</a></li>
+        <li><a class="main-nav-link" th:href="@{/videos}" data-nav="/videos"><i class="bi bi-camera-video" aria-hidden="true"></i>Video sách</a></li>
+        <li><a class="main-nav-link" th:href="@{/lat-thu-sach}" data-nav="/lat-thu-sach"><i class="bi bi-journal-text" aria-hidden="true"></i>Lật thử sách</a></li>
+        <li><a class="main-nav-link" th:href="@{/bingo}" data-nav="/bingo"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>Bingo</a></li>
+        <li><a class="main-nav-link" th:href="@{/tui-mu}" data-nav="/tui-mu"><i class="bi bi-bag-heart" aria-hidden="true"></i>Túi mù</a></li>
+        <li><a class="main-nav-link" th:href="@{/books/search}" data-nav="/books/search"><i class="bi bi-sliders" aria-hidden="true"></i>Lọc nâng cao</a></li>
       </ul>
-
-      <a class="category-bar-link d-none d-lg-inline-flex" th:href="@{/books/search}">
-        <i class="bi bi-sliders me-1"></i>Lọc nâng cao
-      </a>
-
     </div>
   </nav>
 
-  <!-- Nút giỏ hàng nổi và ngăn giỏ hàng (thay cho nút Giỏ hàng trên header) -->
   <th:block th:replace="~{fragments/cart-drawer :: drawer}"></th:block>
 
 </header>

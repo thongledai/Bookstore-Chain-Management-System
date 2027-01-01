@@ -8,10 +8,10 @@
 		<version>4.1.1</version>
 		<relativePath/> 
 	</parent>
-	<groupId>com.oldbook</groupId>
-	<artifactId>oldbook</artifactId>
+	<groupId>com.bookloop</groupId>
+	<artifactId>bookloop</artifactId>
 	<version>1.0</version>
-	<name>oldbook-marketplace</name>
+	<name>bookloop-marketplace</name>
 	<description/>
 	<url/>
 	<licenses>

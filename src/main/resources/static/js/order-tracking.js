@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   if (!OB || OB.tracking) { return; }
   var esc = OB.escapeHtml;
 
@@ -102,7 +102,7 @@
 
     if (vc && vc.trangThaiVanChuyen === 'GIAO_THAT_BAI' && store.trangThaiDonHang === 'DANG_GIAO') {
       html += '<div class="order-ship-warn"><i class="bi bi-exclamation-triangle me-1"></i>Giao hàng không thành công' +
-        (vc.soLanGiaoThatBai ? ' (lần ' + vc.soLanGiaoThatBai + ')' : '') + '. Đơn vị vận chuyển đang xử lý tiếp.</div>';
+        (vc.soLanGiaoThatBai ? ' (lần ' + vc.soLanGiaoThatBai + ')' : '') + '. Đơn vị vận chuyển sẽ giao lại; nếu không giao được sau 3 lần, đơn sẽ được hoàn trả.</div>';
     }
     if (vc && vc.ghiChuGiaoHang && !isFinal(store.trangThaiDonHang)) {
       html += '<div class="order-ship-info">Ghi chú giao hàng: ' + esc(vc.ghiChuGiaoHang) + '</div>';
@@ -134,6 +134,13 @@
         events.push({ thoiGian: yc.ngayXuLy, ten: 'Từ chối hủy', ghiChu: 'Cửa hàng đã từ chối yêu cầu hủy. Lý do: ' + (yc.lyDoPhanHoi || '') });
       }
     }
+    var tra = store.yeuCauTra;
+    if (tra) {
+      events.push({ thoiGian: tra.ngayGui, ten: 'Yêu cầu trả hàng', ghiChu: 'Khách hàng yêu cầu trả hàng. Lý do: ' + (tra.lyDo || '') });
+      if (tra.trangThai === 'HOAN_TAT') {
+        events.push({ thoiGian: tra.ngayCapNhat, ten: 'Đã trả hàng', ghiChu: 'Cửa hàng đã nhận lại sách' });
+      }
+    }
     if (store.ngayHuy) {
       events.push({ thoiGian: store.ngayHuy, ten: 'Đã hủy',
         ghiChu: (store.huyBoi === 'CHU_CUA_HANG' ? 'Cửa hàng đã hủy đơn' : 'Khách hàng đã hủy đơn') +
@@ -155,6 +162,7 @@
 	  }
 	  events.push({ thoiGian: e.thoiGian, ten: e.tenTrangThai || text(e.trangThai), ghiChu: e.trangThai === 'DANG_LAY_HANG' ? '' : e.ghiChu });
 	});
+    events.sort(function (a, b) { return new Date(a.thoiGian) - new Date(b.thoiGian); });
     if (!events.length) { delete historyRegistry[store.maDHCH]; return ''; }
 
     historyRegistry[store.maDHCH] = events.slice().reverse();
@@ -208,11 +216,34 @@
     }).join('');
   }
 
-  /* Tự làm mới định kỳ khi còn đơn đang xử lý và tab đang hiển thị. */
-  function autoRefresh(refresh, hasActive, intervalMs) {
-    setInterval(function () {
-      if (!document.hidden && hasActive()) { refresh(); }
-    }, intervalMs || 30000);
+  /* Làm mới ngay khi máy chủ báo đơn thay đổi qua WebSocket (cùng kênh với chuông thông báo).
+     Các tin dồn dập được gom thành một lần tải; tab đang ẩn thì để dành, quay lại tab mới tải.
+     canRefresh (tùy chọn): trả false khi trang đang xử lý thao tác dở, sẽ thử lại sau ít lâu. */
+  function liveRefresh(refresh, canRefresh) {
+    var notifications = OB.notifications;
+    if (!notifications || !notifications.onOrderChange) { return; }
+
+    var DEBOUNCE_MS = 300;
+    var RETRY_MS = 1000;
+    var timer = null;
+    var stale = false;
+
+    function run() {
+      timer = null;
+      if (document.hidden) { stale = true; return; }
+      if (canRefresh && !canRefresh()) { timer = window.setTimeout(run, RETRY_MS); return; }
+      stale = false;
+      refresh();
+    }
+
+    function schedule() {
+      if (!timer) { timer = window.setTimeout(run, DEBOUNCE_MS); }
+    }
+
+    notifications.onOrderChange(schedule);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && stale) { schedule(); }
+    });
   }
 
   OB.tracking = {
@@ -229,6 +260,6 @@
     timeline: timeline,
     bindTimelineMemory: bindTimelineMemory,
     renderTabs: renderTabs,
-    autoRefresh: autoRefresh
+    liveRefresh: liveRefresh
   };
 })();

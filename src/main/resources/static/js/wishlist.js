@@ -1,10 +1,10 @@
 (function () {
   'use strict';
 
-  var OB = window.OldBook;
+  var OB = window.BookLoop;
   var grid = document.getElementById('wishlistGrid');
   var toggles = document.querySelectorAll('[data-toggle-wishlist]');
-  if (!OB || (!grid && !toggles.length) || OB.wishlist) { return; }
+  if (!OB || (!grid && !toggles.length && !document.getElementById('bookGrid')) || OB.wishlist) { return; }
 
   var Auth = OB.auth;
   var ROLE = OB.ROLE_CUSTOMER;
@@ -84,20 +84,17 @@
     var cover = image
       ? '<img src="' + esc(image) + '" alt="' + esc(book.tenSach) + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" loading="lazy">'
       : '<span class="cover-title">' + esc(book.tenSach) + '</span>';
-    var percent = Number(book.doMoiPercent);
-    var condition = book.doMoiPercent != null && Number.isFinite(percent)
-      ? '<span class="condition-badge align-self-start mb-2">✓ ' + Math.round(percent) + '% mới</span>' : '';
-    var price = book.giaBanCu != null
-      ? '<strong class="price">' + esc(OB.formatMoney(book.giaBanCu)) + '</strong>'
+    var price = book.giaBan != null
+      ? '<strong class="price">' + esc(OB.formatMoney(book.giaBan)) + '</strong>'
       : '<span class="text-muted">Chưa cập nhật</span>';
     var inStock = Number(book.soLuongTon) > 0;
-    var cartButton = inStock && book.giaBanCu != null
+    var cartButton = inStock && book.giaBan != null
       ? '<button type="button" class="btn btn-accent btn-sm w-100" data-add-to-cart data-requires-login data-so-luong="1" data-ma-sach="' + id + '"><i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm vào giỏ</button>'
       : '<a href="' + href + '" class="btn btn-outline-brown btn-sm w-100">Xem chi tiết</a>';
 
     return '<article class="col-6 col-md-4 col-lg-3"><div class="book-card">' +
       '<a href="' + href + '" class="cover c' + (id % 6) + '">' + cover + '</a>' +
-      '<div class="book-info">' + condition +
+      '<div class="book-info">' +
       '<h3 class="book-title"><a href="' + href + '">' + esc(book.tenSach) + '</a></h3>' +
       '<p class="book-author">Tác giả: ' + esc(book.tacGia || 'Chưa cập nhật') + '</p>' +
       '<p class="shop-line mb-1"><i class="bi bi-shop me-1" aria-hidden="true"></i>' + esc(book.tenCuaHang) + '</p>' +

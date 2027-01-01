@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Túi mù của cửa hàng - BookLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/mystery.css}" rel="stylesheet">
+</head>
+<body data-page-requires-login>
+<div th:replace="~{fragments/store/header :: header}"></div>
+<main class="container py-4" id="shopMysteryPage">
+    <div id="smDenied" class="panel text-center py-5 d-none">
+        <h1 class="h4">Trang này dành cho chủ cửa hàng</h1>
+        <a th:href="@{/}" class="btn btn-outline-brown mt-2">Về trang chủ</a>
+    </div>
+    <div id="smContent" class="d-none">
+        <h1 class="h4 fw-bold mb-1">Túi mù sách</h1>
+        <p class="text-muted">Chọn sách và số lượng để BookLoop ghép vào túi mù. Mỗi túi chỉ lấy sách của một cửa hàng, bạn đóng gói và gửi như đơn thường.</p>
+        <div id="smError" class="alert alert-danger d-none" role="alert"></div>
+        <section id="smJoin" class="panel mb-3"></section>
+        <section class="panel mu-shelf" aria-labelledby="smShelfTitle">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 id="smShelfTitle" class="mb-1">Sách đưa vào túi mù</h2>
+                    <p id="smShelfText" class="text-muted mb-0"></p>
+                </div>
+                <input id="smKeyword" type="search" class="form-control w-auto" placeholder="Tìm tên sách" aria-label="Tìm tên sách">
+            </div>
+            <ul id="smBooks" class="mu-shelf-list"></ul>
+        </section>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/mystery-open.js}"></script>
+<script th:src="@{/js/store-mystery.js}"></script>
+</body>
+</html>

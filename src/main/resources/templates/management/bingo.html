@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/manager/layout :: page('Bingo đọc sách', 'bingo', ~{::#pageContent})}">
+<body>
+<section id="pageContent">
+<div id="bingoAdmin" data-full-reload>
+    <div id="bgDenied" class="mg-card text-center py-5 d-none">
+        <h2>Bạn không có quyền cấu hình Bingo</h2>
+        <p class="text-muted mb-0">Chức năng này dành cho Quản lý và Quản trị viên.</p>
+    </div>
+
+    <div id="bgContent" class="d-none">
+        <p class="text-muted">Mỗi bảng lấy ngẫu nhiên 12 ô dễ, 9 ô vừa và 4 ô khó từ kho nhiệm vụ. Thay đổi ở đây áp dụng cho bảng mới và lần đổi nhiệm vụ sau; ô người chơi đang có giữ nguyên.</p>
+        <div id="bgError" class="mg-error mb-3 d-none" role="alert">
+            <span id="bgErrorText"></span>
+            <button type="button" id="bgRetry" class="btn btn-sm btn-outline-brown">Thử lại</button>
+        </div>
+        <div id="bgSummary" class="mg-kpis mb-4"></div>
+
+        <div class="mg-card p-0 mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mg-card-head">
+                <h2 data-icon="checklist">Kho nhiệm vụ</h2>
+                <div class="d-flex gap-2">
+                    <select id="bgLevelFilter" class="form-select form-select-sm w-auto" aria-label="Lọc theo cấp">
+                        <option value="">Tất cả cấp</option>
+                        <option value="DE">Dễ</option>
+                        <option value="VUA">Vừa</option>
+                        <option value="KHO">Khó</option>
+                    </select>
+                    <button type="button" id="bgAddTask" class="btn btn-sm btn-accent text-nowrap">Thêm nhiệm vụ</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <caption class="visually-hidden">Kho nhiệm vụ Bingo</caption>
+                    <thead><tr>
+                        <th scope="col">Nhiệm vụ</th><th scope="col">Cấp</th><th scope="col">Điều kiện</th>
+                        <th scope="col" class="text-end">Sách khớp</th><th scope="col">Trạng thái</th>
+                        <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                    </tr></thead>
+                    <tbody id="bgTasks"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mg-card p-0">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mg-card-head">
+                <div>
+                    <h2 data-icon="redeem">Phần thưởng mỗi đường</h2>
+                    <p class="mg-head-note">Đường hoàn thành nhận mức có số ô khó cao nhất mà nó đạt. Nhiều mức cùng số ô khó thì chọn ngẫu nhiên.</p>
+                </div>
+                <button type="button" id="bgAddReward" class="btn btn-sm btn-accent text-nowrap">Thêm mức thưởng</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <caption class="visually-hidden">Mức thưởng Bingo</caption>
+                    <thead><tr>
+                        <th scope="col">Phần thưởng</th><th scope="col">Ô khó từ</th><th scope="col" class="text-end">Giá trị tối đa</th>
+                        <th scope="col" class="text-end">Đơn tối thiểu</th><th scope="col" class="text-end">Hạn dùng</th>
+                        <th scope="col">Trạng thái</th><th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                    </tr></thead>
+                    <tbody id="bgRewards"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="bgTaskModal" tabindex="-1" aria-labelledby="bgTaskTitle" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content"><form id="bgTaskForm" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="bgTaskTitle"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="bgTaskError" class="alert alert-danger d-none" role="alert"></div>
+                <label for="bgTaskName" class="form-label">Nội dung hiện trên ô</label>
+                <input id="bgTaskName" class="form-control mb-3" maxlength="150">
+                <label for="bgTaskType" class="form-label">Loại điều kiện</label>
+                <select id="bgTaskType" class="form-select mb-3"></select>
+                <div id="bgValueBox" class="mb-3">
+                    <label for="bgTaskNumber" id="bgValueLabel" class="form-label">Giá trị</label>
+                    <input id="bgTaskNumber" type="number" class="form-control" min="1" max="100000000" step="1">
+                    <select id="bgTaskChoice" class="form-select d-none" aria-labelledby="bgValueLabel"></select>
+                </div>
+                <label for="bgTaskLevel" class="form-label">Cấp</label>
+                <select id="bgTaskLevel" class="form-select mb-3">
+                    <option value="DE">Dễ</option>
+                    <option value="VUA">Vừa</option>
+                    <option value="KHO">Khó</option>
+                </select>
+                <div class="form-check form-switch">
+                    <input type="checkbox" role="switch" class="form-check-input" id="bgTaskActive">
+                    <label class="form-check-label" for="bgTaskActive">Đang dùng</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" id="bgTaskSave" class="btn btn-accent">Lưu</button>
+            </div>
+        </form></div></div>
+    </div>
+
+    <div class="modal fade" id="bgRewardModal" tabindex="-1" aria-labelledby="bgRewardTitle" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content"><form id="bgRewardForm" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="bgRewardTitle"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="bgRewardError" class="alert alert-danger d-none" role="alert"></div>
+                <label for="bgRewardType" class="form-label">Loại thưởng</label>
+                <select id="bgRewardType" class="form-select mb-3"></select>
+                <label for="bgRewardName" class="form-label">Tên hiện cho người chơi</label>
+                <input id="bgRewardName" class="form-control mb-3" maxlength="150">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label for="bgRewardHard" class="form-label">Số ô khó từ</label>
+                        <input id="bgRewardHard" type="number" class="form-control" min="0" max="4">
+                    </div>
+                    <div class="col-6">
+                        <label for="bgRewardDays" class="form-label">Dùng trong (ngày)</label>
+                        <input id="bgRewardDays" type="number" class="form-control" min="1" max="365">
+                    </div>
+                    <div class="col-6">
+                        <label for="bgRewardValue" class="form-label">Giá trị tối đa (đ)</label>
+                        <input id="bgRewardValue" type="number" class="form-control" min="1000" step="1000">
+                    </div>
+                    <div class="col-6" id="bgRewardMinBox">
+                        <label for="bgRewardMin" class="form-label">Đơn tối thiểu (đ)</label>
+                        <input id="bgRewardMin" type="number" class="form-control" min="0" step="1000">
+                    </div>
+                </div>
+                <p id="bgRewardHint" class="small text-muted mt-3 mb-3"></p>
+                <div class="form-check form-switch">
+                    <input type="checkbox" role="switch" class="form-check-input" id="bgRewardActive">
+                    <label class="form-check-label" for="bgRewardActive">Đang dùng</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" id="bgRewardSave" class="btn btn-accent">Lưu</button>
+            </div>
+        </form></div></div>
+    </div>
+</div>
+<script type="text/x-page-script" data-page-script th:src="@{/js/management/bingo.js}"></script>
+</section>
+</body>
+</html>
