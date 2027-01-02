@@ -73,6 +73,9 @@ public class MysteryAdminService {
         if (request.giaTriToiThieu().compareTo(request.giaTriToiDa()) > 0) {
             throw new BusinessException("Giá trị tối thiểu không được lớn hơn giá trị tối đa");
         }
+        if (request.giaTriToiThieu().compareTo(request.giaTui()) < 0) {
+            throw new BusinessException("Giá trị tối thiểu phải từ giá túi trở lên để khách không lỗ");
+        }
         MysteryConfig config = configService.get();
         boolean doiDieuKien = config.getGiaTui().compareTo(request.giaTui()) != 0
                 || config.getGiaTriToiThieu().compareTo(request.giaTriToiThieu()) != 0

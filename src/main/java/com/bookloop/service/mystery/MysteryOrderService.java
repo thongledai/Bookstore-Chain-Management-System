@@ -97,7 +97,7 @@ public class MysteryOrderService {
                         .filter(r -> r.maDM().equals(c.getMaDM())).toList(), config)))
                 .toList();
         return new MysteryOptionsResponse(config.isDangBat(), config.getGiaTui(), config.getGiaTriToiThieu(),
-                config.getGiaTriToiDa(), returnPolicy.soNgayTraHang(), canPick(rows, config), theLoai);
+                returnPolicy.soNgayTraHang(), canPick(rows, config), theLoai);
     }
 
     @Transactional(readOnly = true)

@@ -80,6 +80,7 @@
       if (busy || !data) { return; }
       var body = { dangBat: $('myActive').checked, giaTui: OB.money.get($('myPrice')), giaTriToiThieu: OB.money.get($('myMin')), giaTriToiDa: OB.money.get($('myMax')) };
       if (!body.giaTui || !body.giaTriToiThieu || !body.giaTriToiDa) { formError('Hãy nhập đủ giá túi và khoảng giá trị.'); return; }
+      if (body.giaTriToiThieu < body.giaTui) { formError('Giá trị tối thiểu phải từ giá túi trở lên để khách không lỗ.'); return; }
       if (body.giaTriToiThieu > body.giaTriToiDa) { formError('Giá trị tối thiểu không được lớn hơn giá trị tối đa.'); return; }
       formError('');
       busy = true;

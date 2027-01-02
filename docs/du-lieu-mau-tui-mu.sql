@@ -7,8 +7,19 @@ IF OBJECT_ID(N'tui_mu_cau_hinh') IS NULL OR OBJECT_ID(N'tui_mu_cua_hang') IS NUL
 BEGIN TRANSACTION;
 
 INSERT INTO tui_mu_cau_hinh (ma_ch_tm, dang_bat, gia_tui, gia_tri_toi_thieu, gia_tri_toi_da)
-SELECT 1, 1, 100000, 80000, 150000
+SELECT 1, 1, 100000, 100000, 150000
 WHERE NOT EXISTS (SELECT 1 FROM tui_mu_cau_hinh WHERE ma_ch_tm = 1);
+
+UPDATE tui_mu_cau_hinh
+SET gia_tri_toi_thieu = gia_tui,
+    gia_tri_toi_da = CASE WHEN gia_tri_toi_da < gia_tui * 1.5 THEN gia_tui * 1.5 ELSE gia_tri_toi_da END
+WHERE ma_ch_tm = 1 AND gia_tri_toi_thieu < gia_tui;
+
+UPDATE t
+SET gia_tui = k.gia_tui, gia_tri_toi_thieu = k.gia_tri_toi_thieu, gia_tri_toi_da = k.gia_tri_toi_da, dong_y_luc = SYSDATETIME()
+FROM tui_mu_cua_hang t CROSS JOIN tui_mu_cau_hinh k
+WHERE k.ma_ch_tm = 1 AND t.dang_tham_gia = 1
+  AND (t.gia_tui <> k.gia_tui OR t.gia_tri_toi_thieu <> k.gia_tri_toi_thieu OR t.gia_tri_toi_da <> k.gia_tri_toi_da);
 
 INSERT INTO tui_mu_cua_hang (ma_ch, dang_tham_gia, gia_tui, gia_tri_toi_thieu, gia_tri_toi_da, dong_y_luc)
 SELECT c.ma_ch, 1, k.gia_tui, k.gia_tri_toi_thieu, k.gia_tri_toi_da, SYSDATETIME()

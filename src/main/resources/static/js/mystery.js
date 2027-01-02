@@ -71,7 +71,7 @@
     var list = choices();
     chosen = list.find(function (c) { return c.conTui && chosen && c.maDM === chosen.maDM; }) || list.find(function (c) { return c.conTui; }) || null;
     $('muPrice').textContent = money(options.giaTui);
-    $('muRange').textContent = 'Tổng giá bán sách trong túi từ ' + money(options.giaTriToiThieu) + ' đến ' + money(options.giaTriToiDa) + '.';
+    $('muRange').textContent = 'Đảm bảo không lỗ: tổng giá bán sách trong túi từ ' + money(options.giaTriToiThieu) + ' trở lên.';
     $('muTypes').innerHTML = list.map(function (c, i) {
       return '<label><input type="radio" name="muType" value="' + i + '"' + (c === chosen ? ' checked' : '') + (c.conTui ? '' : ' disabled') + '><span>'
         + esc(c.ten) + (c.conTui ? '' : ' (hết túi)') + '</span></label>';

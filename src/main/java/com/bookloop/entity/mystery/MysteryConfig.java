@@ -31,4 +31,8 @@ public class MysteryConfig {
 
     @Column(name = "gia_tri_toi_da", nullable = false, precision = 15, scale = 2)
     private BigDecimal giaTriToiDa;
+
+    public BigDecimal getGiaTriToiThieu() {
+        return giaTui == null || giaTriToiThieu == null ? giaTriToiThieu : giaTriToiThieu.max(giaTui);
+    }
 }

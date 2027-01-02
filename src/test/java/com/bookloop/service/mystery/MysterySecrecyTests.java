@@ -39,7 +39,7 @@ class MysterySecrecyTests {
     private final MysteryBag bag = MysteryBag.builder()
             .donHangCuaHang(order)
             .giaTui(BigDecimal.valueOf(100_000))
-            .giaTriCamKet(BigDecimal.valueOf(80_000))
+            .giaTriCamKet(BigDecimal.valueOf(100_000))
             .tongGiaTri(BigDecimal.valueOf(95_000))
             .build();
     private final OrderItem item = OrderItem.builder()

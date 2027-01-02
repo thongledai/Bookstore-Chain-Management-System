@@ -24,7 +24,7 @@ public class MysteryConfigService {
                 .maCauHinh(MysteryConfig.ID)
                 .dangBat(true)
                 .giaTui(BigDecimal.valueOf(100_000))
-                .giaTriToiThieu(BigDecimal.valueOf(80_000))
+                .giaTriToiThieu(BigDecimal.valueOf(100_000))
                 .giaTriToiDa(BigDecimal.valueOf(150_000))
                 .build();
     }

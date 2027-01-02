@@ -1,5 +1,6 @@
 package com.bookloop.service.mystery;
 
+import com.bookloop.entity.mystery.MysteryConfig;
 import com.bookloop.service.mystery.MysteryPicker.Candidate;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MysteryPickerTests {
 
-    private static final long TOI_THIEU = 80_000;
+    private static final long TOI_THIEU = 100_000;
     private static final long TOI_DA = 150_000;
 
     @Test
@@ -33,21 +34,21 @@ class MysteryPickerTests {
 
     @Test
     void khongGhepSachCuaHaiCuaHang() {
-        List<Candidate> sach = List.of(new Candidate(1, 1, 1, 50_000), new Candidate(2, 2, 2, 50_000));
+        List<Candidate> sach = List.of(new Candidate(1, 1, 1, 60_000), new Candidate(2, 2, 2, 60_000));
         assertTrue(MysteryPicker.pick(sach, TOI_THIEU, TOI_DA, new Random(1)).isEmpty());
     }
 
     @Test
     void khongLapTuaTrongTui() {
-        List<Candidate> sach = List.of(new Candidate(1, 7, 1, 50_000), new Candidate(2, 7, 1, 50_000));
+        List<Candidate> sach = List.of(new Candidate(1, 7, 1, 60_000), new Candidate(2, 7, 1, 60_000));
         assertTrue(MysteryPicker.pick(sach, TOI_THIEU, TOI_DA, new Random(1)).isEmpty());
     }
 
     @Test
     void nhanGiaTriOHaiDauKhoang() {
-        assertTrue(MysteryPicker.pick(List.of(new Candidate(1, 1, 1, 80_000)), TOI_THIEU, TOI_DA, new Random(1)).isPresent());
+        assertTrue(MysteryPicker.pick(List.of(new Candidate(1, 1, 1, 100_000)), TOI_THIEU, TOI_DA, new Random(1)).isPresent());
         assertTrue(MysteryPicker.pick(List.of(new Candidate(1, 1, 1, 150_000)), TOI_THIEU, TOI_DA, new Random(1)).isPresent());
-        assertTrue(MysteryPicker.pick(List.of(new Candidate(1, 1, 1, 79_999)), TOI_THIEU, TOI_DA, new Random(1)).isEmpty());
+        assertTrue(MysteryPicker.pick(List.of(new Candidate(1, 1, 1, 99_999)), TOI_THIEU, TOI_DA, new Random(1)).isEmpty());
         assertTrue(MysteryPicker.pick(List.of(new Candidate(1, 1, 1, 150_001)), TOI_THIEU, TOI_DA, new Random(1)).isEmpty());
         assertTrue(MysteryPicker.pick(List.of(), TOI_THIEU, TOI_DA, new Random(1)).isEmpty());
     }
@@ -72,6 +73,14 @@ class MysteryPickerTests {
                 List.of(BigDecimal.valueOf(33_000), BigDecimal.valueOf(47_000), BigDecimal.valueOf(29_000)));
         assertEquals(0, BigDecimal.valueOf(100_000).compareTo(phan.stream().reduce(BigDecimal.ZERO, BigDecimal::add)));
         assertTrue(phan.stream().allMatch(p -> p.signum() > 0));
+    }
+
+    @Test
+    void giaTriToiThieuKhongBaoGioThapHonGiaTui() {
+        MysteryConfig cu = MysteryConfig.builder().giaTui(BigDecimal.valueOf(100_000))
+                .giaTriToiThieu(BigDecimal.valueOf(80_000)).giaTriToiDa(BigDecimal.valueOf(150_000)).build();
+        assertEquals(BigDecimal.valueOf(100_000), cu.getGiaTriToiThieu());
+        assertEquals(BigDecimal.valueOf(100_000), MysteryConfigService.macDinh().getGiaTriToiThieu());
     }
 
     private static void assertValid(List<Candidate> tui) {

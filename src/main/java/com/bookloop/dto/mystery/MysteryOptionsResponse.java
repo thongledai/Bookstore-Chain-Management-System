@@ -7,7 +7,6 @@ public record MysteryOptionsResponse(
         boolean dangBat,
         BigDecimal giaTui,
         BigDecimal giaTriToiThieu,
-        BigDecimal giaTriToiDa,
         int soNgayKhieuNai,
         boolean conTui,
         List<Option> theLoai

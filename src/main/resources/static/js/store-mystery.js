@@ -20,15 +20,15 @@
     var fee = Number(data.phiSanMacDinh);
     var receive = Math.round(Number(data.giaTui) * (100 - fee) / 100);
     var html = '<div class="mu-join"><div><h2>' + (data.dangThamGia ? 'Cửa hàng đang tham gia' : data.canDongYLai ? 'Điều kiện túi mù đã thay đổi' : 'Điều kiện tham gia') + '</h2>'
-      + '<p>Khách trả <strong>' + money(data.giaTui) + '</strong> cho túi có tổng giá bán từ ' + money(data.giaTriToiThieu) + ' đến ' + money(data.giaTriToiDa)
-      + '. Bạn nhận tiền theo giá túi, không theo giá bán từng cuốn, nên có túi bạn bán thấp hơn giá niêm yết.</p>'
+      + '<p>Khách trả <strong>' + money(data.giaTui) + '</strong> cho túi có tổng giá bán từ ' + money(data.giaTriToiThieu) + ' trở lên, nên khách đảm bảo không lỗ'
+        + '. Bạn nhận tiền theo giá túi, thường thấp hơn giá niêm yết. Mỗi túi không ghép quá ' + money(data.giaTriToiDa) + ' để bạn không phải giảm quá sâu.</p>'
       + '<p>Phí sàn mặc định ' + fee.toLocaleString('vi-VN') + '%, thể loại có mức riêng thì tính theo mức đó. Với mức mặc định, mỗi túi giao thành công bạn nhận <strong>' + money(receive) + '</strong>.</p></div>'
       + '<div><h2>Khi có đơn</h2><p>Danh sách sách hiện trong trang Đơn hàng. Hãy gói kín và không báo trước tên sách cho khách.</p>'
-      + '<p>Sách lỗi, thiếu hoặc tổng giá bán dưới mức cam kết thì khách được khiếu nại và hoàn tiền túi.</p>';
+      + '<p>Sách lỗi, thiếu hoặc tổng giá bán dưới ' + money(data.giaTriToiThieu) + ' thì khách được khiếu nại và hoàn tiền túi.</p>';
     if (data.dangThamGia) {
       html += '<button type="button" class="btn btn-outline-brown" data-leave>Ngừng tham gia</button>';
     } else {
-      html += '<label class="mu-agree"><input type="checkbox" id="smAgree"><span>Tôi đồng ý bán túi mù với giá, khoảng giá trị và phí sàn ở trên.</span></label>'
+      html += '<label class="mu-agree"><input type="checkbox" id="smAgree"><span>Tôi đồng ý bán túi mù với giá, mức giá trị và phí sàn ở trên.</span></label>'
         + '<button type="button" class="btn btn-accent" data-join>' + (data.canDongYLai ? 'Đồng ý điều kiện mới' : 'Tham gia túi mù') + '</button>';
     }
     $('smJoin').innerHTML = html + '</div></div>';
