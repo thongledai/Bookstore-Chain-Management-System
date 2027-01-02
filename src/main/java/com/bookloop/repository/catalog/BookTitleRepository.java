@@ -26,9 +26,6 @@ public interface BookTitleRepository extends JpaRepository<BookTitle, Integer>, 
     int updateSaleStatusByCategory(@Param("maDM") Integer maDM, @Param("status") String status);
 
     @EntityGraph(attributePaths = {"danhMuc", "cuaHangDeXuat"})
-    List<BookTitle> findAllByTrangThaiDuyetOrderByNgayTaoAsc(String trangThaiDuyet);
-
-    @EntityGraph(attributePaths = {"danhMuc", "cuaHangDeXuat"})
     List<BookTitle> findAllByCuaHangDeXuat_MaCHOrderByMaTuaSachDesc(Integer maCH);
 
     /** Trùng tên, tác giả, NXB và năm thì coi là một tựa, không tính mấy đề xuất đã bị từ chối */
@@ -42,6 +39,6 @@ public interface BookTitleRepository extends JpaRepository<BookTitle, Integer>, 
                   @Param("nxb") String nxb, @Param("nam") Integer nam);
 
     @Override
-    @EntityGraph(attributePaths = "danhMuc")
+    @EntityGraph(attributePaths = {"danhMuc", "cuaHangDeXuat"})
     Page<BookTitle> findAll(Specification<BookTitle> specification, Pageable pageable);
 }

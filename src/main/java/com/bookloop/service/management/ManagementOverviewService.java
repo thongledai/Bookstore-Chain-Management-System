@@ -2,6 +2,7 @@ package com.bookloop.service.management;
 
 import com.bookloop.constant.order.ReturnStatus;
 import com.bookloop.constant.catalog.ApprovalStatus;
+import com.bookloop.constant.catalog.PostType;
 import com.bookloop.constant.order.OrderStatus;
 import com.bookloop.constant.payment.ReconciliationResult;
 import com.bookloop.constant.payment.TransferType;
@@ -41,11 +42,16 @@ public class ManagementOverviewService {
 
     @Transactional(readOnly = true)
     public HuyHieu huyHieu() {
-        long kiemDuyet = dem("select count(c) from Store c where c.trangThaiDuyet = :tt", "tt", cho())
-                + dem("select count(s) from Book s where s.trangThaiDuyet = :tt", "tt", cho())
-                + demKiemDuyetKhac();
+        long cuaHang = dem("select count(c) from Store c where c.trangThaiDuyet = :tt", "tt", cho());
+        long sach = dem("select count(s) from Book s where s.trangThaiDuyet = :tt", "tt", cho());
+        long doiThongTin = dem("select count(y) from StoreChangeRequest y where y.trangThai = :tt", "tt", cho());
+        long tuaSach = dem("select count(t) from BookTitle t where t.trangThaiDuyet = :tt", "tt", cho());
+        long video = demBaiDang(PostType.VIDEO);
+        long latThu = demBaiDang(PostType.LAT_THU);
+        long khieuNai = dem("select count(r) from ReturnRequest r where r.trangThai = :tt", "tt", ReturnStatus.KHIEU_NAI.name());
         long thanhToan = demYeuCau(HOAN, CHO_XU_LY) + demYeuCau(CHI, CHO_XU_LY);
-        return new HuyHieu(kiemDuyet, thanhToan);
+        return new HuyHieu(cuaHang + sach + doiThongTin + tuaSach + video + latThu + khieuNai, thanhToan,
+                cuaHang, sach, doiThongTin, tuaSach, video, latThu, khieuNai);
     }
 
     @Transactional(readOnly = true)
@@ -103,7 +109,7 @@ public class ManagementOverviewService {
                 choDuyetCuaHang, choDuyetSach, hoanCho, hoanChoKhachKhai,
                 ((Number) chi[2]).longValue(), ((Number) chi[0]).longValue(), (BigDecimal) chi[1],
                 hoaHongThang, lech,
-                new HuyHieu(choDuyetCuaHang + choDuyetSach + demKiemDuyetKhac(), hoanCho + ((Number) chi[0]).longValue()),
+                huyHieu(),
                 hangDoi(),
                 dongTien,
                 vanChuyen(),
@@ -184,11 +190,10 @@ public class ManagementOverviewService {
         return viec.size() > SO_VIEC_TOI_DA ? new ArrayList<>(viec.subList(0, SO_VIEC_TOI_DA)) : viec;
     }
 
-    /** Mấy thứ còn lại ở trang Kiểm duyệt: đổi thông tin cửa hàng, tựa đề xuất, khiếu nại */
-    private long demKiemDuyetKhac() {
-        return dem("select count(y) from StoreChangeRequest y where y.trangThai = :tt", "tt", cho())
-                + dem("select count(t) from BookTitle t where t.trangThaiDuyet = :tt", "tt", cho())
-                + dem("select count(r) from ReturnRequest r where r.trangThai = :tt", "tt", ReturnStatus.KHIEU_NAI.name());
+    private long demBaiDang(PostType loai) {
+        return ((Number) em.createQuery("select count(p) from BookPost p where p.loai = :loai and p.trangThaiDuyet = :tt")
+                .setParameter("loai", loai).setParameter("tt", cho())
+                .getSingleResult()).longValue();
     }
 
     private List<DoiTacVanChuyen> vanChuyen() {

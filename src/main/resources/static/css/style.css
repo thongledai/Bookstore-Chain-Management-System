@@ -601,7 +601,7 @@ video.review-media-item { object-fit: contain; background: var(--surface-media);
 .header-icon-btn:hover, .header-icon-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--brand) 24%, transparent); color: var(--text-heading); }
 .header-icon-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .header-badge { position: absolute; top: 2px; left: 24px; min-width: 18px; padding: 0 5px; border-radius: var(--radius-pill);
-  background: var(--danger-fill); color: var(--text-on-inverse); font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; }
+  background: #BA1A1A; color: #FFFFFF; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; }
 
 .mainbar-content { display: flex; align-items: center; gap: 1.25rem; padding-top: .9rem; padding-bottom: .9rem; }
 .mainbar-content .search { align-items: center; flex: 1 1 auto; max-width: 520px; height: 44px; margin: 0 auto; padding: 0 5px 0 .35rem; border: 1px solid var(--border-soft); border-radius: var(--radius-pill); background: var(--surface-page); transition: border-color .15s ease, box-shadow .15s ease; }

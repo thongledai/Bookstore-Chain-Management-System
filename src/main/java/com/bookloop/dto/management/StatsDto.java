@@ -19,7 +19,7 @@ public final class StatsDto {
             BigDecimal hoaHong,
             BigDecimal phiShipDonDaGiao,
             BigDecimal sanDangGiu,
-            long bankTransactionMismatch
+            long giaoDichLech
     ) {
     }
 

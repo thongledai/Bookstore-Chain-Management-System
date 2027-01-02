@@ -1,5 +1,7 @@
 package com.bookloop.controller.management;
 
+import com.bookloop.constant.order.ReturnStatus;
+import com.bookloop.dto.catalog.PageResponse;
 import com.bookloop.dto.common.ApiResponse;
 import com.bookloop.dto.order.ReturnRequestDto.ChoQuanLy;
 import com.bookloop.dto.order.ReturnRequestDto.NoiDung;
@@ -8,7 +10,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 /** Quản lý xử khiếu nại trả hàng */
 @RestController
@@ -19,8 +20,13 @@ public class ReturnManagementController {
     private final ReturnService returnService;
 
     @GetMapping
-    public ApiResponse<List<ChoQuanLy>> list() {
-        return ApiResponse.success(returnService.forManager());
+    public ApiResponse<PageResponse<ChoQuanLy>> list(
+            @RequestParam(required = false) ReturnStatus trangThai,
+            @RequestParam(defaultValue = "false") boolean tatCa,
+            @RequestParam(required = false) String tuKhoa,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ApiResponse.success(returnService.forManager(trangThai, tatCa, tuKhoa, page, size));
     }
 
     @PostMapping("/{maDHCH}/accept")

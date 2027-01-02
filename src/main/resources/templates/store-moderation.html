@@ -10,12 +10,12 @@
 
     <div id="moderationContent" class="d-none">
         <ul class="nav nav-pills mb-3" role="tablist">
-            <li class="nav-item" role="presentation"><button type="button" class="nav-link active" data-bs-toggle="pill" data-bs-target="#storeReviewTab" role="tab"><i class="bi bi-shop me-1" aria-hidden="true"></i>Phê duyệt cửa hàng</button></li>
-            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#bookReviewTab" role="tab"><i class="bi bi-book me-1" aria-hidden="true"></i>Phê duyệt sách</button></li>
-            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#changeReviewTab" role="tab"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Đổi thông tin <span id="changeReviewCount" class="badge text-bg-warning d-none"></span></button></li>
-            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#titleReviewTab" role="tab"><i class="bi bi-journal-plus me-1" aria-hidden="true"></i>Tựa sách đề xuất <span id="titleReviewCount" class="badge text-bg-warning d-none"></span></button></li>
-            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#postReviewTab" role="tab"><i class="bi bi-camera-video me-1" aria-hidden="true"></i>Bài đăng <span id="postReviewCount" class="badge text-bg-warning d-none"></span></button></li>
-            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#returnReviewTab" role="tab"><i class="bi bi-arrow-return-left me-1" aria-hidden="true"></i>Khiếu nại trả hàng <span id="returnReviewCount" class="badge text-bg-warning d-none"></span></button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link active" data-bs-toggle="pill" data-bs-target="#storeReviewTab" role="tab"><i class="bi bi-shop me-1" aria-hidden="true"></i>Phê duyệt cửa hàng <span class="mg-tab-count d-none" data-badge="mod-stores"></span></button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#bookReviewTab" role="tab"><i class="bi bi-book me-1" aria-hidden="true"></i>Phê duyệt sách <span class="mg-tab-count d-none" data-badge="mod-books"></span></button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#changeReviewTab" role="tab"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Đổi thông tin <span class="mg-tab-count d-none" data-badge="mod-changes"></span></button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#titleReviewTab" role="tab"><i class="bi bi-journal-plus me-1" aria-hidden="true"></i>Tựa sách đề xuất <span class="mg-tab-count d-none" data-badge="mod-titles"></span></button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#postReviewTab" role="tab"><i class="bi bi-camera-video me-1" aria-hidden="true"></i>Bài đăng <span class="mg-tab-count d-none" data-badge="mod-posts"></span></button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#returnReviewTab" role="tab"><i class="bi bi-arrow-return-left me-1" aria-hidden="true"></i>Khiếu nại trả hàng <span class="mg-tab-count d-none" data-badge="mod-returns"></span></button></li>
         </ul>
         <div class="tab-content">
         <div class="tab-pane fade show active" id="storeReviewTab" role="tabpanel">
@@ -125,28 +125,193 @@
         <div class="tab-pane fade" id="titleReviewTab" role="tabpanel">
         <section class="panel mb-4" aria-labelledby="titleReviewTitle">
             <h2 id="titleReviewTitle" data-icon="library_add">Tựa sách do người bán đề xuất</h2>
+            <form id="titleReviewFilter" class="row g-3 mb-3" role="search">
+                <div class="col-sm-6 col-lg-3">
+                    <label for="titleReviewStatus" class="form-label">Trạng thái</label>
+                    <select id="titleReviewStatus" name="trangThaiDuyet" class="form-select">
+                        <option value="CHO_DUYET" selected>Chờ duyệt</option>
+                        <option value="DA_DUYET">Đã duyệt</option>
+                        <option value="TU_CHOI">Từ chối</option>
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="titleReviewKeyword" class="form-label">Từ khóa</label>
+                    <input id="titleReviewKeyword" name="tuKhoa" type="search" class="form-control" maxlength="255" placeholder="Tên sách, tác giả hoặc cửa hàng">
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="titleReviewCategory" class="form-label">Danh mục</label>
+                    <select id="titleReviewCategory" name="maDM" class="form-select"><option value="">Tất cả</option></select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="titleReviewSize" class="form-label">Số mục / trang</label>
+                    <select id="titleReviewSize" name="size" class="form-select">
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-accent flex-fill">Lọc</button>
+                    <button type="reset" class="btn btn-outline-brown flex-fill">Xóa lọc</button>
+                </div>
+            </form>
             <div id="titleReviewError" class="alert alert-danger d-none" role="alert"></div>
-            <p id="titleReviewEmpty" class="text-muted text-center py-4 d-none">Không có đề xuất nào đang chờ duyệt.</p>
+            <div id="titleReviewLoading" class="text-center text-muted py-4 d-none" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải đề xuất...</div>
+            <p id="titleReviewEmpty" class="text-muted text-center py-4 d-none">Không có đề xuất nào khớp bộ lọc.</p>
             <div id="titleReviewList"></div>
+            <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="Phân trang tựa sách đề xuất">
+                <span id="titleReviewSummary" class="small text-muted" aria-live="polite"></span>
+                <div class="d-flex gap-2"><button id="titleReviewPrev" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang trước</button><button id="titleReviewNext" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang sau</button></div>
+            </nav>
         </section>
         </div>
 
         <div class="tab-pane fade" id="postReviewTab" role="tabpanel">
         <section class="panel mb-4" aria-labelledby="postReviewTitle">
-            <h2 id="postReviewTitle" data-icon="video_library">Bài đăng và video</h2>
-            <p class="small text-muted">Bài chờ duyệt ở trên, sau đó là 30 bài đang hiển thị gần nhất để gỡ khi cần.</p>
-            <div id="postReviewError" class="alert alert-danger d-none" role="alert"></div>
-            <p id="postReviewEmpty" class="text-muted text-center py-4 d-none">Chưa có bài đăng nào.</p>
-            <div id="postReviewList"></div>
+            <h2 id="postReviewTitle" data-icon="video_library">Bài đăng</h2>
+            <ul class="nav nav-pills mg-subtabs" role="tablist">
+                <li class="nav-item" role="presentation"><button type="button" class="nav-link active" data-bs-toggle="pill" data-bs-target="#videoReviewTab" role="tab"><i class="bi bi-camera-video" aria-hidden="true"></i>Video <span class="mg-tab-count d-none" data-badge="mod-videos"></span></button></li>
+                <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#peekReviewTab" role="tab"><i class="bi bi-book-half" aria-hidden="true"></i>Lật thử sách <span class="mg-tab-count d-none" data-badge="mod-peeks"></span></button></li>
+            </ul>
+            <div class="tab-content">
+            <div class="tab-pane fade show active" id="videoReviewTab" role="tabpanel">
+            <form id="videoReviewFilter" class="row g-3 mb-3" role="search">
+                <div class="col-sm-6 col-lg-3">
+                    <label for="videoReviewStatus" class="form-label">Trạng thái</label>
+                    <select id="videoReviewStatus" name="trangThaiDuyet" class="form-select">
+                        <option value="CHO_DUYET" selected>Chờ duyệt</option>
+                        <option value="DA_DUYET">Đang hiển thị</option>
+                        <option value="TU_CHOI">Từ chối hoặc đã gỡ</option>
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="videoReviewKeyword" class="form-label">Từ khóa</label>
+                    <input id="videoReviewKeyword" name="tuKhoa" type="search" class="form-control" maxlength="255" placeholder="Tiêu đề, tên sách hoặc cửa hàng">
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="videoReviewStyle" class="form-label">Kiểu bài</label>
+                    <select id="videoReviewStyle" name="kieu" class="form-select">
+                        <option value="" selected>Tất cả</option>
+                        <option value="GIOI_THIEU">Giới thiệu</option>
+                        <option value="QUANG_CAO">Quảng cáo</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="videoReviewSize" class="form-label">Số mục / trang</label>
+                    <select id="videoReviewSize" name="size" class="form-select">
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-accent flex-fill">Lọc</button>
+                    <button type="reset" class="btn btn-outline-brown flex-fill">Xóa lọc</button>
+                </div>
+            </form>
+            <div id="videoReviewError" class="alert alert-danger d-none" role="alert"></div>
+            <div id="videoReviewLoading" class="text-center text-muted py-4 d-none" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải video...</div>
+            <p id="videoReviewEmpty" class="text-muted text-center py-4 d-none">Không có video nào khớp bộ lọc.</p>
+            <div id="videoReviewList"></div>
+            <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="Phân trang video">
+                <span id="videoReviewSummary" class="small text-muted" aria-live="polite"></span>
+                <div class="d-flex gap-2"><button id="videoReviewPrev" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang trước</button><button id="videoReviewNext" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang sau</button></div>
+            </nav>
+            </div>
+            <div class="tab-pane fade" id="peekReviewTab" role="tabpanel">
+            <form id="peekReviewFilter" class="row g-3 mb-3" role="search">
+                <div class="col-sm-6 col-lg-3">
+                    <label for="peekReviewStatus" class="form-label">Trạng thái</label>
+                    <select id="peekReviewStatus" name="trangThaiDuyet" class="form-select">
+                        <option value="CHO_DUYET" selected>Chờ duyệt</option>
+                        <option value="DA_DUYET">Đang hiển thị</option>
+                        <option value="TU_CHOI">Từ chối hoặc đã gỡ</option>
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="peekReviewKeyword" class="form-label">Từ khóa</label>
+                    <input id="peekReviewKeyword" name="tuKhoa" type="search" class="form-control" maxlength="255" placeholder="Tiêu đề, tên sách hoặc cửa hàng">
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="peekReviewStyle" class="form-label">Kiểu bài</label>
+                    <select id="peekReviewStyle" name="kieu" class="form-select">
+                        <option value="" selected>Tất cả</option>
+                        <option value="TRICH_DOAN">Trích đoạn</option>
+                        <option value="COT_TRUYEN">Cốt truyện</option>
+                        <option value="TOM_TAT">Tóm tắt</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="peekReviewSize" class="form-label">Số mục / trang</label>
+                    <select id="peekReviewSize" name="size" class="form-select">
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-accent flex-fill">Lọc</button>
+                    <button type="reset" class="btn btn-outline-brown flex-fill">Xóa lọc</button>
+                </div>
+            </form>
+            <div id="peekReviewError" class="alert alert-danger d-none" role="alert"></div>
+            <div id="peekReviewLoading" class="text-center text-muted py-4 d-none" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải bài lật thử...</div>
+            <p id="peekReviewEmpty" class="text-muted text-center py-4 d-none">Không có bài lật thử nào khớp bộ lọc.</p>
+            <div id="peekReviewList"></div>
+            <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="Phân trang bài lật thử">
+                <span id="peekReviewSummary" class="small text-muted" aria-live="polite"></span>
+                <div class="d-flex gap-2"><button id="peekReviewPrev" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang trước</button><button id="peekReviewNext" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang sau</button></div>
+            </nav>
+            </div>
+            </div>
         </section>
         </div>
 
         <div class="tab-pane fade" id="returnReviewTab" role="tabpanel">
         <section class="panel mb-4" aria-labelledby="returnReviewTitle">
             <h2 id="returnReviewTitle" data-icon="assignment_return">Khiếu nại và trả hàng</h2>
+            <form id="returnReviewFilter" class="row g-3 mb-3" role="search">
+                <div class="col-sm-6 col-lg-3">
+                    <label for="returnReviewStatus" class="form-label">Trạng thái</label>
+                    <select id="returnReviewStatus" name="trangThai" class="form-select">
+                        <option value="" selected>Cần xử lý</option>
+                        <option value="KHIEU_NAI">Đang khiếu nại</option>
+                        <option value="CHAP_NHAN">Chờ nhận lại sách</option>
+                        <option value="CHO_CUA_HANG">Chờ cửa hàng phản hồi</option>
+                        <option value="CUA_HANG_TU_CHOI">Cửa hàng từ chối</option>
+                        <option value="HOAN_TAT">Đã trả hàng</option>
+                        <option value="TU_CHOI">Đã bác khiếu nại</option>
+                        <option value="TAT_CA">Tất cả</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-5">
+                    <label for="returnReviewKeyword" class="form-label">Từ khóa</label>
+                    <input id="returnReviewKeyword" name="tuKhoa" type="search" class="form-control" maxlength="255" placeholder="Mã đơn, tên khách, số điện thoại hoặc cửa hàng">
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="returnReviewSize" class="form-label">Số mục / trang</label>
+                    <select id="returnReviewSize" name="size" class="form-select">
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-accent flex-fill">Lọc</button>
+                    <button type="reset" class="btn btn-outline-brown flex-fill">Xóa lọc</button>
+                </div>
+            </form>
             <div id="returnReviewError" class="alert alert-danger d-none" role="alert"></div>
-            <p id="returnReviewEmpty" class="text-muted text-center py-4 d-none">Không có yêu cầu nào cần xử lý.</p>
+            <div id="returnReviewLoading" class="text-center text-muted py-4 d-none" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải khiếu nại...</div>
+            <p id="returnReviewEmpty" class="text-muted text-center py-4 d-none">Không có yêu cầu nào khớp bộ lọc.</p>
             <div id="returnReviewList"></div>
+            <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="Phân trang khiếu nại">
+                <span id="returnReviewSummary" class="small text-muted" aria-live="polite"></span>
+                <div class="d-flex gap-2"><button id="returnReviewPrev" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang trước</button><button id="returnReviewNext" type="button" class="btn btn-outline-brown btn-sm" disabled>Trang sau</button></div>
+            </nav>
         </section>
         </div>
 

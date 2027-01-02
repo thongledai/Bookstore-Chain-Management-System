@@ -5,6 +5,7 @@ import com.bookloop.repository.mystery.MysteryBagRepository;
 import com.bookloop.config.order.ReturnPolicy;
 import com.bookloop.constant.order.OrderStatus;
 import com.bookloop.constant.order.ReturnStatus;
+import com.bookloop.dto.catalog.PageResponse;
 import com.bookloop.dto.order.ReturnRequestDto.ChoQuanLy;
 import com.bookloop.dto.order.ReturnRequestDto.TaoYeuCau;
 import com.bookloop.dto.order.ReturnRequestDto.TomTat;
@@ -13,15 +14,19 @@ import com.bookloop.entity.order.StoreOrder;
 import com.bookloop.exception.common.BusinessException;
 import com.bookloop.repository.identity.UserRepository;
 import com.bookloop.repository.order.ReturnRequestRepository;
+import com.bookloop.repository.order.ReturnRequestSpecifications;
 import com.bookloop.repository.order.StoreOrderRepository;
 import com.bookloop.service.management.OperationsChangedEvent;
 import com.bookloop.service.notification.BusinessNotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -31,6 +36,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ReturnService {
+
+    private static final List<String> CAN_XU_LY = List.of(ReturnStatus.KHIEU_NAI.name(), ReturnStatus.CHAP_NHAN.name());
 
     private final StoreOrderRepository storeOrderRepository;
     private final ReturnRequestRepository returnRequestRepository;
@@ -131,11 +138,21 @@ public class ReturnService {
     // Quản lý
 
     @Transactional(readOnly = true)
-    public List<ChoQuanLy> forManager() {
-        return returnRequestRepository.findAllByTrangThaiInOrderByNgayCapNhatAsc(
-                        List.of(ReturnStatus.KHIEU_NAI.name(), ReturnStatus.CHAP_NHAN.name())).stream()
-                .map(ChoQuanLy::from)
-                .toList();
+    public PageResponse<ChoQuanLy> forManager(ReturnStatus trangThai, boolean tatCa, String tuKhoa, int page, int size) {
+        if (page < 0 || size < 1 || size > 50) {
+            throw new BusinessException("Trang phải từ 0 và kích thước trang phải từ 1 đến 50");
+        }
+        List<String> trangThais = trangThai != null ? List.of(trangThai.name())
+                : tatCa ? Arrays.stream(ReturnStatus.values()).map(Enum::name).toList()
+                : CAN_XU_LY;
+        var spec = ReturnRequestSpecifications.withStatusIn(trangThais);
+        if (tuKhoa != null && !tuKhoa.isBlank()) {
+            spec = spec.and(ReturnRequestSpecifications.matching(tuKhoa));
+        }
+        Sort.Direction chieu = CAN_XU_LY.containsAll(trangThais) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        return PageResponse.of(returnRequestRepository.findAll(spec,
+                        PageRequest.of(page, size, Sort.by(chieu, "ngayCapNhat", "maYeuCau")))
+                .map(ChoQuanLy::from));
     }
 
     @Transactional

@@ -13,6 +13,7 @@ import com.bookloop.dto.catalog.UpdateCatalogStatusRequest;
 import com.bookloop.entity.catalog.BookTitle;
 import com.bookloop.entity.catalog.Category;
 import com.bookloop.exception.common.BusinessException;
+import com.bookloop.repository.LikePattern;
 import com.bookloop.repository.catalog.BookRepository;
 import com.bookloop.repository.catalog.BookTitleRepository;
 import com.bookloop.repository.catalog.CategoryRepository;
@@ -24,7 +25,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -39,9 +39,7 @@ public class BookTitleManagementService {
 
     @Transactional(readOnly = true)
     public PageResponse<BookTitleResponse> search(String tuKhoa, Integer maDM, String trangThaiBan, int page, int size) {
-        if (page < 0 || size < 1 || size > 100) {
-            throw new BusinessException("Trang phải từ 0 và kích thước trang phải từ 1 đến 100");
-        }
+        checkPage(page, size);
         // Đề xuất chưa duyệt thì nằm bên trang Kiểm duyệt
         Specification<BookTitle> spec = (root, query, cb) -> cb.or(
                 cb.isNull(root.get("trangThaiDuyet")),
@@ -54,7 +52,7 @@ public class BookTitleManagementService {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("trangThaiBan"), status));
         }
         if (tuKhoa != null && !tuKhoa.isBlank()) {
-            String pattern = "%" + escapeLike(tuKhoa.trim().toLowerCase(Locale.ROOT)) + "%";
+            String pattern = LikePattern.contains(tuKhoa);
             spec = spec.and((root, query, cb) -> cb.or(
                     cb.like(cb.lower(root.get("tenSach")), pattern, '\\'),
                     cb.like(cb.lower(root.get("tacGia")), pattern, '\\'),
@@ -137,10 +135,26 @@ public class BookTitleManagementService {
     }
 
     @Transactional(readOnly = true)
-    public List<BookTitleResponse> pendingProposals() {
-        return bookTitleRepository.findAllByTrangThaiDuyetOrderByNgayTaoAsc(ApprovalStatus.CHO_DUYET.name()).stream()
-                .map(BookTitleResponse::from)
-                .toList();
+    public PageResponse<BookTitleResponse> proposals(ApprovalStatus trangThaiDuyet, Integer maDM, String tuKhoa,
+                                                     int page, int size) {
+        checkPage(page, size);
+        Specification<BookTitle> spec = (root, query, cb) -> cb.isNotNull(root.get("cuaHangDeXuat"));
+        if (trangThaiDuyet != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("trangThaiDuyet"), trangThaiDuyet.name()));
+        }
+        if (maDM != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("danhMuc").get("maDM"), maDM));
+        }
+        if (tuKhoa != null && !tuKhoa.isBlank()) {
+            String pattern = LikePattern.contains(tuKhoa);
+            spec = spec.and((root, query, cb) -> cb.or(
+                    cb.like(cb.lower(root.get("tenSach")), pattern, LikePattern.ESCAPE),
+                    cb.like(cb.lower(root.get("tacGia")), pattern, LikePattern.ESCAPE),
+                    cb.like(cb.lower(root.get("cuaHangDeXuat").get("tenCuaHang")), pattern, LikePattern.ESCAPE)));
+        }
+        Sort.Direction chieu = trangThaiDuyet == ApprovalStatus.CHO_DUYET ? Sort.Direction.ASC : Sort.Direction.DESC;
+        return PageResponse.of(bookTitleRepository.findAll(spec, PageRequest.of(page, size, Sort.by(chieu, "maTuaSach")))
+                .map(BookTitleResponse::from));
     }
 
     @Transactional
@@ -215,8 +229,9 @@ public class BookTitleManagementService {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
-    private static String escapeLike(String value) {
-        return value.replace("\\", "\\\\").replace("%", "\\%")
-                .replace("_", "\\_").replace("[", "\\[");
+    private static void checkPage(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new BusinessException("Trang phải từ 0 và kích thước trang phải từ 1 đến 100");
+        }
     }
 }

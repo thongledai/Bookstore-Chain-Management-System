@@ -1,6 +1,10 @@
 package com.bookloop.controller.catalog;
 
+import com.bookloop.constant.catalog.ApprovalStatus;
+import com.bookloop.constant.catalog.PostStyle;
+import com.bookloop.constant.catalog.PostType;
 import com.bookloop.dto.catalog.BookPostResponse;
+import com.bookloop.dto.catalog.PageResponse;
 import com.bookloop.dto.common.ApiResponse;
 import com.bookloop.dto.store.RejectRequest;
 import com.bookloop.service.catalog.BookPostManagementService;
@@ -8,7 +12,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/management/posts")
@@ -18,8 +21,14 @@ public class BookPostManagementController {
     private final BookPostManagementService service;
 
     @GetMapping
-    public ApiResponse<List<BookPostResponse>> list() {
-        return ApiResponse.success(service.forModeration());
+    public ApiResponse<PageResponse<BookPostResponse>> list(
+            @RequestParam PostType loai,
+            @RequestParam(required = false) ApprovalStatus trangThaiDuyet,
+            @RequestParam(required = false) PostStyle kieu,
+            @RequestParam(required = false) String tuKhoa,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ApiResponse.success(service.forModeration(loai, trangThaiDuyet, kieu, tuKhoa, page, size));
     }
 
     @PostMapping("/{maBaiDang}/approve")

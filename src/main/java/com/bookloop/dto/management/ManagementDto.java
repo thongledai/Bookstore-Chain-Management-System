@@ -13,7 +13,17 @@ public final class ManagementDto {
     // Tổng quan
 
     /** Số việc đang chờ, hiện trên sidebar */
-    public record HuyHieu(long kiemDuyet, long thanhToan) {
+    public record HuyHieu(
+            long kiemDuyet,
+            long thanhToan,
+            long cuaHang,
+            long sach,
+            long doiThongTin,
+            long tuaSach,
+            long video,
+            long latThu,
+            long khieuNai
+    ) {
     }
 
     public record ViecCho(String loai, String tieuDe, String moTa, String duongDan, String nut, LocalDateTime thoiGian) {
@@ -34,7 +44,7 @@ public final class ManagementDto {
             long khoanChoChi,
             BigDecimal tongTienChoChi,
             BigDecimal hoaHongThangNay,
-            long bankTransactionMismatch,
+            long giaoDichLech,
             HuyHieu huyHieu,
             List<ViecCho> hangDoi,
             DongTien dongTien,

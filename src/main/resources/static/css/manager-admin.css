@@ -172,7 +172,7 @@ a.ad-avatar.is-small { color: rgb(var(--ad-on-primary)) !important; }
 .ad-icon-btn .material-symbols-outlined { font-size: 22px; }
 .ad-icon-btn.is-spinning .material-symbols-outlined { animation: ad-spin .8s linear infinite; }
 @keyframes ad-spin { to { transform: rotate(360deg); } }
-.ad-icon-btn .header-badge { top: -2px; right: -2px; left: auto; }
+.ad-icon-btn .header-badge { top: -2px; right: -2px; left: auto; background: rgb(var(--ad-error)); color: rgb(var(--ad-on-error)); }
 .ad-divider { width: 1px; height: 1.25rem; background: rgb(var(--ad-line-border)); }
 .ad-role-chip {
   padding: .125rem .625rem; border-radius: 999px;
@@ -274,6 +274,9 @@ body.manager-shell .nav-pills .nav-link { display: inline-flex; align-items: cen
 body.manager-shell .nav-pills .nav-link i { margin: 0 !important; }
 body.manager-shell .nav-pills .nav-link:hover { color: rgb(var(--ad-primary)); }
 body.manager-shell .nav-pills .nav-link.active { background: rgb(var(--ad-primary)); color: rgb(var(--ad-on-primary)); }
+body.manager-shell .nav-pills .nav-link .mg-tab-count { min-width: 18px; margin: -1px -.25rem -1px 0; padding: 0 5px; border-radius: 999px; background: rgb(var(--ad-error)); color: rgb(var(--ad-on-error)); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+body.manager-shell .mg-subtabs { margin: 0 0 1.25rem !important; }
+body.manager-shell .mg-subtabs .nav-link { background: rgb(var(--ad-surface-cream)); box-shadow: none; }
 
 body.manager-shell .table-responsive { position: relative; }
 body.manager-shell .table { margin-bottom: 0; font-size: 13px; line-height: 20px; --bs-table-hover-bg: rgb(var(--ad-surface-warm)); }

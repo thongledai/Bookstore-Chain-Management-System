@@ -20,6 +20,10 @@
   var BY_NOTIFICATION = {
     GIAN_HANG_CHO_DUYET: ['moderation', 'overview'],
     SACH_CHO_DUYET: ['moderation', 'overview'],
+    THAY_DOI_CUA_HANG_CHO_DUYET: ['moderation', 'overview'],
+    TUA_SACH_CHO_DUYET: ['moderation', 'overview'],
+    BAI_DANG_CHO_DUYET: ['moderation', 'overview'],
+    KHIEU_NAI_TRA_HANG: ['moderation', 'overview'],
     CAN_HOAN_TIEN: ['refunds', 'overview'],
     CAN_CHI_CUA_HANG: ['payouts', 'overview'],
     GIAO_DICH_LECH: ['transactions', 'overview']
@@ -53,8 +57,17 @@
   function refreshBadges() {
     if (!OB.auth.isLoggedIn()) { return Promise.resolve(); }
     return OB.request('GET', '/api/management/overview/badges').then(function (data) {
-      setBadge('moderation', data && data.kiemDuyet);
-      setBadge('payments', data && data.thanhToan);
+      var so = data || {};
+      setBadge('moderation', so.kiemDuyet);
+      setBadge('payments', so.thanhToan);
+      setBadge('mod-stores', so.cuaHang);
+      setBadge('mod-books', so.sach);
+      setBadge('mod-changes', so.doiThongTin);
+      setBadge('mod-titles', so.tuaSach);
+      setBadge('mod-posts', (so.video || 0) + (so.latThu || 0));
+      setBadge('mod-videos', so.video);
+      setBadge('mod-peeks', so.latThu);
+      setBadge('mod-returns', so.khieuNai);
     }, function () { });
   }
 

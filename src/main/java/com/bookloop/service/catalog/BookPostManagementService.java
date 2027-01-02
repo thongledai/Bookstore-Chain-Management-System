@@ -1,6 +1,7 @@
 package com.bookloop.service.catalog;
 
 import com.bookloop.constant.catalog.ApprovalStatus;
+import com.bookloop.constant.catalog.PostStyle;
 import com.bookloop.constant.catalog.PostType;
 import com.bookloop.constant.catalog.SaleStatus;
 import com.bookloop.dto.catalog.BookPostRequest;
@@ -33,14 +34,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Stream;
 
 /** Cửa hàng đăng, sửa, xóa bài. Quản lý duyệt hoặc gỡ. */
 @Service
 @RequiredArgsConstructor
 public class BookPostManagementService {
-
-    private static final int SO_BAI_DA_DUYET_GAN_DAY = 30;
 
     private final BookPostRepository postRepository;
     private final BookPostLikeRepository likeRepository;
@@ -101,7 +99,7 @@ public class BookPostManagementService {
         post.setTrangThaiDuyet(ApprovalStatus.CHO_DUYET.name());
         post.setLyDoTuChoi(null);
         BookPost saved = postRepository.saveAndFlush(post);
-        businessNotificationService.postSubmitted(store, saved.getTieuDe());
+        businessNotificationService.postSubmitted(store, saved);
         eventPublisher.publishEvent(new OperationsChangedEvent(OperationsChangedEvent.MODERATION));
         return BookPostResponse.from(saved, false, true);
     }
@@ -193,16 +191,24 @@ public class BookPostManagementService {
 
     // Quản lý
 
-    /** Bài chờ duyệt lên trước, rồi tới mấy bài đang hiện để gỡ khi cần */
     @Transactional(readOnly = true)
-    public List<BookPostResponse> forModeration() {
+    public PageResponse<BookPostResponse> forModeration(PostType loai, ApprovalStatus trangThaiDuyet, PostStyle kieu,
+                                                        String tuKhoa, int page, int size) {
         storeAccess.requireModerator();
-        var cho = postRepository.findAll(BookPostSpecifications.withStatus(ApprovalStatus.CHO_DUYET),
-                PageRequest.of(0, 100, Sort.by("maBaiDang")));
-        var daDuyet = postRepository.findAll(BookPostSpecifications.withStatus(ApprovalStatus.DA_DUYET),
-                PageRequest.of(0, SO_BAI_DA_DUYET_GAN_DAY, Sort.by(Sort.Direction.DESC, "maBaiDang")));
-        return Stream.concat(cho.stream(), daDuyet.stream())
-                .map(p -> BookPostResponse.from(p, false, true)).toList();
+        BookPostService.checkPage(page, size, 50);
+        var spec = BookPostSpecifications.ofType(loai);
+        if (trangThaiDuyet != null) {
+            spec = spec.and(BookPostSpecifications.withStatus(trangThaiDuyet));
+        }
+        if (kieu != null) {
+            spec = spec.and(BookPostSpecifications.ofStyle(kieu));
+        }
+        if (tuKhoa != null && !tuKhoa.isBlank()) {
+            spec = spec.and(BookPostSpecifications.matching(tuKhoa));
+        }
+        Sort.Direction chieu = trangThaiDuyet == ApprovalStatus.CHO_DUYET ? Sort.Direction.ASC : Sort.Direction.DESC;
+        return PageResponse.of(postRepository.findAll(spec, PageRequest.of(page, size, Sort.by(chieu, "maBaiDang")))
+                .map(p -> BookPostResponse.from(p, false, true)));
     }
 
     @Transactional

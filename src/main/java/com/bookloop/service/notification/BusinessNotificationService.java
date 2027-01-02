@@ -2,7 +2,9 @@ package com.bookloop.service.notification;
 
 import com.bookloop.constant.auth.AccountStatus;
 import com.bookloop.constant.auth.Role;
+import com.bookloop.constant.catalog.PostType;
 import com.bookloop.constant.notification.NotificationLevel;
+import com.bookloop.entity.catalog.BookPost;
 import com.bookloop.entity.catalog.Store;
 import com.bookloop.entity.catalog.Book;
 import com.bookloop.entity.identity.User;
@@ -323,13 +325,15 @@ public class BusinessNotificationService {
     // Bài đăng: video và Lật thử sách
 
     @Transactional
-    public void postSubmitted(Store cuaHang, String tieuDe) {
+    public void postSubmitted(Store cuaHang, BookPost baiDang) {
+        boolean laVideo = baiDang.getLoai() == PostType.VIDEO;
         notificationService.sendToRole(Role.QUAN_LY, null, new NotificationContent(
                 "BAI_DANG_CHO_DUYET",
                 NotificationLevel.QUAN_TRONG,
-                "Bài đăng chờ duyệt",
-                "\"" + cuaHang.getTenCuaHang() + "\" gửi bài \"" + tieuDe + "\".",
-                TRANG_KIEM_DUYET + "?tab=posts"
+                laVideo ? "Video chờ duyệt" : "Bài lật thử chờ duyệt",
+                "\"" + cuaHang.getTenCuaHang() + "\" gửi " + (laVideo ? "video" : "bài lật thử")
+                        + " \"" + baiDang.getTieuDe() + "\".",
+                TRANG_KIEM_DUYET + (laVideo ? "?tab=videos" : "?tab=peeks")
         ));
     }
 

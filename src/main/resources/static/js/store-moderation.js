@@ -279,6 +279,7 @@
         updateControls();
         modal.hide();
         client.toast(action.done, 'success');
+        if (client.managerRealtime) { client.managerRealtime.refreshBadges(); }
         return loadList(lists[selection.kind]);
       }).catch(function (error) {
         handleError(detailError, error);

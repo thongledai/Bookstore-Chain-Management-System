@@ -1,7 +1,7 @@
 package com.bookloop.controller.catalog;
 
-import java.util.List;
 import com.bookloop.dto.store.RejectRequest;
+import com.bookloop.constant.catalog.ApprovalStatus;
 import com.bookloop.dto.catalog.BookTitleRequest;
 import com.bookloop.dto.catalog.BookTitleResponse;
 import com.bookloop.dto.catalog.PageResponse;
@@ -42,8 +42,13 @@ public class BookTitleManagementController {
     }
 
     @GetMapping("/proposals")
-    public ResponseEntity<ApiResponse<List<BookTitleResponse>>> proposals() {
-        return ResponseEntity.ok(ApiResponse.success(service.pendingProposals()));
+    public ResponseEntity<ApiResponse<PageResponse<BookTitleResponse>>> proposals(
+            @RequestParam(name = "trangThaiDuyet", required = false) ApprovalStatus trangThaiDuyet,
+            @RequestParam(name = "maDM", required = false) Integer maDM,
+            @RequestParam(name = "tuKhoa", required = false) String tuKhoa,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(service.proposals(trangThaiDuyet, maDM, tuKhoa, page, size)));
     }
 
     @PostMapping("/{maTuaSach}/approve")
