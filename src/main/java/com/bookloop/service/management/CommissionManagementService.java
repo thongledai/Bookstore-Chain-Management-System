@@ -50,7 +50,7 @@ public class CommissionManagementService {
     @PersistenceContext
     private EntityManager em;
 
-    @Value("${marketplace.commission.default-rate:5.00}")
+    @Value("${marketplace.commission.default-rate:10.00}")
     private BigDecimal tyLeMacDinh;
 
     @Transactional(readOnly = true)

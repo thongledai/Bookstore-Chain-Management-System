@@ -63,7 +63,7 @@ public class OrderSettlementService {
     private final TransferService transferService;
 
     /** Hoa hồng mặc định (%) khi danh mục chưa đặt mức riêng */
-    @Value("${marketplace.commission.default-rate:5.00}")
+    @Value("${marketplace.commission.default-rate:10.00}")
     private BigDecimal defaultCommissionRate;
 
     @Transactional(propagation = Propagation.MANDATORY)

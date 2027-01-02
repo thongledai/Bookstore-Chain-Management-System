@@ -34,7 +34,7 @@ public class MysteryShopService {
     private final BookRepository bookRepository;
     private final EntityManager entityManager;
 
-    @Value("${marketplace.commission.default-rate:5.00}")
+    @Value("${marketplace.commission.default-rate:10.00}")
     private BigDecimal phiMacDinh;
 
     @Transactional(readOnly = true)
